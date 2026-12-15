@@ -1,0 +1,313 @@
+import 'dart:convert';
+import 'dart:typed_data';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
+import 'package:protobuf/protobuf.dart';
+import 'package:protobuf/well_known_types/google/protobuf/timestamp.pb.dart';
+import 'package:sail/sail.dart';
+
+/// An error lark answers with.
+class LarkError implements Exception {
+  LarkError(this.code, [this.status = 400]);
+  final String code;
+  final int status;
+}
+
+class _Conv {
+  _Conv(this.id, this.type, this.members, {this.name = ''});
+  final Int64 id;
+  final ConversationType type;
+  final Set<String> members;
+  final String name;
+  final messages = <Message>[];
+  final byClientId = <String, Message>{};
+  final readSeq = <String, Int64>{};
+  int activity = 0;
+  DateTime updated = DateTime.now().toUtc();
+  Int64 get maxSeq => messages.isEmpty ? Int64.ZERO : messages.last.seq;
+}
+
+/// What lark would do, in memory: conversations, numbered messages,
+/// idempotent sends, a per-user change log and the sync cursor.
+class FakeLark {
+  final _convs = <Int64, _Conv>{};
+  final _changes = <String, List<(int, Change)>>{};
+  int _clock = 0;
+  var _nextId = Int64(7000);
+
+  /// Delivers a push to a user's connections, except [exceptSession].
+  void Function(String user, int command, Uint8List payload, {String? exceptSession})? deliver;
+
+  /// Sends that fail with this code before being stored, once each.
+  final failNextSends = <String>[];
+
+  /// Cursors older than this counter fail with LARK_CURSOR_EXPIRED.
+  int expireCursorsBefore = 0;
+
+  /// How many PullMessages calls lark answered.
+  int pulls = 0;
+
+  /// How many sends lark stored.
+  int stored = 0;
+
+  Int64 createDirect(String a, String b) {
+    for (final c in _convs.values) {
+      if (c.type == ConversationType.CONVERSATION_TYPE_DIRECT && c.members.containsAll([a, b])) {
+        return c.id;
+      }
+    }
+    final c = _Conv(_id(), ConversationType.CONVERSATION_TYPE_DIRECT, {a, b});
+    _convs[c.id] = c;
+    for (final u in c.members) {
+      _change(u, Change(type: ChangeType.CHANGE_TYPE_JOINED, conversationId: c.id));
+    }
+    return c.id;
+  }
+
+  Int64 createGroup(String owner, String name, List<String> members) {
+    final c = _Conv(_id(), ConversationType.CONVERSATION_TYPE_GROUP, {
+      owner,
+      ...members,
+    }, name: name);
+    _convs[c.id] = c;
+    for (final u in c.members) {
+      _change(u, Change(type: ChangeType.CHANGE_TYPE_JOINED, conversationId: c.id));
+    }
+    return c.id;
+  }
+
+  Int64 _id() => _nextId += 1;
+
+  void _change(String user, Change ch) {
+    _clock++;
+    ch
+      ..seq = Int64(_clock)
+      ..time = Timestamp.fromDateTime(DateTime.now().toUtc());
+    (_changes[user] ??= []).add((_clock, ch));
+  }
+
+  /// Adds a message as [sender] without pushing it: what a device that was
+  /// offline missed.
+  Message post(Int64 conv, String sender, String text, {bool push = false}) {
+    final res = send(
+      sender,
+      SendMessageRequest(
+        conversationId: conv,
+        kind: MessageKind.MESSAGE_KIND_TEXT,
+        text: text,
+        clientMsgId: 'srv-${_clock + 1}-$sender-${text.hashCode}',
+      ),
+      push: push,
+    );
+    return res.message;
+  }
+
+  SendMessageResponse send(
+    String user,
+    SendMessageRequest req, {
+    bool push = true,
+    String? session,
+  }) {
+    var id = req.conversationId;
+    if (id == Int64.ZERO) {
+      if (req.peerId.isEmpty) throw LarkError('INVALID_ARGUMENT');
+      id = createDirect(user, req.peerId);
+    }
+    final c = _member(user, id);
+    if (failNextSends.isNotEmpty) throw LarkError(failNextSends.removeAt(0), 503);
+    final key = '$user/${req.clientMsgId}';
+    final dup = c.byClientId[key];
+    if (dup != null) return SendMessageResponse(message: dup, duplicate: true);
+    final m = Message(
+      messageId: _id(),
+      conversationId: id,
+      seq: c.maxSeq + 1,
+      senderId: user,
+      kind: req.kind,
+      clientMsgId: req.clientMsgId,
+      text: req.text,
+      mentions: req.mentions,
+      replyToSeq: req.replyToSeq,
+      createTime: Timestamp.fromDateTime(DateTime.now().toUtc()),
+    );
+    c.messages.add(m);
+    c.byClientId[key] = m;
+    c.activity = ++_clock;
+    c.updated = DateTime.now().toUtc();
+    stored++;
+    if (push) {
+      for (final u in c.members) {
+        deliver?.call(
+          u,
+          0x00018001,
+          MessagePush(message: m, conversationType: c.type).writeToBuffer(),
+          exceptSession: u == user ? session : null,
+        );
+      }
+    }
+    return SendMessageResponse(message: m);
+  }
+
+  _Conv _member(String user, Int64 id) {
+    final c = _convs[id];
+    if (c == null || !c.members.contains(user)) throw LarkError('NOT_FOUND', 404);
+    return c;
+  }
+
+  Conversation conversation(String user, Int64 id) {
+    final c = _member(user, id);
+    final read = c.readSeq[user] ?? Int64.ZERO;
+    return Conversation(
+      conversationId: c.id,
+      type: c.type,
+      name: c.name,
+      maxSeq: c.maxSeq,
+      memberCount: c.members.length,
+      updateTime: Timestamp.fromDateTime(c.updated),
+      peerId: c.type == ConversationType.CONVERSATION_TYPE_DIRECT
+          ? c.members.firstWhere((m) => m != user, orElse: () => user)
+          : '',
+      membership: Membership(
+        role: Role.ROLE_MEMBER,
+        readSeq: read,
+        unreadCount: Int64(c.messages.where((m) => m.seq > read && m.senderId != user).length),
+      ),
+    );
+  }
+
+  PullMessagesResponse pull(String user, PullMessagesRequest req) {
+    pulls++;
+    final c = _member(user, req.conversationId);
+    final limit = req.limit == 0 ? 50 : req.limit;
+    final backward = req.direction == Direction.DIRECTION_BACKWARD;
+    var list = c.messages
+        .where((m) => backward ? m.seq <= req.fromSeq : m.seq >= req.fromSeq)
+        .toList();
+    if (backward) list = list.reversed.toList();
+    final more = list.length > limit;
+    return PullMessagesResponse(messages: list.take(limit), maxSeq: c.maxSeq, hasMore: more);
+  }
+
+  SyncResponse sync(String user, SyncRequest req) {
+    if (req.cursor.isEmpty) return SyncResponse(cursor: 'c$_clock');
+    final from = int.parse(req.cursor.substring(1));
+    if (from < expireCursorsBefore) throw LarkError('LARK_CURSOR_EXPIRED');
+    final changes = [
+      for (final (n, ch) in _changes[user] ?? const <(int, Change)>[])
+        if (n > from) ch,
+    ];
+    final active = [
+      for (final c in _convs.values)
+        if (c.members.contains(user) && c.activity > from)
+          ConversationActivity(
+            conversationId: c.id,
+            maxSeq: c.maxSeq,
+            type: c.type,
+            name: c.name,
+            memberCount: c.members.length,
+            updateTime: Timestamp.fromDateTime(c.updated),
+          ),
+    ];
+    return SyncResponse(changes: changes, conversations: active, cursor: 'c$_clock');
+  }
+
+  MarkReadResponse markRead(String user, MarkReadRequest req) {
+    final c = _member(user, req.conversationId);
+    final seq = req.seq == Int64.ZERO ? c.maxSeq : req.seq;
+    c.readSeq[user] = seq;
+    return MarkReadResponse(readSeq: seq, unreadCount: Int64.ZERO);
+  }
+
+  /// Answers a pier command for [user].
+  Uint8List handle(String user, int command, Uint8List payload, String session) {
+    GeneratedMessage res;
+    try {
+      res = switch (command) {
+        0x00010001 => send(user, SendMessageRequest.fromBuffer(payload), session: session),
+        0x00010002 => markRead(user, MarkReadRequest.fromBuffer(payload)),
+        0x00010003 => TypingResponse(),
+        0x00010004 => sync(user, SyncRequest.fromBuffer(payload)),
+        0x00010005 => pull(user, PullMessagesRequest.fromBuffer(payload)),
+        _ => throw LarkError('LARK_UNKNOWN_COMMAND'),
+      };
+    } on InvalidProtocolBufferException {
+      throw LarkError('LARK_BAD_PAYLOAD');
+    }
+    return res.writeToBuffer();
+  }
+
+  /// lark's HTTP API for the users of [tokens], as an http.Client.
+  http.Client httpClient(Map<String, String> tokens) => MockClient((r) async {
+    final user = tokens[r.headers['Authorization']?.replaceFirst('Bearer ', '')];
+    if (user == null) return _problem(LarkError('UNAUTHENTICATED', 401));
+    try {
+      final body = r.body.isEmpty
+          ? <String, Object?>{}
+          : jsonDecode(r.body) as Map<String, Object?>;
+      final path = r.url.path;
+      final seg = path.split('/');
+      GeneratedMessage out;
+      if (r.method == 'GET' && path == '/v1/conversations') {
+        final list = [
+          for (final c in _convs.values)
+            if (c.members.contains(user)) conversation(user, c.id),
+        ];
+        out = ListConversationsResponse(conversations: list);
+      } else if (r.method == 'POST' && path == '/v1/conversations:direct') {
+        out = conversation(user, createDirect(user, body['peerId']! as String));
+      } else if (r.method == 'POST' && path == '/v1/conversations:group') {
+        final ids = [for (final m in body['memberIds']! as List<Object?>) m! as String];
+        out = conversation(user, createGroup(user, body['name']! as String, ids));
+      } else if (r.method == 'GET' && seg.length == 4) {
+        out = conversation(user, Int64.parseInt(seg[3]));
+      } else if (r.method == 'GET' && path.endsWith('/messages')) {
+        final q = r.url.queryParameters;
+        out = pull(
+          user,
+          PullMessagesRequest(
+            conversationId: Int64.parseInt(seg[3]),
+            fromSeq: Int64.parseInt(q['fromSeq'] ?? '0'),
+            limit: int.parse(q['limit'] ?? '0'),
+            direction: q['direction'] == 'DIRECTION_BACKWARD'
+                ? Direction.DIRECTION_BACKWARD
+                : Direction.DIRECTION_FORWARD,
+          ),
+        );
+      } else if (r.method == 'POST' && (path.endsWith('/messages') || path == '/v1/messages')) {
+        final req = SendMessageRequest()..mergeFromProto3Json(body);
+        if (seg.length > 3 && seg[2] == 'conversations') {
+          req.conversationId = Int64.parseInt(seg[3]);
+        }
+        out = send(user, req);
+      } else if (r.method == 'POST' && path == '/v1/sync') {
+        out = sync(user, SyncRequest()..mergeFromProto3Json(body));
+      } else if (r.method == 'POST' && path.endsWith(':markRead')) {
+        out = markRead(
+          user,
+          MarkReadRequest()
+            ..mergeFromProto3Json(body)
+            ..conversationId = Int64.parseInt(seg[3].split(':').first),
+        );
+      } else {
+        return _problem(LarkError('NOT_FOUND', 404));
+      }
+      return http.Response(jsonEncode(out.toProto3Json()), 200);
+    } on LarkError catch (e) {
+      return _problem(e);
+    }
+  });
+
+  static http.Response _problem(LarkError e) => http.Response(
+    jsonEncode({
+      'status': e.status,
+      'code': 'FAILED_PRECONDITION',
+      'detail': e.code,
+      'details': [
+        {'@type': 'type.googleapis.com/google.rpc.ErrorInfo', 'reason': e.code},
+      ],
+    }),
+    e.status,
+    headers: {'content-type': 'application/problem+json'},
+  );
+}

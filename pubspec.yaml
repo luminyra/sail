@@ -1,0 +1,9 @@
+name: sail_workspace
+publish_to: none
+environment:
+  sdk: ^3.10.0
+workspace:
+  - packages/sail
+  - packages/sail_sqlite
+  - packages/sail_flutter
+  - packages/sail_flutter/example

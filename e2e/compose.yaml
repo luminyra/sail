@@ -1,0 +1,39 @@
+# Infrastructure for sail's end-to-end tests; tool/e2e.sh runs ward, pier
+# and lark on the host against it.
+name: sail-e2e
+
+services:
+  postgres:
+    image: postgres:18.7@sha256:64c8b0d31e4ab6ea665e8426ea406a94bf52de3c05b3a4a8bf713704eefa9328
+    environment:
+      POSTGRES_USER: sail
+      POSTGRES_PASSWORD: sail
+      POSTGRES_DB: ward
+    volumes:
+      - ./initdb.sql:/docker-entrypoint-initdb.d/initdb.sql:ro
+    ports: ["127.0.0.1:15432:5432"]
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "sail", "-d", "lark"]
+      interval: 1s
+      retries: 60
+
+  redis:
+    image: redis:8-alpine
+    ports: ["127.0.0.1:16379:6379"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 1s
+      retries: 60
+
+  nats:
+    image: nats:2.12.15-alpine@sha256:b270f5e2428354c0335612694d7dd2fb588148e567a5757fdff325ef9c9332e6
+    command: ["--jetstream", "--http_port", "8222"]
+    ports: ["127.0.0.1:14222:4222"]
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8222/healthz?js-enabled-only=true"]
+      interval: 1s
+      retries: 60
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports: ["127.0.0.1:11025:1025"]

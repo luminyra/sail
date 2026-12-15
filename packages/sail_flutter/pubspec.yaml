@@ -1,0 +1,21 @@
+name: sail_flutter
+description: >-
+  Flutter glue for sail: tell pier when the app goes to the background,
+  keep tokens in secure storage and hand push tokens to ward.
+version: 0.1.0
+homepage: https://luminyra.dev/docs/sail
+repository: https://github.com/luminyra/sail/tree/main/packages/sail_flutter
+issue_tracker: https://github.com/luminyra/sail/issues
+topics: [chat, flutter, messaging]
+resolution: workspace
+environment:
+  sdk: ^3.10.0
+  flutter: ">=3.38.0"
+dependencies:
+  flutter:
+    sdk: flutter
+  sail: ^0.1.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  lints: ^6.0.0

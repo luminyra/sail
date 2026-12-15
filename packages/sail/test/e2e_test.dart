@@ -1,0 +1,166 @@
+@Tags(['e2e'])
+@TestOn('vm')
+library;
+
+import 'dart:io';
+import 'dart:math';
+
+import 'package:sail/sail.dart';
+import 'package:test/test.dart';
+
+/// Runs against real ward, pier and lark; see tool/e2e.sh.
+void main() {
+  final env = Platform.environment;
+  String need(String k) => env[k] ?? (throw StateError('$k is not set; run tool/e2e.sh'));
+  final run = Random().nextInt(1 << 30).toRadixString(36);
+  const password = 'correct horse battery staple';
+
+  Sail client(String user, {String pier = 'SAIL_E2E_PIER_TCP', Store? store}) => Sail(
+    SailConfig(
+      ward: Uri.parse(need('SAIL_E2E_WARD')),
+      appId: need('SAIL_E2E_APP'),
+      pier: Uri.parse(need(pier)),
+      lark: Uri.parse(need('SAIL_E2E_LARK')),
+      device: Device(deviceId: '$user-${pier.hashCode}', platform: 'macos', name: 'e2e'),
+    ),
+    store: store,
+    backoff: const Backoff(initial: Duration(milliseconds: 100), max: Duration(milliseconds: 500)),
+  );
+
+  Future<Sail> signUp(String name, {String pier = 'SAIL_E2E_PIER_TCP'}) async {
+    final s = client(name, pier: pier);
+    await s.ward.register(username: name, password: password);
+    await s.signIn(name, password);
+    return s;
+  }
+
+  Future<void> eventually(Future<bool> Function() ok, String what) async {
+    for (var i = 0; i < 100; i++) {
+      if (await ok()) return;
+      await Future<void>.delayed(const Duration(milliseconds: 100));
+    }
+    fail('timed out waiting for $what');
+  }
+
+  Future<List<String>> texts(Sail s, Int64 conv) async => [
+    for (final m in await s.store.messages(conv, limit: 500))
+      if (m.kind == MessageKind.MESSAGE_KIND_TEXT) m.text,
+  ];
+
+  test('two users chat, one goes offline, comes back and catches up', () async {
+    final ada = await signUp('ada$run');
+    final bob = await signUp('bob$run', pier: 'SAIL_E2E_PIER_WS');
+    await ada.start();
+    await bob.start();
+    expect(ada.connection.state, isA<Connected>());
+    expect(bob.connection.state, isA<Connected>());
+
+    final conv = await ada.lark.createDirectConversation(bob.userId!);
+    await ada.sync.sendText(conv.conversationId, 'hello bob');
+    await eventually(
+      () async => (await texts(bob, conv.conversationId)).contains('hello bob'),
+      'bob gets the push',
+    );
+    final convAtBob = await bob.store.conversation(conv.conversationId);
+    expect(convAtBob!.membership.unreadCount, Int64.ONE);
+
+    // A resend with the same client ID is not posted twice.
+    final req = SendMessageRequest(
+      conversationId: conv.conversationId,
+      clientMsgId: 'e2e-$run',
+      kind: MessageKind.MESSAGE_KIND_TEXT,
+      text: 'once',
+    );
+    final first = await bob.lark.sendMessage(req);
+    final again = await bob.lark.sendMessage(req);
+    expect(again.duplicate, isTrue);
+    expect(again.message.seq, first.message.seq);
+
+    // bob goes offline; ada sends more.
+    await bob.connection.close();
+    for (var i = 1; i <= 5; i++) {
+      await ada.sync.sendText(conv.conversationId, 'while away $i');
+    }
+    await eventually(() async => (await ada.store.outbox()).isEmpty, 'ada outbox drains');
+
+    // bob comes back: sync fills the gap.
+    await bob.connection.open();
+    await eventually(
+      () async => (await texts(bob, conv.conversationId)).contains('while away 5'),
+      'bob catches up',
+    );
+    final seqs = [
+      for (final m in await bob.store.messages(conv.conversationId, limit: 100)) m.seq.toInt(),
+    ];
+    expect(seqs, [for (var i = 1; i <= seqs.length; i++) i], reason: 'no gaps');
+    expect(await texts(bob, conv.conversationId), [
+      'hello bob',
+      'once',
+      for (var i = 1; i <= 5; i++) 'while away $i',
+    ]);
+
+    // A message pushed after a missed one: the gap is pulled.
+    await ada.lark.sendMessage(
+      SendMessageRequest(
+        conversationId: conv.conversationId,
+        clientMsgId: 'gap-$run',
+        kind: MessageKind.MESSAGE_KIND_TEXT,
+        text: 'sent over HTTP',
+      ),
+    );
+    await ada.sync.sendText(conv.conversationId, 'last');
+    await eventually(
+      () async => (await texts(bob, conv.conversationId)).last == 'last',
+      'bob gets the last',
+    );
+
+    await bob.sync.markRead(conv.conversationId);
+    expect((await bob.store.conversation(conv.conversationId))!.membership.unreadCount, Int64.ZERO);
+
+    // ada queues while pier is unreachable, then it flushes.
+    await ada.connection.close();
+    final pending = await ada.sync.sendText(conv.conversationId, 'queued');
+    await eventually(
+      () async => (await ada.store.outbox()).isEmpty,
+      'queued message is sent over HTTP',
+    );
+    expect((await ada.store.outbox()).where((p) => p.clientMsgId == pending.clientMsgId), isEmpty);
+
+    // A new device of bob bootstraps from lark.
+    final bob2 = client(bob.userId!.isEmpty ? 'x' : 'bob$run');
+    await bob2.signIn('bob$run', password);
+    await bob2.start();
+    await eventually(() async => (await bob2.store.conversations()).isNotEmpty, 'bob2 lists');
+    expect((await bob2.store.conversations()).single.conversationId, conv.conversationId);
+
+    await ada.signOut();
+    await bob.signOut();
+    await bob2.signOut();
+  });
+
+  test('a wrong password and a bad token are refused', () async {
+    final s = client('nobody');
+    await expectLater(
+      s.signIn('nobody$run', 'wrong password here'),
+      throwsA(isA<SailException>().having((e) => e.code, 'code', 'INVALID_LOGIN')),
+    );
+    final conn = PierConnection(
+      uri: Uri.parse(need('SAIL_E2E_PIER_TCP')),
+      token: () async => AccessToken('not-a-token', DateTime.now().add(const Duration(minutes: 1))),
+    );
+    await expectLater(
+      conn.open(),
+      throwsA(
+        isA<DisconnectedException>().having((e) => e.reason, 'reason', CloseReason.unauthorized),
+      ),
+    );
+  });
+
+  test('pier refreshes the token in band', () async {
+    final s = await signUp('carol$run');
+    await s.start();
+    await s.connection.refreshToken();
+    expect(s.connection.isConnected, isTrue);
+    await s.signOut();
+  });
+}

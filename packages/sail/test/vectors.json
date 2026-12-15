@@ -1,0 +1,220 @@
+{
+  "closes": [
+    {
+      "reason": 0,
+      "text": "",
+      "payload": "0000",
+      "reconnect": false,
+      "name": "normal",
+      "parsedText": ""
+    },
+    {
+      "reason": 1,
+      "text": "unauthorized",
+      "payload": "0001756e617574686f72697a6564",
+      "reconnect": false,
+      "name": "unauthorized",
+      "parsedText": "unauthorized"
+    },
+    {
+      "reason": 2,
+      "text": "",
+      "payload": "0002",
+      "reconnect": true,
+      "name": "expired",
+      "parsedText": ""
+    },
+    {
+      "reason": 3,
+      "text": "replaced",
+      "payload": "00037265706c61636564",
+      "reconnect": false,
+      "name": "replaced",
+      "parsedText": "replaced"
+    },
+    {
+      "reason": 6,
+      "text": "drain",
+      "payload": "0006647261696e",
+      "reconnect": true,
+      "name": "reconnect",
+      "parsedText": "drain"
+    },
+    {
+      "reason": 7,
+      "text": "",
+      "payload": "0007",
+      "reconnect": true,
+      "name": "overloaded",
+      "parsedText": ""
+    },
+    {
+      "reason": 8,
+      "text": "",
+      "payload": "0008",
+      "reconnect": true,
+      "name": "idle",
+      "parsedText": ""
+    },
+    {
+      "reason": 9,
+      "text": "bad",
+      "payload": "0009626164",
+      "reconnect": false,
+      "name": "protocol",
+      "parsedText": "bad"
+    },
+    {
+      "reason": 99,
+      "text": "",
+      "payload": "0063",
+      "reconnect": false,
+      "name": "reason(99)",
+      "parsedText": ""
+    },
+    {
+      "reason": 100,
+      "text": "app",
+      "payload": "0064617070",
+      "reconnect": true,
+      "name": "reason(100)",
+      "parsedText": "app"
+    },
+    {
+      "reason": 499,
+      "text": "",
+      "payload": "01f3",
+      "reconnect": true,
+      "name": "reason(499)",
+      "parsedText": ""
+    },
+    {
+      "reason": 500,
+      "text": "session ended: logout",
+      "payload": "01f473657373696f6e20656e6465643a206c6f676f7574",
+      "reconnect": false,
+      "name": "reason(500)",
+      "parsedText": "session ended: logout"
+    },
+    {
+      "reason": 999,
+      "text": "",
+      "payload": "03e7",
+      "reconnect": false,
+      "name": "reason(999)",
+      "parsedText": ""
+    },
+    {
+      "reason": 4,
+      "text": "éééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé",
+      "payload": "0004c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9c3a9",
+      "reconnect": false,
+      "name": "kicked",
+      "parsedText": "ééééééééééééééééééééééééééééééééééééééééééééééééééééééééééééé"
+    }
+  ],
+  "expiry": {
+    "ms": 1765700900000,
+    "payload": "0000019b1bf994a0",
+    "zero": "0000000000000000"
+  },
+  "frames": [
+    {
+      "name": "auth-a",
+      "kind": 1,
+      "flags": 0,
+      "command": 0,
+      "id": 1,
+      "payload": "65794a68624763694f692e746f6b656e2e736967",
+      "bytes": "0101000000000000000000010000001465794a68624763694f692e746f6b656e2e736967"
+    },
+    {
+      "name": "auth-ok-b",
+      "kind": 2,
+      "flags": 0,
+      "command": 0,
+      "id": 1,
+      "payload": "00015f900000019b1bebd9000006736573732d31",
+      "bytes": "0102000000000000000000010000001400015f900000019b1bebd9000006736573732d31"
+    },
+    {
+      "name": "ping-c",
+      "kind": 3,
+      "flags": 0,
+      "command": 0,
+      "id": 7,
+      "payload": "",
+      "bytes": "01030000000000000000000700000000"
+    },
+    {
+      "name": "pong-d",
+      "kind": 4,
+      "flags": 0,
+      "command": 0,
+      "id": 7,
+      "payload": "",
+      "bytes": "01040000000000000000000700000000"
+    },
+    {
+      "name": "request-e",
+      "kind": 5,
+      "flags": 0,
+      "command": 65537,
+      "id": 168496141,
+      "payload": "089601",
+      "bytes": "01050000000100010a0b0c0d00000003089601"
+    },
+    {
+      "name": "response-f",
+      "kind": 6,
+      "flags": 1,
+      "command": 65537,
+      "id": 168496141,
+      "payload": "7b22636f6465223a224e4f545f464f554e44222c226d657373616765223a224e6f207375636820636861742e227d",
+      "bytes": "01060001000100010a0b0c0d0000002e7b22636f6465223a224e4f545f464f554e44222c226d657373616765223a224e6f207375636820636861742e227d"
+    },
+    {
+      "name": "push-g",
+      "kind": 7,
+      "flags": 0,
+      "command": 98305,
+      "id": 0,
+      "payload": "010203",
+      "bytes": "01070000000180010000000000000003010203"
+    },
+    {
+      "name": "close-h",
+      "kind": 8,
+      "flags": 0,
+      "command": 0,
+      "id": 0,
+      "payload": "000631302e302e302e313a37303030",
+      "bytes": "0108000000000000000000000000000f000631302e302e302e313a37303030"
+    },
+    {
+      "name": "refresh-i",
+      "kind": 9,
+      "flags": 0,
+      "command": 0,
+      "id": 4294967295,
+      "payload": "6e6577",
+      "bytes": "0109000000000000ffffffff000000036e6577"
+    },
+    {
+      "name": "kind(42)-j",
+      "kind": 42,
+      "flags": 0,
+      "command": 4294967295,
+      "id": 0,
+      "payload": "",
+      "bytes": "012a0000ffffffff0000000000000000"
+    }
+  ],
+  "source": "generated from github.com/luminyra/moor's codec",
+  "welcome": {
+    "idleMs": 90000,
+    "payload": "00015f900000019b1bebd97b000ae4bc9ae8af9d2d616263",
+    "session": "会话-abc",
+    "timeMs": 1765700000123
+  }
+}

@@ -1,0 +1,21 @@
+name: sail
+description: >-
+  Client SDK for Luminyra's chat platform: sign in with ward, stay connected
+  to pier and keep lark conversations in sync, on every Dart platform.
+version: 0.1.0
+homepage: https://luminyra.dev/docs/sail
+repository: https://github.com/luminyra/sail/tree/main/packages/sail
+issue_tracker: https://github.com/luminyra/sail/issues
+topics: [chat, messaging, websocket, protobuf, sdk]
+resolution: workspace
+environment:
+  sdk: ^3.10.0
+dependencies:
+  fixnum: ^1.1.1
+  http: ^1.6.0
+  protobuf: ^6.0.0
+  web: ^1.1.0
+dev_dependencies:
+  lints: ^6.0.0
+  stream_channel: ^2.1.0
+  test: ^1.26.0

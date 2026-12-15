@@ -1,0 +1,330 @@
+// A headless-SDK demo: sign in with ward, list lark conversations, chat.
+//
+// flutter run -d macos \
+//   --dart-define=WARD=http://127.0.0.1:18080 --dart-define=APP=<app id> \
+//   --dart-define=PIER=tcp://127.0.0.1:17000 --dart-define=LARK=http://127.0.0.1:18081
+//
+// tool/e2e.sh with KEEP=1 leaves such a stack running.
+import 'dart:async';
+
+import 'package:material_ui/material_ui.dart';
+import 'package:sail/sail.dart';
+import 'package:sail_flutter/sail_flutter.dart';
+
+const _ward = String.fromEnvironment('WARD', defaultValue: 'http://127.0.0.1:18080');
+const _app = String.fromEnvironment('APP');
+const _pier = String.fromEnvironment('PIER', defaultValue: 'tcp://127.0.0.1:17000');
+const _lark = String.fromEnvironment('LARK', defaultValue: 'http://127.0.0.1:18081');
+
+void main() => runApp(const ChatApp());
+
+/// The demo app.
+class ChatApp extends StatefulWidget {
+  /// Creates the app.
+  const ChatApp({super.key});
+
+  @override
+  State<ChatApp> createState() => _ChatAppState();
+}
+
+class _ChatAppState extends State<ChatApp> {
+  final sail = Sail(
+    SailConfig(
+      ward: Uri.parse(_ward),
+      appId: _app,
+      // Browsers have only WebSockets.
+      pier: Uri.parse(_pier),
+      lark: Uri.parse(_lark),
+      device: const Device(deviceId: 'sail-example', platform: 'other', name: 'sail example'),
+    ),
+  );
+  SailLifecycle? _lifecycle;
+  bool _signedIn = false;
+
+  Future<void> _started() async {
+    _lifecycle = SailLifecycle(sail.connection);
+    unawaited(sail.start().catchError((Object _) {}));
+    setState(() => _signedIn = true);
+  }
+
+  @override
+  void dispose() {
+    _lifecycle?.dispose();
+    unawaited(sail.connection.close());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => MaterialApp(
+    title: 'sail',
+    theme: ThemeData(colorSchemeSeed: const Color(0xFFE0785A)),
+    home: _signedIn ? ConversationsPage(sail: sail) : SignInPage(sail: sail, onSignedIn: _started),
+  );
+}
+
+/// Signs up or in with a username and password.
+class SignInPage extends StatefulWidget {
+  /// Creates the page.
+  const SignInPage({super.key, required this.sail, required this.onSignedIn});
+
+  /// The client.
+  final Sail sail;
+
+  /// Called once signed in.
+  final Future<void> Function() onSignedIn;
+
+  @override
+  State<SignInPage> createState() => _SignInPageState();
+}
+
+class _SignInPageState extends State<SignInPage> {
+  final _user = TextEditingController();
+  final _password = TextEditingController();
+  String? _error;
+
+  Future<void> _go({required bool register}) async {
+    try {
+      if (register) {
+        await widget.sail.ward.register(username: _user.text, password: _password.text);
+      }
+      await widget.sail.signIn(_user.text, _password.text);
+      await widget.onSignedIn();
+    } on SailException catch (e) {
+      setState(() => _error = e.message.isEmpty ? e.code : e.message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(title: const Text('Sign in')),
+    body: Padding(
+      padding: const EdgeInsets.all(24),
+      child: Column(
+        children: [
+          TextField(
+            controller: _user,
+            decoration: const InputDecoration(labelText: 'Username'),
+          ),
+          TextField(
+            controller: _password,
+            obscureText: true,
+            decoration: const InputDecoration(labelText: 'Password'),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              FilledButton(onPressed: () => _go(register: false), child: const Text('Sign in')),
+              const SizedBox(width: 12),
+              OutlinedButton(onPressed: () => _go(register: true), child: const Text('Sign up')),
+            ],
+          ),
+          if (_error != null) Text(_error!, style: const TextStyle(color: Colors.red)),
+        ],
+      ),
+    ),
+  );
+}
+
+/// The user's conversations, from the store, redrawn on sync events.
+class ConversationsPage extends StatefulWidget {
+  /// Creates the page.
+  const ConversationsPage({super.key, required this.sail});
+
+  /// The client.
+  final Sail sail;
+
+  @override
+  State<ConversationsPage> createState() => _ConversationsPageState();
+}
+
+class _ConversationsPageState extends State<ConversationsPage> {
+  List<Conversation> _list = const [];
+  PierState _state = const Idle();
+  final _subs = <StreamSubscription<Object?>>[];
+
+  @override
+  void initState() {
+    super.initState();
+    _subs
+      ..add(widget.sail.connection.states.listen((s) => setState(() => _state = s)))
+      ..add(
+        widget.sail.sync.events.listen((e) {
+          if (e is ConversationsChanged) unawaited(_load());
+        }),
+      );
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    final list = await widget.sail.store.conversations();
+    if (mounted) setState(() => _list = list);
+  }
+
+  Future<void> _newChat() async {
+    final peer = TextEditingController();
+    final id = await showDialog<String>(
+      context: context,
+      builder: (c) => AlertDialog(
+        title: const Text('Chat with user ID'),
+        content: TextField(controller: peer),
+        actions: [
+          TextButton(onPressed: () => Navigator.pop(c, peer.text), child: const Text('Start')),
+        ],
+      ),
+    );
+    if (id == null || id.isEmpty) return;
+    final conv = await widget.sail.lark.createDirectConversation(id);
+    await widget.sail.store.putConversation(conv);
+    await _load();
+  }
+
+  @override
+  void dispose() {
+    for (final s in _subs) {
+      unawaited(s.cancel());
+    }
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => Scaffold(
+    appBar: AppBar(
+      title: Text('Chats · ${widget.sail.userId}'),
+      bottom: PreferredSize(
+        preferredSize: const Size.fromHeight(20),
+        child: Text('$_state', style: Theme.of(context).textTheme.bodySmall),
+      ),
+    ),
+    floatingActionButton: FloatingActionButton(onPressed: _newChat, child: const Icon(Icons.add)),
+    body: ListView(
+      children: [
+        for (final c in _list)
+          ListTile(
+            title: Text(c.name.isNotEmpty ? c.name : c.peerId),
+            subtitle: Text('${c.maxSeq} messages'),
+            trailing: c.membership.unreadCount > 0
+                ? Badge(label: Text('${c.membership.unreadCount}'))
+                : null,
+            onTap: () => Navigator.push(
+              context,
+              MaterialPageRoute<void>(
+                builder: (_) => ChatPage(sail: widget.sail, conversation: c),
+              ),
+            ),
+          ),
+      ],
+    ),
+  );
+}
+
+/// One conversation: its messages, the outbox and a composer.
+class ChatPage extends StatefulWidget {
+  /// Creates the page.
+  const ChatPage({super.key, required this.sail, required this.conversation});
+
+  /// The client.
+  final Sail sail;
+
+  /// The conversation.
+  final Conversation conversation;
+
+  @override
+  State<ChatPage> createState() => _ChatPageState();
+}
+
+class _ChatPageState extends State<ChatPage> {
+  final _text = TextEditingController();
+  List<Message> _messages = const [];
+  List<PendingMessage> _pending = const [];
+  StreamSubscription<SyncEvent>? _sub;
+
+  Int64 get _id => widget.conversation.conversationId;
+
+  @override
+  void initState() {
+    super.initState();
+    _sub = widget.sail.sync.events.listen((e) {
+      if (e is MessagesChanged && e.conversationId == _id || e is OutboxChanged) unawaited(_load());
+    });
+    unawaited(_load());
+  }
+
+  Future<void> _load() async {
+    final messages = await widget.sail.sync.history(_id, limit: 100);
+    final pending = [
+      for (final p in await widget.sail.store.outbox())
+        if (p.request.conversationId == _id) p,
+    ];
+    if (!mounted) return;
+    setState(() {
+      _messages = messages;
+      _pending = pending;
+    });
+    if (messages.isNotEmpty) {
+      unawaited(widget.sail.sync.markRead(_id, messages.last.seq).catchError((Object _) {}));
+    }
+  }
+
+  Future<void> _send() async {
+    final t = _text.text.trim();
+    if (t.isEmpty) return;
+    _text.clear();
+    await widget.sail.sync.sendText(_id, t);
+  }
+
+  @override
+  void dispose() {
+    unawaited(_sub?.cancel());
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final me = widget.sail.userId;
+    return Scaffold(
+      appBar: AppBar(
+        title: Text(
+          widget.conversation.peerId.isNotEmpty
+              ? widget.conversation.peerId
+              : widget.conversation.name,
+        ),
+      ),
+      body: Column(
+        children: [
+          Expanded(
+            child: ListView(
+              padding: const EdgeInsets.all(12),
+              children: [
+                for (final m in _messages)
+                  Align(
+                    alignment: m.senderId == me ? Alignment.centerRight : Alignment.centerLeft,
+                    child: Chip(label: Text(m.recalled ? '(recalled)' : '${m.seq}. ${m.text}')),
+                  ),
+                for (final p in _pending)
+                  Align(
+                    alignment: Alignment.centerRight,
+                    child: Chip(
+                      label: Text(
+                        '${p.request.text} · ${p.failed ? 'failed: ${p.error}' : 'sending'}',
+                      ),
+                    ),
+                  ),
+              ],
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                Expanded(
+                  child: TextField(controller: _text, onSubmitted: (_) => _send()),
+                ),
+                IconButton(onPressed: _send, icon: const Icon(Icons.send)),
+              ],
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}

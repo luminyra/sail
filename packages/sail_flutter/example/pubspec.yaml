@@ -1,0 +1,19 @@
+name: sail_example
+description: A headless chat demo of sail and sail_flutter.
+publish_to: none
+version: 0.1.0
+resolution: workspace
+environment:
+  sdk: ^3.10.0
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.1.0
+  sail: ^0.1.0
+  sail_flutter: ^0.1.0
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  lints: ^6.0.0
+flutter:
+  uses-material-design: true

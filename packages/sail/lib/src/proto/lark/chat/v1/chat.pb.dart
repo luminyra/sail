@@ -1,0 +1,2998 @@
+// This is a generated file - do not edit.
+//
+// Generated from lark/chat/v1/chat.proto.
+
+// @dart = 3.3
+
+// ignore_for_file: annotate_overrides, camel_case_types, comment_references
+// ignore_for_file: constant_identifier_names
+// ignore_for_file: curly_braces_in_flow_control_structures
+// ignore_for_file: deprecated_member_use_from_same_package, library_prefixes
+// ignore_for_file: non_constant_identifier_names, prefer_relative_imports
+
+import 'dart:async' as $async;
+import 'dart:core' as $core;
+
+import 'package:fixnum/fixnum.dart' as $fixnum;
+import 'package:protobuf/protobuf.dart' as $pb;
+import 'package:protobuf/well_known_types/google/protobuf/timestamp.pb.dart' as $1;
+
+import 'chat.pbenum.dart';
+import 'resources.pb.dart' as $0;
+
+export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
+
+export 'chat.pbenum.dart';
+
+class SendMessageRequest extends $pb.GeneratedMessage {
+  factory SendMessageRequest({
+    $fixnum.Int64? conversationId,
+    $core.String? peerId,
+    $core.String? clientMsgId,
+    $0.MessageKind? kind,
+    $core.String? text,
+    $0.Attachment? attachment,
+    $0.Custom? custom,
+    $core.Iterable<$core.String>? mentions,
+    $core.bool? mentionAll,
+    $fixnum.Int64? replyToSeq,
+  }) {
+    final result = SendMessageRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (peerId != null) result.peerId = peerId;
+    if (clientMsgId != null) result.clientMsgId = clientMsgId;
+    if (kind != null) result.kind = kind;
+    if (text != null) result.text = text;
+    if (attachment != null) result.attachment = attachment;
+    if (custom != null) result.custom = custom;
+    if (mentions != null) result.mentions.addAll(mentions);
+    if (mentionAll != null) result.mentionAll = mentionAll;
+    if (replyToSeq != null) result.replyToSeq = replyToSeq;
+    return result;
+  }
+
+  SendMessageRequest._();
+
+  factory SendMessageRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SendMessageRequest()..mergeFromBuffer(data, registry);
+  factory SendMessageRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SendMessageRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'SendMessageRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: SendMessageRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aOS(2, _omitFieldNames ? '' : 'peerId')
+    ..aOS(3, _omitFieldNames ? '' : 'clientMsgId')
+    ..aE<$0.MessageKind>(4, _omitFieldNames ? '' : 'kind', enumValues: $0.MessageKind.values)
+    ..aOS(5, _omitFieldNames ? '' : 'text')
+    ..aOM<$0.Attachment>(6, _omitFieldNames ? '' : 'attachment',
+        subBuilder: $0.Attachment.$_createMessage)
+    ..aOM<$0.Custom>(7, _omitFieldNames ? '' : 'custom', subBuilder: $0.Custom.$_createMessage)
+    ..pPS(8, _omitFieldNames ? '' : 'mentions')
+    ..aOB(9, _omitFieldNames ? '' : 'mentionAll')
+    ..aInt64(10, _omitFieldNames ? '' : 'replyToSeq')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SendMessageRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SendMessageRequest copyWith(void Function(SendMessageRequest) updates) =>
+      super.copyWith((message) => updates(message as SendMessageRequest)) as SendMessageRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SendMessageRequest() / SendMessageRequest.new instead')
+  static SendMessageRequest create() => SendMessageRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SendMessageRequest._();
+  @$core.override
+  SendMessageRequest createEmptyInstance() => SendMessageRequest._();
+  @$core.pragma('dart2js:noInline')
+  static SendMessageRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SendMessageRequest>(SendMessageRequest.$_createMessage);
+  static SendMessageRequest? _defaultInstance;
+
+  /// The conversation, or 0 with peer_id.
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  /// The other user of a direct conversation, instead of conversation_id.
+  @$pb.TagNumber(2)
+  $core.String get peerId => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set peerId($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasPeerId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearPeerId() => $_clearField(2);
+
+  /// The sender's ID of the message, such as a UUID, at most 64 characters.
+  /// Required: a retry with the same ID returns the first message.
+  @$pb.TagNumber(3)
+  $core.String get clientMsgId => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set clientMsgId($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasClientMsgId() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearClientMsgId() => $_clearField(3);
+
+  /// TEXT, IMAGE, FILE, AUDIO, VIDEO or CUSTOM.
+  @$pb.TagNumber(4)
+  $0.MessageKind get kind => $_getN(3);
+  @$pb.TagNumber(4)
+  set kind($0.MessageKind value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasKind() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearKind() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get text => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set text($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasText() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearText() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $0.Attachment get attachment => $_getN(5);
+  @$pb.TagNumber(6)
+  set attachment($0.Attachment value) => $_setField(6, value);
+  @$pb.TagNumber(6)
+  $core.bool hasAttachment() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearAttachment() => $_clearField(6);
+  @$pb.TagNumber(6)
+  $0.Attachment ensureAttachment() => $_ensure(5);
+
+  @$pb.TagNumber(7)
+  $0.Custom get custom => $_getN(6);
+  @$pb.TagNumber(7)
+  set custom($0.Custom value) => $_setField(7, value);
+  @$pb.TagNumber(7)
+  $core.bool hasCustom() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearCustom() => $_clearField(7);
+  @$pb.TagNumber(7)
+  $0.Custom ensureCustom() => $_ensure(6);
+
+  /// The IDs of the users, or agents, the message addresses, in the form of
+  /// user IDs, at most messages.max_mentions after repeats are dropped. They
+  /// need not be members. Any kind may mention.
+  @$pb.TagNumber(8)
+  $pb.PbList<$core.String> get mentions => $_getList(7);
+
+  /// Address every member of a group. The owner and admins only, unless
+  /// groups.members_can_mention_all is set; not in direct conversations.
+  @$pb.TagNumber(9)
+  $core.bool get mentionAll => $_getBF(8);
+  @$pb.TagNumber(9)
+  set mentionAll($core.bool value) => $_setBool(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasMentionAll() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearMentionAll() => $_clearField(9);
+
+  /// The seq of an earlier message of the conversation, of TEXT to CUSTOM
+  /// kind and not recalled, that this one answers.
+  @$pb.TagNumber(10)
+  $fixnum.Int64 get replyToSeq => $_getI64(9);
+  @$pb.TagNumber(10)
+  set replyToSeq($fixnum.Int64 value) => $_setInt64(9, value);
+  @$pb.TagNumber(10)
+  $core.bool hasReplyToSeq() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearReplyToSeq() => $_clearField(10);
+}
+
+class SendMessageResponse extends $pb.GeneratedMessage {
+  factory SendMessageResponse({
+    $0.Message? message,
+    $core.bool? duplicate,
+  }) {
+    final result = SendMessageResponse._();
+    if (message != null) result.message = message;
+    if (duplicate != null) result.duplicate = duplicate;
+    return result;
+  }
+
+  SendMessageResponse._();
+
+  factory SendMessageResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SendMessageResponse()..mergeFromBuffer(data, registry);
+  factory SendMessageResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SendMessageResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'SendMessageResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: SendMessageResponse.$_createMessage)
+    ..aOM<$0.Message>(1, _omitFieldNames ? '' : 'message', subBuilder: $0.Message.$_createMessage)
+    ..aOB(2, _omitFieldNames ? '' : 'duplicate')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SendMessageResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SendMessageResponse copyWith(void Function(SendMessageResponse) updates) =>
+      super.copyWith((message) => updates(message as SendMessageResponse)) as SendMessageResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SendMessageResponse() / SendMessageResponse.new instead')
+  static SendMessageResponse create() => SendMessageResponse._();
+  static $pb.GeneratedMessage $_createMessage() => SendMessageResponse._();
+  @$core.override
+  SendMessageResponse createEmptyInstance() => SendMessageResponse._();
+  @$core.pragma('dart2js:noInline')
+  static SendMessageResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SendMessageResponse>(SendMessageResponse.$_createMessage);
+  static SendMessageResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $0.Message get message => $_getN(0);
+  @$pb.TagNumber(1)
+  set message($0.Message value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasMessage() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearMessage() => $_clearField(1);
+  @$pb.TagNumber(1)
+  $0.Message ensureMessage() => $_ensure(0);
+
+  /// The message was sent before with the same client_msg_id.
+  @$pb.TagNumber(2)
+  $core.bool get duplicate => $_getBF(1);
+  @$pb.TagNumber(2)
+  set duplicate($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasDuplicate() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearDuplicate() => $_clearField(2);
+}
+
+class PullMessagesRequest extends $pb.GeneratedMessage {
+  factory PullMessagesRequest({
+    $fixnum.Int64? conversationId,
+    $fixnum.Int64? fromSeq,
+    $core.int? limit,
+    Direction? direction,
+  }) {
+    final result = PullMessagesRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (fromSeq != null) result.fromSeq = fromSeq;
+    if (limit != null) result.limit = limit;
+    if (direction != null) result.direction = direction;
+    return result;
+  }
+
+  PullMessagesRequest._();
+
+  factory PullMessagesRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PullMessagesRequest()..mergeFromBuffer(data, registry);
+  factory PullMessagesRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PullMessagesRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'PullMessagesRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: PullMessagesRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aInt64(2, _omitFieldNames ? '' : 'fromSeq')
+    ..aI(3, _omitFieldNames ? '' : 'limit')
+    ..aE<Direction>(4, _omitFieldNames ? '' : 'direction', enumValues: Direction.values)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PullMessagesRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PullMessagesRequest copyWith(void Function(PullMessagesRequest) updates) =>
+      super.copyWith((message) => updates(message as PullMessagesRequest)) as PullMessagesRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use PullMessagesRequest() / PullMessagesRequest.new instead')
+  static PullMessagesRequest create() => PullMessagesRequest._();
+  static $pb.GeneratedMessage $_createMessage() => PullMessagesRequest._();
+  @$core.override
+  PullMessagesRequest createEmptyInstance() => PullMessagesRequest._();
+  @$core.pragma('dart2js:noInline')
+  static PullMessagesRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<PullMessagesRequest>(PullMessagesRequest.$_createMessage);
+  static PullMessagesRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  /// The first seq to return, inclusive.
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get fromSeq => $_getI64(1);
+  @$pb.TagNumber(2)
+  set fromSeq($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasFromSeq() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearFromSeq() => $_clearField(2);
+
+  /// At most 200; 0 means 50.
+  @$pb.TagNumber(3)
+  $core.int get limit => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set limit($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasLimit() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearLimit() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  Direction get direction => $_getN(3);
+  @$pb.TagNumber(4)
+  set direction(Direction value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasDirection() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearDirection() => $_clearField(4);
+}
+
+class PullMessagesResponse extends $pb.GeneratedMessage {
+  factory PullMessagesResponse({
+    $core.Iterable<$0.Message>? messages,
+    $fixnum.Int64? maxSeq,
+    $core.bool? hasMore,
+  }) {
+    final result = PullMessagesResponse._();
+    if (messages != null) result.messages.addAll(messages);
+    if (maxSeq != null) result.maxSeq = maxSeq;
+    if (hasMore != null) result.hasMore = hasMore;
+    return result;
+  }
+
+  PullMessagesResponse._();
+
+  factory PullMessagesResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PullMessagesResponse()..mergeFromBuffer(data, registry);
+  factory PullMessagesResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      PullMessagesResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'PullMessagesResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: PullMessagesResponse.$_createMessage)
+    ..pPM<$0.Message>(1, _omitFieldNames ? '' : 'messages', subBuilder: $0.Message.$_createMessage)
+    ..aInt64(2, _omitFieldNames ? '' : 'maxSeq')
+    ..aOB(3, _omitFieldNames ? '' : 'hasMore')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PullMessagesResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  PullMessagesResponse copyWith(void Function(PullMessagesResponse) updates) =>
+      super.copyWith((message) => updates(message as PullMessagesResponse)) as PullMessagesResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use PullMessagesResponse() / PullMessagesResponse.new instead')
+  static PullMessagesResponse create() => PullMessagesResponse._();
+  static $pb.GeneratedMessage $_createMessage() => PullMessagesResponse._();
+  @$core.override
+  PullMessagesResponse createEmptyInstance() => PullMessagesResponse._();
+  @$core.pragma('dart2js:noInline')
+  static PullMessagesResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<PullMessagesResponse>(PullMessagesResponse.$_createMessage);
+  static PullMessagesResponse? _defaultInstance;
+
+  /// In the order asked for.
+  @$pb.TagNumber(1)
+  $pb.PbList<$0.Message> get messages => $_getList(0);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get maxSeq => $_getI64(1);
+  @$pb.TagNumber(2)
+  set maxSeq($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMaxSeq() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMaxSeq() => $_clearField(2);
+
+  /// More messages lie beyond the last one in the direction asked for.
+  @$pb.TagNumber(3)
+  $core.bool get hasMore => $_getBF(2);
+  @$pb.TagNumber(3)
+  set hasMore($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasHasMore() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearHasMore() => $_clearField(3);
+}
+
+class MarkReadRequest extends $pb.GeneratedMessage {
+  factory MarkReadRequest({
+    $fixnum.Int64? conversationId,
+    $fixnum.Int64? seq,
+  }) {
+    final result = MarkReadRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (seq != null) result.seq = seq;
+    return result;
+  }
+
+  MarkReadRequest._();
+
+  factory MarkReadRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MarkReadRequest()..mergeFromBuffer(data, registry);
+  factory MarkReadRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MarkReadRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'MarkReadRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: MarkReadRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aInt64(2, _omitFieldNames ? '' : 'seq')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MarkReadRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MarkReadRequest copyWith(void Function(MarkReadRequest) updates) =>
+      super.copyWith((message) => updates(message as MarkReadRequest)) as MarkReadRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use MarkReadRequest() / MarkReadRequest.new instead')
+  static MarkReadRequest create() => MarkReadRequest._();
+  static $pb.GeneratedMessage $_createMessage() => MarkReadRequest._();
+  @$core.override
+  MarkReadRequest createEmptyInstance() => MarkReadRequest._();
+  @$core.pragma('dart2js:noInline')
+  static MarkReadRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<MarkReadRequest>(MarkReadRequest.$_createMessage);
+  static MarkReadRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  /// The highest seq read; 0 means the conversation's newest.
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get seq => $_getI64(1);
+  @$pb.TagNumber(2)
+  set seq($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSeq() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearSeq() => $_clearField(2);
+}
+
+class MarkReadResponse extends $pb.GeneratedMessage {
+  factory MarkReadResponse({
+    $fixnum.Int64? readSeq,
+    $fixnum.Int64? unreadCount,
+  }) {
+    final result = MarkReadResponse._();
+    if (readSeq != null) result.readSeq = readSeq;
+    if (unreadCount != null) result.unreadCount = unreadCount;
+    return result;
+  }
+
+  MarkReadResponse._();
+
+  factory MarkReadResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MarkReadResponse()..mergeFromBuffer(data, registry);
+  factory MarkReadResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MarkReadResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'MarkReadResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: MarkReadResponse.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'readSeq')
+    ..aInt64(2, _omitFieldNames ? '' : 'unreadCount')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MarkReadResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MarkReadResponse copyWith(void Function(MarkReadResponse) updates) =>
+      super.copyWith((message) => updates(message as MarkReadResponse)) as MarkReadResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use MarkReadResponse() / MarkReadResponse.new instead')
+  static MarkReadResponse create() => MarkReadResponse._();
+  static $pb.GeneratedMessage $_createMessage() => MarkReadResponse._();
+  @$core.override
+  MarkReadResponse createEmptyInstance() => MarkReadResponse._();
+  @$core.pragma('dart2js:noInline')
+  static MarkReadResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<MarkReadResponse>(MarkReadResponse.$_createMessage);
+  static MarkReadResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get readSeq => $_getI64(0);
+  @$pb.TagNumber(1)
+  set readSeq($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasReadSeq() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearReadSeq() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get unreadCount => $_getI64(1);
+  @$pb.TagNumber(2)
+  set unreadCount($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasUnreadCount() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearUnreadCount() => $_clearField(2);
+}
+
+class TypingRequest extends $pb.GeneratedMessage {
+  factory TypingRequest({
+    $fixnum.Int64? conversationId,
+    $core.bool? typing,
+  }) {
+    final result = TypingRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (typing != null) result.typing = typing;
+    return result;
+  }
+
+  TypingRequest._();
+
+  factory TypingRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TypingRequest()..mergeFromBuffer(data, registry);
+  factory TypingRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TypingRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'TypingRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: TypingRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aOB(2, _omitFieldNames ? '' : 'typing')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TypingRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TypingRequest copyWith(void Function(TypingRequest) updates) =>
+      super.copyWith((message) => updates(message as TypingRequest)) as TypingRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TypingRequest() / TypingRequest.new instead')
+  static TypingRequest create() => TypingRequest._();
+  static $pb.GeneratedMessage $_createMessage() => TypingRequest._();
+  @$core.override
+  TypingRequest createEmptyInstance() => TypingRequest._();
+  @$core.pragma('dart2js:noInline')
+  static TypingRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TypingRequest>(TypingRequest.$_createMessage);
+  static TypingRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  /// false when the user stopped typing without sending.
+  @$pb.TagNumber(2)
+  $core.bool get typing => $_getBF(1);
+  @$pb.TagNumber(2)
+  set typing($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTyping() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTyping() => $_clearField(2);
+}
+
+class TypingResponse extends $pb.GeneratedMessage {
+  factory TypingResponse() => TypingResponse._();
+
+  TypingResponse._();
+
+  factory TypingResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TypingResponse()..mergeFromBuffer(data, registry);
+  factory TypingResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TypingResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'TypingResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: TypingResponse.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TypingResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TypingResponse copyWith(void Function(TypingResponse) updates) =>
+      super.copyWith((message) => updates(message as TypingResponse)) as TypingResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TypingResponse() / TypingResponse.new instead')
+  static TypingResponse create() => TypingResponse._();
+  static $pb.GeneratedMessage $_createMessage() => TypingResponse._();
+  @$core.override
+  TypingResponse createEmptyInstance() => TypingResponse._();
+  @$core.pragma('dart2js:noInline')
+  static TypingResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<TypingResponse>(TypingResponse.$_createMessage);
+  static TypingResponse? _defaultInstance;
+}
+
+class SyncRequest extends $pb.GeneratedMessage {
+  factory SyncRequest({
+    $core.String? cursor,
+    $core.int? limit,
+  }) {
+    final result = SyncRequest._();
+    if (cursor != null) result.cursor = cursor;
+    if (limit != null) result.limit = limit;
+    return result;
+  }
+
+  SyncRequest._();
+
+  factory SyncRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SyncRequest()..mergeFromBuffer(data, registry);
+  factory SyncRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SyncRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'SyncRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: SyncRequest.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'cursor')
+    ..aI(2, _omitFieldNames ? '' : 'limit')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SyncRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SyncRequest copyWith(void Function(SyncRequest) updates) =>
+      super.copyWith((message) => updates(message as SyncRequest)) as SyncRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SyncRequest() / SyncRequest.new instead')
+  static SyncRequest create() => SyncRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SyncRequest._();
+  @$core.override
+  SyncRequest createEmptyInstance() => SyncRequest._();
+  @$core.pragma('dart2js:noInline')
+  static SyncRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SyncRequest>(SyncRequest.$_createMessage);
+  static SyncRequest? _defaultInstance;
+
+  /// The cursor from the previous SyncResponse; empty starts from now.
+  @$pb.TagNumber(1)
+  $core.String get cursor => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set cursor($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCursor() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCursor() => $_clearField(1);
+
+  /// Entries of each list per call, at most 500; 0 means 200.
+  @$pb.TagNumber(2)
+  $core.int get limit => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set limit($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasLimit() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearLimit() => $_clearField(2);
+}
+
+class SyncResponse extends $pb.GeneratedMessage {
+  factory SyncResponse({
+    $core.Iterable<$0.Change>? changes,
+    $core.Iterable<$0.ConversationActivity>? conversations,
+    $core.String? cursor,
+    $core.bool? hasMore,
+  }) {
+    final result = SyncResponse._();
+    if (changes != null) result.changes.addAll(changes);
+    if (conversations != null) result.conversations.addAll(conversations);
+    if (cursor != null) result.cursor = cursor;
+    if (hasMore != null) result.hasMore = hasMore;
+    return result;
+  }
+
+  SyncResponse._();
+
+  factory SyncResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SyncResponse()..mergeFromBuffer(data, registry);
+  factory SyncResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SyncResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'SyncResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: SyncResponse.$_createMessage)
+    ..pPM<$0.Change>(1, _omitFieldNames ? '' : 'changes', subBuilder: $0.Change.$_createMessage)
+    ..pPM<$0.ConversationActivity>(2, _omitFieldNames ? '' : 'conversations',
+        subBuilder: $0.ConversationActivity.$_createMessage)
+    ..aOS(3, _omitFieldNames ? '' : 'cursor')
+    ..aOB(4, _omitFieldNames ? '' : 'hasMore')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SyncResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SyncResponse copyWith(void Function(SyncResponse) updates) =>
+      super.copyWith((message) => updates(message as SyncResponse)) as SyncResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SyncResponse() / SyncResponse.new instead')
+  static SyncResponse create() => SyncResponse._();
+  static $pb.GeneratedMessage $_createMessage() => SyncResponse._();
+  @$core.override
+  SyncResponse createEmptyInstance() => SyncResponse._();
+  @$core.pragma('dart2js:noInline')
+  static SyncResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SyncResponse>(SyncResponse.$_createMessage);
+  static SyncResponse? _defaultInstance;
+
+  /// The user's changes since the cursor, in order.
+  @$pb.TagNumber(1)
+  $pb.PbList<$0.Change> get changes => $_getList(0);
+
+  /// The user's conversations with activity since the cursor: pull each from
+  /// the client's last seq up to max_seq.
+  @$pb.TagNumber(2)
+  $pb.PbList<$0.ConversationActivity> get conversations => $_getList(1);
+
+  /// Pass it to the next Sync.
+  @$pb.TagNumber(3)
+  $core.String get cursor => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set cursor($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasCursor() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearCursor() => $_clearField(3);
+
+  /// Call Sync again at once with the new cursor.
+  @$pb.TagNumber(4)
+  $core.bool get hasMore => $_getBF(3);
+  @$pb.TagNumber(4)
+  set hasMore($core.bool value) => $_setBool(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasHasMore() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearHasMore() => $_clearField(4);
+}
+
+class RecallMessageRequest extends $pb.GeneratedMessage {
+  factory RecallMessageRequest({
+    $fixnum.Int64? conversationId,
+    $fixnum.Int64? seq,
+  }) {
+    final result = RecallMessageRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (seq != null) result.seq = seq;
+    return result;
+  }
+
+  RecallMessageRequest._();
+
+  factory RecallMessageRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RecallMessageRequest()..mergeFromBuffer(data, registry);
+  factory RecallMessageRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RecallMessageRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'RecallMessageRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: RecallMessageRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aInt64(2, _omitFieldNames ? '' : 'seq')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RecallMessageRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RecallMessageRequest copyWith(void Function(RecallMessageRequest) updates) =>
+      super.copyWith((message) => updates(message as RecallMessageRequest)) as RecallMessageRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use RecallMessageRequest() / RecallMessageRequest.new instead')
+  static RecallMessageRequest create() => RecallMessageRequest._();
+  static $pb.GeneratedMessage $_createMessage() => RecallMessageRequest._();
+  @$core.override
+  RecallMessageRequest createEmptyInstance() => RecallMessageRequest._();
+  @$core.pragma('dart2js:noInline')
+  static RecallMessageRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<RecallMessageRequest>(RecallMessageRequest.$_createMessage);
+  static RecallMessageRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get seq => $_getI64(1);
+  @$pb.TagNumber(2)
+  set seq($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSeq() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearSeq() => $_clearField(2);
+}
+
+class RecallMessageResponse extends $pb.GeneratedMessage {
+  factory RecallMessageResponse({
+    $0.Message? event,
+  }) {
+    final result = RecallMessageResponse._();
+    if (event != null) result.event = event;
+    return result;
+  }
+
+  RecallMessageResponse._();
+
+  factory RecallMessageResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RecallMessageResponse()..mergeFromBuffer(data, registry);
+  factory RecallMessageResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RecallMessageResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'RecallMessageResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: RecallMessageResponse.$_createMessage)
+    ..aOM<$0.Message>(1, _omitFieldNames ? '' : 'event', subBuilder: $0.Message.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RecallMessageResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RecallMessageResponse copyWith(void Function(RecallMessageResponse) updates) =>
+      super.copyWith((message) => updates(message as RecallMessageResponse))
+          as RecallMessageResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use RecallMessageResponse() / RecallMessageResponse.new instead')
+  static RecallMessageResponse create() => RecallMessageResponse._();
+  static $pb.GeneratedMessage $_createMessage() => RecallMessageResponse._();
+  @$core.override
+  RecallMessageResponse createEmptyInstance() => RecallMessageResponse._();
+  @$core.pragma('dart2js:noInline')
+  static RecallMessageResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<RecallMessageResponse>(
+          RecallMessageResponse.$_createMessage);
+  static RecallMessageResponse? _defaultInstance;
+
+  /// The RECALL event.
+  @$pb.TagNumber(1)
+  $0.Message get event => $_getN(0);
+  @$pb.TagNumber(1)
+  set event($0.Message value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasEvent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearEvent() => $_clearField(1);
+  @$pb.TagNumber(1)
+  $0.Message ensureEvent() => $_ensure(0);
+}
+
+class EditMessageRequest extends $pb.GeneratedMessage {
+  factory EditMessageRequest({
+    $fixnum.Int64? conversationId,
+    $fixnum.Int64? seq,
+    $core.String? text,
+    $core.Iterable<$core.String>? mentions,
+    $core.bool? mentionAll,
+  }) {
+    final result = EditMessageRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (seq != null) result.seq = seq;
+    if (text != null) result.text = text;
+    if (mentions != null) result.mentions.addAll(mentions);
+    if (mentionAll != null) result.mentionAll = mentionAll;
+    return result;
+  }
+
+  EditMessageRequest._();
+
+  factory EditMessageRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      EditMessageRequest()..mergeFromBuffer(data, registry);
+  factory EditMessageRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      EditMessageRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'EditMessageRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: EditMessageRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aInt64(2, _omitFieldNames ? '' : 'seq')
+    ..aOS(3, _omitFieldNames ? '' : 'text')
+    ..pPS(4, _omitFieldNames ? '' : 'mentions')
+    ..aOB(5, _omitFieldNames ? '' : 'mentionAll')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  EditMessageRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  EditMessageRequest copyWith(void Function(EditMessageRequest) updates) =>
+      super.copyWith((message) => updates(message as EditMessageRequest)) as EditMessageRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use EditMessageRequest() / EditMessageRequest.new instead')
+  static EditMessageRequest create() => EditMessageRequest._();
+  static $pb.GeneratedMessage $_createMessage() => EditMessageRequest._();
+  @$core.override
+  EditMessageRequest createEmptyInstance() => EditMessageRequest._();
+  @$core.pragma('dart2js:noInline')
+  static EditMessageRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<EditMessageRequest>(EditMessageRequest.$_createMessage);
+  static EditMessageRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get seq => $_getI64(1);
+  @$pb.TagNumber(2)
+  set seq($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSeq() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearSeq() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get text => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set text($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasText() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearText() => $_clearField(3);
+
+  /// The message's mentions after the edit, as in SendMessageRequest. They
+  /// replace its mentions: an edit without them leaves the message
+  /// mentioning no one.
+  @$pb.TagNumber(4)
+  $pb.PbList<$core.String> get mentions => $_getList(3);
+
+  @$pb.TagNumber(5)
+  $core.bool get mentionAll => $_getBF(4);
+  @$pb.TagNumber(5)
+  set mentionAll($core.bool value) => $_setBool(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasMentionAll() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearMentionAll() => $_clearField(5);
+}
+
+class EditMessageResponse extends $pb.GeneratedMessage {
+  factory EditMessageResponse({
+    $0.Message? event,
+  }) {
+    final result = EditMessageResponse._();
+    if (event != null) result.event = event;
+    return result;
+  }
+
+  EditMessageResponse._();
+
+  factory EditMessageResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      EditMessageResponse()..mergeFromBuffer(data, registry);
+  factory EditMessageResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      EditMessageResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'EditMessageResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: EditMessageResponse.$_createMessage)
+    ..aOM<$0.Message>(1, _omitFieldNames ? '' : 'event', subBuilder: $0.Message.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  EditMessageResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  EditMessageResponse copyWith(void Function(EditMessageResponse) updates) =>
+      super.copyWith((message) => updates(message as EditMessageResponse)) as EditMessageResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use EditMessageResponse() / EditMessageResponse.new instead')
+  static EditMessageResponse create() => EditMessageResponse._();
+  static $pb.GeneratedMessage $_createMessage() => EditMessageResponse._();
+  @$core.override
+  EditMessageResponse createEmptyInstance() => EditMessageResponse._();
+  @$core.pragma('dart2js:noInline')
+  static EditMessageResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<EditMessageResponse>(EditMessageResponse.$_createMessage);
+  static EditMessageResponse? _defaultInstance;
+
+  /// The EDIT event.
+  @$pb.TagNumber(1)
+  $0.Message get event => $_getN(0);
+  @$pb.TagNumber(1)
+  set event($0.Message value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasEvent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearEvent() => $_clearField(1);
+  @$pb.TagNumber(1)
+  $0.Message ensureEvent() => $_ensure(0);
+}
+
+class CreateDirectConversationRequest extends $pb.GeneratedMessage {
+  factory CreateDirectConversationRequest({
+    $core.String? peerId,
+  }) {
+    final result = CreateDirectConversationRequest._();
+    if (peerId != null) result.peerId = peerId;
+    return result;
+  }
+
+  CreateDirectConversationRequest._();
+
+  factory CreateDirectConversationRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CreateDirectConversationRequest()..mergeFromBuffer(data, registry);
+  factory CreateDirectConversationRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CreateDirectConversationRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'CreateDirectConversationRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: CreateDirectConversationRequest.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'peerId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateDirectConversationRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateDirectConversationRequest copyWith(
+          void Function(CreateDirectConversationRequest) updates) =>
+      super.copyWith((message) => updates(message as CreateDirectConversationRequest))
+          as CreateDirectConversationRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use CreateDirectConversationRequest() / CreateDirectConversationRequest.new instead')
+  static CreateDirectConversationRequest create() => CreateDirectConversationRequest._();
+  static $pb.GeneratedMessage $_createMessage() => CreateDirectConversationRequest._();
+  @$core.override
+  CreateDirectConversationRequest createEmptyInstance() => CreateDirectConversationRequest._();
+  @$core.pragma('dart2js:noInline')
+  static CreateDirectConversationRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<CreateDirectConversationRequest>(
+          CreateDirectConversationRequest.$_createMessage);
+  static CreateDirectConversationRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get peerId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set peerId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPeerId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPeerId() => $_clearField(1);
+}
+
+class CreateGroupRequest extends $pb.GeneratedMessage {
+  factory CreateGroupRequest({
+    $core.String? name,
+    $core.String? avatarKey,
+    $core.Iterable<$core.String>? memberIds,
+  }) {
+    final result = CreateGroupRequest._();
+    if (name != null) result.name = name;
+    if (avatarKey != null) result.avatarKey = avatarKey;
+    if (memberIds != null) result.memberIds.addAll(memberIds);
+    return result;
+  }
+
+  CreateGroupRequest._();
+
+  factory CreateGroupRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CreateGroupRequest()..mergeFromBuffer(data, registry);
+  factory CreateGroupRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CreateGroupRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'CreateGroupRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: CreateGroupRequest.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'name')
+    ..aOS(2, _omitFieldNames ? '' : 'avatarKey')
+    ..pPS(3, _omitFieldNames ? '' : 'memberIds')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateGroupRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateGroupRequest copyWith(void Function(CreateGroupRequest) updates) =>
+      super.copyWith((message) => updates(message as CreateGroupRequest)) as CreateGroupRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use CreateGroupRequest() / CreateGroupRequest.new instead')
+  static CreateGroupRequest create() => CreateGroupRequest._();
+  static $pb.GeneratedMessage $_createMessage() => CreateGroupRequest._();
+  @$core.override
+  CreateGroupRequest createEmptyInstance() => CreateGroupRequest._();
+  @$core.pragma('dart2js:noInline')
+  static CreateGroupRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CreateGroupRequest>(CreateGroupRequest.$_createMessage);
+  static CreateGroupRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get name => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set name($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasName() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearName() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get avatarKey => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set avatarKey($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasAvatarKey() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearAvatarKey() => $_clearField(2);
+
+  /// The other members; the caller is the owner.
+  @$pb.TagNumber(3)
+  $pb.PbList<$core.String> get memberIds => $_getList(2);
+}
+
+class GetConversationRequest extends $pb.GeneratedMessage {
+  factory GetConversationRequest({
+    $fixnum.Int64? conversationId,
+  }) {
+    final result = GetConversationRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    return result;
+  }
+
+  GetConversationRequest._();
+
+  factory GetConversationRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      GetConversationRequest()..mergeFromBuffer(data, registry);
+  factory GetConversationRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      GetConversationRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'GetConversationRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: GetConversationRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetConversationRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetConversationRequest copyWith(void Function(GetConversationRequest) updates) =>
+      super.copyWith((message) => updates(message as GetConversationRequest))
+          as GetConversationRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use GetConversationRequest() / GetConversationRequest.new instead')
+  static GetConversationRequest create() => GetConversationRequest._();
+  static $pb.GeneratedMessage $_createMessage() => GetConversationRequest._();
+  @$core.override
+  GetConversationRequest createEmptyInstance() => GetConversationRequest._();
+  @$core.pragma('dart2js:noInline')
+  static GetConversationRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<GetConversationRequest>(
+          GetConversationRequest.$_createMessage);
+  static GetConversationRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+}
+
+class ListConversationsRequest extends $pb.GeneratedMessage {
+  factory ListConversationsRequest({
+    $core.int? pageSize,
+    $core.String? pageToken,
+  }) {
+    final result = ListConversationsRequest._();
+    if (pageSize != null) result.pageSize = pageSize;
+    if (pageToken != null) result.pageToken = pageToken;
+    return result;
+  }
+
+  ListConversationsRequest._();
+
+  factory ListConversationsRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListConversationsRequest()..mergeFromBuffer(data, registry);
+  factory ListConversationsRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListConversationsRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ListConversationsRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: ListConversationsRequest.$_createMessage)
+    ..aI(1, _omitFieldNames ? '' : 'pageSize')
+    ..aOS(2, _omitFieldNames ? '' : 'pageToken')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListConversationsRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListConversationsRequest copyWith(void Function(ListConversationsRequest) updates) =>
+      super.copyWith((message) => updates(message as ListConversationsRequest))
+          as ListConversationsRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ListConversationsRequest() / ListConversationsRequest.new instead')
+  static ListConversationsRequest create() => ListConversationsRequest._();
+  static $pb.GeneratedMessage $_createMessage() => ListConversationsRequest._();
+  @$core.override
+  ListConversationsRequest createEmptyInstance() => ListConversationsRequest._();
+  @$core.pragma('dart2js:noInline')
+  static ListConversationsRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ListConversationsRequest>(
+          ListConversationsRequest.$_createMessage);
+  static ListConversationsRequest? _defaultInstance;
+
+  /// At most 200; 0 means 50.
+  @$pb.TagNumber(1)
+  $core.int get pageSize => $_getIZ(0);
+  @$pb.TagNumber(1)
+  set pageSize($core.int value) => $_setSignedInt32(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPageSize() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPageSize() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get pageToken => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set pageToken($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasPageToken() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearPageToken() => $_clearField(2);
+}
+
+class ListConversationsResponse extends $pb.GeneratedMessage {
+  factory ListConversationsResponse({
+    $core.Iterable<$0.Conversation>? conversations,
+    $core.String? nextPageToken,
+  }) {
+    final result = ListConversationsResponse._();
+    if (conversations != null) result.conversations.addAll(conversations);
+    if (nextPageToken != null) result.nextPageToken = nextPageToken;
+    return result;
+  }
+
+  ListConversationsResponse._();
+
+  factory ListConversationsResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListConversationsResponse()..mergeFromBuffer(data, registry);
+  factory ListConversationsResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListConversationsResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ListConversationsResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: ListConversationsResponse.$_createMessage)
+    ..pPM<$0.Conversation>(1, _omitFieldNames ? '' : 'conversations',
+        subBuilder: $0.Conversation.$_createMessage)
+    ..aOS(2, _omitFieldNames ? '' : 'nextPageToken')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListConversationsResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListConversationsResponse copyWith(void Function(ListConversationsResponse) updates) =>
+      super.copyWith((message) => updates(message as ListConversationsResponse))
+          as ListConversationsResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ListConversationsResponse() / ListConversationsResponse.new instead')
+  static ListConversationsResponse create() => ListConversationsResponse._();
+  static $pb.GeneratedMessage $_createMessage() => ListConversationsResponse._();
+  @$core.override
+  ListConversationsResponse createEmptyInstance() => ListConversationsResponse._();
+  @$core.pragma('dart2js:noInline')
+  static ListConversationsResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ListConversationsResponse>(
+          ListConversationsResponse.$_createMessage);
+  static ListConversationsResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<$0.Conversation> get conversations => $_getList(0);
+
+  @$pb.TagNumber(2)
+  $core.String get nextPageToken => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set nextPageToken($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasNextPageToken() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearNextPageToken() => $_clearField(2);
+}
+
+class UpdateGroupRequest extends $pb.GeneratedMessage {
+  factory UpdateGroupRequest({
+    $fixnum.Int64? conversationId,
+    $core.String? name,
+    $core.String? avatarKey,
+  }) {
+    final result = UpdateGroupRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (name != null) result.name = name;
+    if (avatarKey != null) result.avatarKey = avatarKey;
+    return result;
+  }
+
+  UpdateGroupRequest._();
+
+  factory UpdateGroupRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UpdateGroupRequest()..mergeFromBuffer(data, registry);
+  factory UpdateGroupRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UpdateGroupRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'UpdateGroupRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: UpdateGroupRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aOS(2, _omitFieldNames ? '' : 'name')
+    ..aOS(3, _omitFieldNames ? '' : 'avatarKey')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UpdateGroupRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UpdateGroupRequest copyWith(void Function(UpdateGroupRequest) updates) =>
+      super.copyWith((message) => updates(message as UpdateGroupRequest)) as UpdateGroupRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use UpdateGroupRequest() / UpdateGroupRequest.new instead')
+  static UpdateGroupRequest create() => UpdateGroupRequest._();
+  static $pb.GeneratedMessage $_createMessage() => UpdateGroupRequest._();
+  @$core.override
+  UpdateGroupRequest createEmptyInstance() => UpdateGroupRequest._();
+  @$core.pragma('dart2js:noInline')
+  static UpdateGroupRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<UpdateGroupRequest>(UpdateGroupRequest.$_createMessage);
+  static UpdateGroupRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  /// Unset leaves it as it is.
+  @$pb.TagNumber(2)
+  $core.String get name => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set name($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasName() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearName() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get avatarKey => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set avatarKey($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasAvatarKey() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearAvatarKey() => $_clearField(3);
+}
+
+class DisbandGroupRequest extends $pb.GeneratedMessage {
+  factory DisbandGroupRequest({
+    $fixnum.Int64? conversationId,
+  }) {
+    final result = DisbandGroupRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    return result;
+  }
+
+  DisbandGroupRequest._();
+
+  factory DisbandGroupRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DisbandGroupRequest()..mergeFromBuffer(data, registry);
+  factory DisbandGroupRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DisbandGroupRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'DisbandGroupRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: DisbandGroupRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DisbandGroupRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DisbandGroupRequest copyWith(void Function(DisbandGroupRequest) updates) =>
+      super.copyWith((message) => updates(message as DisbandGroupRequest)) as DisbandGroupRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use DisbandGroupRequest() / DisbandGroupRequest.new instead')
+  static DisbandGroupRequest create() => DisbandGroupRequest._();
+  static $pb.GeneratedMessage $_createMessage() => DisbandGroupRequest._();
+  @$core.override
+  DisbandGroupRequest createEmptyInstance() => DisbandGroupRequest._();
+  @$core.pragma('dart2js:noInline')
+  static DisbandGroupRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DisbandGroupRequest>(DisbandGroupRequest.$_createMessage);
+  static DisbandGroupRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+}
+
+class DisbandGroupResponse extends $pb.GeneratedMessage {
+  factory DisbandGroupResponse() => DisbandGroupResponse._();
+
+  DisbandGroupResponse._();
+
+  factory DisbandGroupResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DisbandGroupResponse()..mergeFromBuffer(data, registry);
+  factory DisbandGroupResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      DisbandGroupResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'DisbandGroupResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: DisbandGroupResponse.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DisbandGroupResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  DisbandGroupResponse copyWith(void Function(DisbandGroupResponse) updates) =>
+      super.copyWith((message) => updates(message as DisbandGroupResponse)) as DisbandGroupResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use DisbandGroupResponse() / DisbandGroupResponse.new instead')
+  static DisbandGroupResponse create() => DisbandGroupResponse._();
+  static $pb.GeneratedMessage $_createMessage() => DisbandGroupResponse._();
+  @$core.override
+  DisbandGroupResponse createEmptyInstance() => DisbandGroupResponse._();
+  @$core.pragma('dart2js:noInline')
+  static DisbandGroupResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<DisbandGroupResponse>(DisbandGroupResponse.$_createMessage);
+  static DisbandGroupResponse? _defaultInstance;
+}
+
+class HideConversationRequest extends $pb.GeneratedMessage {
+  factory HideConversationRequest({
+    $fixnum.Int64? conversationId,
+  }) {
+    final result = HideConversationRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    return result;
+  }
+
+  HideConversationRequest._();
+
+  factory HideConversationRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      HideConversationRequest()..mergeFromBuffer(data, registry);
+  factory HideConversationRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      HideConversationRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'HideConversationRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: HideConversationRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  HideConversationRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  HideConversationRequest copyWith(void Function(HideConversationRequest) updates) =>
+      super.copyWith((message) => updates(message as HideConversationRequest))
+          as HideConversationRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use HideConversationRequest() / HideConversationRequest.new instead')
+  static HideConversationRequest create() => HideConversationRequest._();
+  static $pb.GeneratedMessage $_createMessage() => HideConversationRequest._();
+  @$core.override
+  HideConversationRequest createEmptyInstance() => HideConversationRequest._();
+  @$core.pragma('dart2js:noInline')
+  static HideConversationRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<HideConversationRequest>(
+          HideConversationRequest.$_createMessage);
+  static HideConversationRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+}
+
+class HideConversationResponse extends $pb.GeneratedMessage {
+  factory HideConversationResponse() => HideConversationResponse._();
+
+  HideConversationResponse._();
+
+  factory HideConversationResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      HideConversationResponse()..mergeFromBuffer(data, registry);
+  factory HideConversationResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      HideConversationResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'HideConversationResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: HideConversationResponse.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  HideConversationResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  HideConversationResponse copyWith(void Function(HideConversationResponse) updates) =>
+      super.copyWith((message) => updates(message as HideConversationResponse))
+          as HideConversationResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use HideConversationResponse() / HideConversationResponse.new instead')
+  static HideConversationResponse create() => HideConversationResponse._();
+  static $pb.GeneratedMessage $_createMessage() => HideConversationResponse._();
+  @$core.override
+  HideConversationResponse createEmptyInstance() => HideConversationResponse._();
+  @$core.pragma('dart2js:noInline')
+  static HideConversationResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<HideConversationResponse>(
+          HideConversationResponse.$_createMessage);
+  static HideConversationResponse? _defaultInstance;
+}
+
+class SetMutedRequest extends $pb.GeneratedMessage {
+  factory SetMutedRequest({
+    $fixnum.Int64? conversationId,
+    $core.bool? muted,
+  }) {
+    final result = SetMutedRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (muted != null) result.muted = muted;
+    return result;
+  }
+
+  SetMutedRequest._();
+
+  factory SetMutedRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SetMutedRequest()..mergeFromBuffer(data, registry);
+  factory SetMutedRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SetMutedRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'SetMutedRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: SetMutedRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aOB(2, _omitFieldNames ? '' : 'muted')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetMutedRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetMutedRequest copyWith(void Function(SetMutedRequest) updates) =>
+      super.copyWith((message) => updates(message as SetMutedRequest)) as SetMutedRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SetMutedRequest() / SetMutedRequest.new instead')
+  static SetMutedRequest create() => SetMutedRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SetMutedRequest._();
+  @$core.override
+  SetMutedRequest createEmptyInstance() => SetMutedRequest._();
+  @$core.pragma('dart2js:noInline')
+  static SetMutedRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SetMutedRequest>(SetMutedRequest.$_createMessage);
+  static SetMutedRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.bool get muted => $_getBF(1);
+  @$pb.TagNumber(2)
+  set muted($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMuted() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMuted() => $_clearField(2);
+}
+
+class SetMutedResponse extends $pb.GeneratedMessage {
+  factory SetMutedResponse() => SetMutedResponse._();
+
+  SetMutedResponse._();
+
+  factory SetMutedResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SetMutedResponse()..mergeFromBuffer(data, registry);
+  factory SetMutedResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SetMutedResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'SetMutedResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: SetMutedResponse.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetMutedResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetMutedResponse copyWith(void Function(SetMutedResponse) updates) =>
+      super.copyWith((message) => updates(message as SetMutedResponse)) as SetMutedResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SetMutedResponse() / SetMutedResponse.new instead')
+  static SetMutedResponse create() => SetMutedResponse._();
+  static $pb.GeneratedMessage $_createMessage() => SetMutedResponse._();
+  @$core.override
+  SetMutedResponse createEmptyInstance() => SetMutedResponse._();
+  @$core.pragma('dart2js:noInline')
+  static SetMutedResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SetMutedResponse>(SetMutedResponse.$_createMessage);
+  static SetMutedResponse? _defaultInstance;
+}
+
+class ListMembersRequest extends $pb.GeneratedMessage {
+  factory ListMembersRequest({
+    $fixnum.Int64? conversationId,
+    $core.int? pageSize,
+    $core.String? pageToken,
+  }) {
+    final result = ListMembersRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (pageSize != null) result.pageSize = pageSize;
+    if (pageToken != null) result.pageToken = pageToken;
+    return result;
+  }
+
+  ListMembersRequest._();
+
+  factory ListMembersRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListMembersRequest()..mergeFromBuffer(data, registry);
+  factory ListMembersRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListMembersRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ListMembersRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: ListMembersRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aI(2, _omitFieldNames ? '' : 'pageSize')
+    ..aOS(3, _omitFieldNames ? '' : 'pageToken')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListMembersRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListMembersRequest copyWith(void Function(ListMembersRequest) updates) =>
+      super.copyWith((message) => updates(message as ListMembersRequest)) as ListMembersRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ListMembersRequest() / ListMembersRequest.new instead')
+  static ListMembersRequest create() => ListMembersRequest._();
+  static $pb.GeneratedMessage $_createMessage() => ListMembersRequest._();
+  @$core.override
+  ListMembersRequest createEmptyInstance() => ListMembersRequest._();
+  @$core.pragma('dart2js:noInline')
+  static ListMembersRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ListMembersRequest>(ListMembersRequest.$_createMessage);
+  static ListMembersRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  /// At most 500; 0 means 100.
+  @$pb.TagNumber(2)
+  $core.int get pageSize => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set pageSize($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasPageSize() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearPageSize() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get pageToken => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set pageToken($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasPageToken() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearPageToken() => $_clearField(3);
+}
+
+class ListMembersResponse extends $pb.GeneratedMessage {
+  factory ListMembersResponse({
+    $core.Iterable<$0.Member>? members,
+    $core.String? nextPageToken,
+  }) {
+    final result = ListMembersResponse._();
+    if (members != null) result.members.addAll(members);
+    if (nextPageToken != null) result.nextPageToken = nextPageToken;
+    return result;
+  }
+
+  ListMembersResponse._();
+
+  factory ListMembersResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListMembersResponse()..mergeFromBuffer(data, registry);
+  factory ListMembersResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListMembersResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ListMembersResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: ListMembersResponse.$_createMessage)
+    ..pPM<$0.Member>(1, _omitFieldNames ? '' : 'members', subBuilder: $0.Member.$_createMessage)
+    ..aOS(2, _omitFieldNames ? '' : 'nextPageToken')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListMembersResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListMembersResponse copyWith(void Function(ListMembersResponse) updates) =>
+      super.copyWith((message) => updates(message as ListMembersResponse)) as ListMembersResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ListMembersResponse() / ListMembersResponse.new instead')
+  static ListMembersResponse create() => ListMembersResponse._();
+  static $pb.GeneratedMessage $_createMessage() => ListMembersResponse._();
+  @$core.override
+  ListMembersResponse createEmptyInstance() => ListMembersResponse._();
+  @$core.pragma('dart2js:noInline')
+  static ListMembersResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ListMembersResponse>(ListMembersResponse.$_createMessage);
+  static ListMembersResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<$0.Member> get members => $_getList(0);
+
+  @$pb.TagNumber(2)
+  $core.String get nextPageToken => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set nextPageToken($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasNextPageToken() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearNextPageToken() => $_clearField(2);
+}
+
+class AddMembersRequest extends $pb.GeneratedMessage {
+  factory AddMembersRequest({
+    $fixnum.Int64? conversationId,
+    $core.Iterable<$core.String>? userIds,
+  }) {
+    final result = AddMembersRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (userIds != null) result.userIds.addAll(userIds);
+    return result;
+  }
+
+  AddMembersRequest._();
+
+  factory AddMembersRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AddMembersRequest()..mergeFromBuffer(data, registry);
+  factory AddMembersRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AddMembersRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'AddMembersRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: AddMembersRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..pPS(2, _omitFieldNames ? '' : 'userIds')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AddMembersRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AddMembersRequest copyWith(void Function(AddMembersRequest) updates) =>
+      super.copyWith((message) => updates(message as AddMembersRequest)) as AddMembersRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use AddMembersRequest() / AddMembersRequest.new instead')
+  static AddMembersRequest create() => AddMembersRequest._();
+  static $pb.GeneratedMessage $_createMessage() => AddMembersRequest._();
+  @$core.override
+  AddMembersRequest createEmptyInstance() => AddMembersRequest._();
+  @$core.pragma('dart2js:noInline')
+  static AddMembersRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<AddMembersRequest>(AddMembersRequest.$_createMessage);
+  static AddMembersRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $pb.PbList<$core.String> get userIds => $_getList(1);
+}
+
+class AddMembersResponse extends $pb.GeneratedMessage {
+  factory AddMembersResponse({
+    $core.Iterable<$core.String>? addedIds,
+  }) {
+    final result = AddMembersResponse._();
+    if (addedIds != null) result.addedIds.addAll(addedIds);
+    return result;
+  }
+
+  AddMembersResponse._();
+
+  factory AddMembersResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AddMembersResponse()..mergeFromBuffer(data, registry);
+  factory AddMembersResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AddMembersResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'AddMembersResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: AddMembersResponse.$_createMessage)
+    ..pPS(1, _omitFieldNames ? '' : 'addedIds')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AddMembersResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AddMembersResponse copyWith(void Function(AddMembersResponse) updates) =>
+      super.copyWith((message) => updates(message as AddMembersResponse)) as AddMembersResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use AddMembersResponse() / AddMembersResponse.new instead')
+  static AddMembersResponse create() => AddMembersResponse._();
+  static $pb.GeneratedMessage $_createMessage() => AddMembersResponse._();
+  @$core.override
+  AddMembersResponse createEmptyInstance() => AddMembersResponse._();
+  @$core.pragma('dart2js:noInline')
+  static AddMembersResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<AddMembersResponse>(AddMembersResponse.$_createMessage);
+  static AddMembersResponse? _defaultInstance;
+
+  /// The users who were not members yet.
+  @$pb.TagNumber(1)
+  $pb.PbList<$core.String> get addedIds => $_getList(0);
+}
+
+class RemoveMemberRequest extends $pb.GeneratedMessage {
+  factory RemoveMemberRequest({
+    $fixnum.Int64? conversationId,
+    $core.String? userId,
+  }) {
+    final result = RemoveMemberRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (userId != null) result.userId = userId;
+    return result;
+  }
+
+  RemoveMemberRequest._();
+
+  factory RemoveMemberRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RemoveMemberRequest()..mergeFromBuffer(data, registry);
+  factory RemoveMemberRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RemoveMemberRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'RemoveMemberRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: RemoveMemberRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aOS(2, _omitFieldNames ? '' : 'userId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RemoveMemberRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RemoveMemberRequest copyWith(void Function(RemoveMemberRequest) updates) =>
+      super.copyWith((message) => updates(message as RemoveMemberRequest)) as RemoveMemberRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use RemoveMemberRequest() / RemoveMemberRequest.new instead')
+  static RemoveMemberRequest create() => RemoveMemberRequest._();
+  static $pb.GeneratedMessage $_createMessage() => RemoveMemberRequest._();
+  @$core.override
+  RemoveMemberRequest createEmptyInstance() => RemoveMemberRequest._();
+  @$core.pragma('dart2js:noInline')
+  static RemoveMemberRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<RemoveMemberRequest>(RemoveMemberRequest.$_createMessage);
+  static RemoveMemberRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get userId => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set userId($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasUserId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearUserId() => $_clearField(2);
+}
+
+class RemoveMemberResponse extends $pb.GeneratedMessage {
+  factory RemoveMemberResponse() => RemoveMemberResponse._();
+
+  RemoveMemberResponse._();
+
+  factory RemoveMemberResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RemoveMemberResponse()..mergeFromBuffer(data, registry);
+  factory RemoveMemberResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RemoveMemberResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'RemoveMemberResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: RemoveMemberResponse.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RemoveMemberResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RemoveMemberResponse copyWith(void Function(RemoveMemberResponse) updates) =>
+      super.copyWith((message) => updates(message as RemoveMemberResponse)) as RemoveMemberResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use RemoveMemberResponse() / RemoveMemberResponse.new instead')
+  static RemoveMemberResponse create() => RemoveMemberResponse._();
+  static $pb.GeneratedMessage $_createMessage() => RemoveMemberResponse._();
+  @$core.override
+  RemoveMemberResponse createEmptyInstance() => RemoveMemberResponse._();
+  @$core.pragma('dart2js:noInline')
+  static RemoveMemberResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<RemoveMemberResponse>(RemoveMemberResponse.$_createMessage);
+  static RemoveMemberResponse? _defaultInstance;
+}
+
+class LeaveConversationRequest extends $pb.GeneratedMessage {
+  factory LeaveConversationRequest({
+    $fixnum.Int64? conversationId,
+  }) {
+    final result = LeaveConversationRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    return result;
+  }
+
+  LeaveConversationRequest._();
+
+  factory LeaveConversationRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LeaveConversationRequest()..mergeFromBuffer(data, registry);
+  factory LeaveConversationRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LeaveConversationRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'LeaveConversationRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: LeaveConversationRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LeaveConversationRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LeaveConversationRequest copyWith(void Function(LeaveConversationRequest) updates) =>
+      super.copyWith((message) => updates(message as LeaveConversationRequest))
+          as LeaveConversationRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use LeaveConversationRequest() / LeaveConversationRequest.new instead')
+  static LeaveConversationRequest create() => LeaveConversationRequest._();
+  static $pb.GeneratedMessage $_createMessage() => LeaveConversationRequest._();
+  @$core.override
+  LeaveConversationRequest createEmptyInstance() => LeaveConversationRequest._();
+  @$core.pragma('dart2js:noInline')
+  static LeaveConversationRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<LeaveConversationRequest>(
+          LeaveConversationRequest.$_createMessage);
+  static LeaveConversationRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+}
+
+class LeaveConversationResponse extends $pb.GeneratedMessage {
+  factory LeaveConversationResponse() => LeaveConversationResponse._();
+
+  LeaveConversationResponse._();
+
+  factory LeaveConversationResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LeaveConversationResponse()..mergeFromBuffer(data, registry);
+  factory LeaveConversationResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      LeaveConversationResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'LeaveConversationResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: LeaveConversationResponse.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LeaveConversationResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  LeaveConversationResponse copyWith(void Function(LeaveConversationResponse) updates) =>
+      super.copyWith((message) => updates(message as LeaveConversationResponse))
+          as LeaveConversationResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use LeaveConversationResponse() / LeaveConversationResponse.new instead')
+  static LeaveConversationResponse create() => LeaveConversationResponse._();
+  static $pb.GeneratedMessage $_createMessage() => LeaveConversationResponse._();
+  @$core.override
+  LeaveConversationResponse createEmptyInstance() => LeaveConversationResponse._();
+  @$core.pragma('dart2js:noInline')
+  static LeaveConversationResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<LeaveConversationResponse>(
+          LeaveConversationResponse.$_createMessage);
+  static LeaveConversationResponse? _defaultInstance;
+}
+
+class SetMemberRoleRequest extends $pb.GeneratedMessage {
+  factory SetMemberRoleRequest({
+    $fixnum.Int64? conversationId,
+    $core.String? userId,
+    $0.Role? role,
+  }) {
+    final result = SetMemberRoleRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (userId != null) result.userId = userId;
+    if (role != null) result.role = role;
+    return result;
+  }
+
+  SetMemberRoleRequest._();
+
+  factory SetMemberRoleRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SetMemberRoleRequest()..mergeFromBuffer(data, registry);
+  factory SetMemberRoleRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SetMemberRoleRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'SetMemberRoleRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: SetMemberRoleRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aOS(2, _omitFieldNames ? '' : 'userId')
+    ..aE<$0.Role>(3, _omitFieldNames ? '' : 'role', enumValues: $0.Role.values)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetMemberRoleRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetMemberRoleRequest copyWith(void Function(SetMemberRoleRequest) updates) =>
+      super.copyWith((message) => updates(message as SetMemberRoleRequest)) as SetMemberRoleRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SetMemberRoleRequest() / SetMemberRoleRequest.new instead')
+  static SetMemberRoleRequest create() => SetMemberRoleRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SetMemberRoleRequest._();
+  @$core.override
+  SetMemberRoleRequest createEmptyInstance() => SetMemberRoleRequest._();
+  @$core.pragma('dart2js:noInline')
+  static SetMemberRoleRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SetMemberRoleRequest>(SetMemberRoleRequest.$_createMessage);
+  static SetMemberRoleRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get userId => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set userId($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasUserId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearUserId() => $_clearField(2);
+
+  /// ROLE_ADMIN or ROLE_MEMBER.
+  @$pb.TagNumber(3)
+  $0.Role get role => $_getN(2);
+  @$pb.TagNumber(3)
+  set role($0.Role value) => $_setField(3, value);
+  @$pb.TagNumber(3)
+  $core.bool hasRole() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearRole() => $_clearField(3);
+}
+
+class SetMemberRoleResponse extends $pb.GeneratedMessage {
+  factory SetMemberRoleResponse() => SetMemberRoleResponse._();
+
+  SetMemberRoleResponse._();
+
+  factory SetMemberRoleResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SetMemberRoleResponse()..mergeFromBuffer(data, registry);
+  factory SetMemberRoleResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SetMemberRoleResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SetMemberRoleResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: SetMemberRoleResponse.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetMemberRoleResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SetMemberRoleResponse copyWith(void Function(SetMemberRoleResponse) updates) =>
+      super.copyWith((message) => updates(message as SetMemberRoleResponse))
+          as SetMemberRoleResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SetMemberRoleResponse() / SetMemberRoleResponse.new instead')
+  static SetMemberRoleResponse create() => SetMemberRoleResponse._();
+  static $pb.GeneratedMessage $_createMessage() => SetMemberRoleResponse._();
+  @$core.override
+  SetMemberRoleResponse createEmptyInstance() => SetMemberRoleResponse._();
+  @$core.pragma('dart2js:noInline')
+  static SetMemberRoleResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SetMemberRoleResponse>(
+          SetMemberRoleResponse.$_createMessage);
+  static SetMemberRoleResponse? _defaultInstance;
+}
+
+class TransferOwnershipRequest extends $pb.GeneratedMessage {
+  factory TransferOwnershipRequest({
+    $fixnum.Int64? conversationId,
+    $core.String? userId,
+  }) {
+    final result = TransferOwnershipRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (userId != null) result.userId = userId;
+    return result;
+  }
+
+  TransferOwnershipRequest._();
+
+  factory TransferOwnershipRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TransferOwnershipRequest()..mergeFromBuffer(data, registry);
+  factory TransferOwnershipRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TransferOwnershipRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TransferOwnershipRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: TransferOwnershipRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aOS(2, _omitFieldNames ? '' : 'userId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TransferOwnershipRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TransferOwnershipRequest copyWith(void Function(TransferOwnershipRequest) updates) =>
+      super.copyWith((message) => updates(message as TransferOwnershipRequest))
+          as TransferOwnershipRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TransferOwnershipRequest() / TransferOwnershipRequest.new instead')
+  static TransferOwnershipRequest create() => TransferOwnershipRequest._();
+  static $pb.GeneratedMessage $_createMessage() => TransferOwnershipRequest._();
+  @$core.override
+  TransferOwnershipRequest createEmptyInstance() => TransferOwnershipRequest._();
+  @$core.pragma('dart2js:noInline')
+  static TransferOwnershipRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TransferOwnershipRequest>(
+          TransferOwnershipRequest.$_createMessage);
+  static TransferOwnershipRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get userId => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set userId($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasUserId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearUserId() => $_clearField(2);
+}
+
+class TransferOwnershipResponse extends $pb.GeneratedMessage {
+  factory TransferOwnershipResponse() => TransferOwnershipResponse._();
+
+  TransferOwnershipResponse._();
+
+  factory TransferOwnershipResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TransferOwnershipResponse()..mergeFromBuffer(data, registry);
+  factory TransferOwnershipResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      TransferOwnershipResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'TransferOwnershipResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: TransferOwnershipResponse.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TransferOwnershipResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  TransferOwnershipResponse copyWith(void Function(TransferOwnershipResponse) updates) =>
+      super.copyWith((message) => updates(message as TransferOwnershipResponse))
+          as TransferOwnershipResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use TransferOwnershipResponse() / TransferOwnershipResponse.new instead')
+  static TransferOwnershipResponse create() => TransferOwnershipResponse._();
+  static $pb.GeneratedMessage $_createMessage() => TransferOwnershipResponse._();
+  @$core.override
+  TransferOwnershipResponse createEmptyInstance() => TransferOwnershipResponse._();
+  @$core.pragma('dart2js:noInline')
+  static TransferOwnershipResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<TransferOwnershipResponse>(
+          TransferOwnershipResponse.$_createMessage);
+  static TransferOwnershipResponse? _defaultInstance;
+}
+
+class CreateUploadRequest extends $pb.GeneratedMessage {
+  factory CreateUploadRequest({
+    $fixnum.Int64? conversationId,
+    $0.MessageKind? kind,
+    $core.String? contentType,
+    $fixnum.Int64? size,
+    UploadMethod? method,
+  }) {
+    final result = CreateUploadRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (kind != null) result.kind = kind;
+    if (contentType != null) result.contentType = contentType;
+    if (size != null) result.size = size;
+    if (method != null) result.method = method;
+    return result;
+  }
+
+  CreateUploadRequest._();
+
+  factory CreateUploadRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CreateUploadRequest()..mergeFromBuffer(data, registry);
+  factory CreateUploadRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CreateUploadRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'CreateUploadRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: CreateUploadRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aE<$0.MessageKind>(2, _omitFieldNames ? '' : 'kind', enumValues: $0.MessageKind.values)
+    ..aOS(3, _omitFieldNames ? '' : 'contentType')
+    ..aInt64(4, _omitFieldNames ? '' : 'size')
+    ..aE<UploadMethod>(5, _omitFieldNames ? '' : 'method', enumValues: UploadMethod.values)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateUploadRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateUploadRequest copyWith(void Function(CreateUploadRequest) updates) =>
+      super.copyWith((message) => updates(message as CreateUploadRequest)) as CreateUploadRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use CreateUploadRequest() / CreateUploadRequest.new instead')
+  static CreateUploadRequest create() => CreateUploadRequest._();
+  static $pb.GeneratedMessage $_createMessage() => CreateUploadRequest._();
+  @$core.override
+  CreateUploadRequest createEmptyInstance() => CreateUploadRequest._();
+  @$core.pragma('dart2js:noInline')
+  static CreateUploadRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CreateUploadRequest>(CreateUploadRequest.$_createMessage);
+  static CreateUploadRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  /// IMAGE, FILE, AUDIO or VIDEO: each has its own size and type limits.
+  @$pb.TagNumber(2)
+  $0.MessageKind get kind => $_getN(1);
+  @$pb.TagNumber(2)
+  set kind($0.MessageKind value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasKind() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearKind() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get contentType => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set contentType($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasContentType() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearContentType() => $_clearField(3);
+
+  /// The exact size in bytes.
+  @$pb.TagNumber(4)
+  $fixnum.Int64 get size => $_getI64(3);
+  @$pb.TagNumber(4)
+  set size($fixnum.Int64 value) => $_setInt64(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasSize() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearSize() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  UploadMethod get method => $_getN(4);
+  @$pb.TagNumber(5)
+  set method(UploadMethod value) => $_setField(5, value);
+  @$pb.TagNumber(5)
+  $core.bool hasMethod() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearMethod() => $_clearField(5);
+}
+
+class CreateUploadResponse extends $pb.GeneratedMessage {
+  factory CreateUploadResponse({
+    $core.String? key,
+    $core.String? method,
+    $core.String? url,
+    $core.Iterable<$core.MapEntry<$core.String, $core.String>>? headers,
+    $core.Iterable<$core.MapEntry<$core.String, $core.String>>? fields,
+    $1.Timestamp? expireTime,
+  }) {
+    final result = CreateUploadResponse._();
+    if (key != null) result.key = key;
+    if (method != null) result.method = method;
+    if (url != null) result.url = url;
+    if (headers != null) result.headers.addEntries(headers);
+    if (fields != null) result.fields.addEntries(fields);
+    if (expireTime != null) result.expireTime = expireTime;
+    return result;
+  }
+
+  CreateUploadResponse._();
+
+  factory CreateUploadResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CreateUploadResponse()..mergeFromBuffer(data, registry);
+  factory CreateUploadResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      CreateUploadResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'CreateUploadResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: CreateUploadResponse.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'key')
+    ..aOS(2, _omitFieldNames ? '' : 'method')
+    ..aOS(3, _omitFieldNames ? '' : 'url')
+    ..m<$core.String, $core.String>(4, _omitFieldNames ? '' : 'headers',
+        entryClassName: 'CreateUploadResponse.HeadersEntry',
+        keyFieldType: $pb.PbFieldType.OS,
+        valueFieldType: $pb.PbFieldType.OS,
+        packageName: const $pb.PackageName('lark.chat.v1'))
+    ..m<$core.String, $core.String>(5, _omitFieldNames ? '' : 'fields',
+        entryClassName: 'CreateUploadResponse.FieldsEntry',
+        keyFieldType: $pb.PbFieldType.OS,
+        valueFieldType: $pb.PbFieldType.OS,
+        packageName: const $pb.PackageName('lark.chat.v1'))
+    ..aOM<$1.Timestamp>(6, _omitFieldNames ? '' : 'expireTime',
+        subBuilder: $1.Timestamp.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateUploadResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  CreateUploadResponse copyWith(void Function(CreateUploadResponse) updates) =>
+      super.copyWith((message) => updates(message as CreateUploadResponse)) as CreateUploadResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use CreateUploadResponse() / CreateUploadResponse.new instead')
+  static CreateUploadResponse create() => CreateUploadResponse._();
+  static $pb.GeneratedMessage $_createMessage() => CreateUploadResponse._();
+  @$core.override
+  CreateUploadResponse createEmptyInstance() => CreateUploadResponse._();
+  @$core.pragma('dart2js:noInline')
+  static CreateUploadResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<CreateUploadResponse>(CreateUploadResponse.$_createMessage);
+  static CreateUploadResponse? _defaultInstance;
+
+  /// The object key, for Attachment.key once the upload succeeded.
+  @$pb.TagNumber(1)
+  $core.String get key => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set key($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasKey() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearKey() => $_clearField(1);
+
+  /// PUT: send method to url with every header.
+  @$pb.TagNumber(2)
+  $core.String get method => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set method($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasMethod() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearMethod() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get url => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set url($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasUrl() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearUrl() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $pb.PbMap<$core.String, $core.String> get headers => $_getMap(3);
+
+  /// POST: a multipart form to url with every field, then the file in a
+  /// field named "file".
+  @$pb.TagNumber(5)
+  $pb.PbMap<$core.String, $core.String> get fields => $_getMap(4);
+
+  @$pb.TagNumber(6)
+  $1.Timestamp get expireTime => $_getN(5);
+  @$pb.TagNumber(6)
+  set expireTime($1.Timestamp value) => $_setField(6, value);
+  @$pb.TagNumber(6)
+  $core.bool hasExpireTime() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearExpireTime() => $_clearField(6);
+  @$pb.TagNumber(6)
+  $1.Timestamp ensureExpireTime() => $_ensure(5);
+}
+
+class GetDownloadURLRequest extends $pb.GeneratedMessage {
+  factory GetDownloadURLRequest({
+    $fixnum.Int64? conversationId,
+    $core.String? key,
+  }) {
+    final result = GetDownloadURLRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (key != null) result.key = key;
+    return result;
+  }
+
+  GetDownloadURLRequest._();
+
+  factory GetDownloadURLRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      GetDownloadURLRequest()..mergeFromBuffer(data, registry);
+  factory GetDownloadURLRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      GetDownloadURLRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'GetDownloadURLRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: GetDownloadURLRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aOS(2, _omitFieldNames ? '' : 'key')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetDownloadURLRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetDownloadURLRequest copyWith(void Function(GetDownloadURLRequest) updates) =>
+      super.copyWith((message) => updates(message as GetDownloadURLRequest))
+          as GetDownloadURLRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use GetDownloadURLRequest() / GetDownloadURLRequest.new instead')
+  static GetDownloadURLRequest create() => GetDownloadURLRequest._();
+  static $pb.GeneratedMessage $_createMessage() => GetDownloadURLRequest._();
+  @$core.override
+  GetDownloadURLRequest createEmptyInstance() => GetDownloadURLRequest._();
+  @$core.pragma('dart2js:noInline')
+  static GetDownloadURLRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<GetDownloadURLRequest>(
+          GetDownloadURLRequest.$_createMessage);
+  static GetDownloadURLRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  /// An attachment's key in this conversation.
+  @$pb.TagNumber(2)
+  $core.String get key => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set key($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasKey() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearKey() => $_clearField(2);
+}
+
+class GetDownloadURLResponse extends $pb.GeneratedMessage {
+  factory GetDownloadURLResponse({
+    $core.String? url,
+    $1.Timestamp? expireTime,
+  }) {
+    final result = GetDownloadURLResponse._();
+    if (url != null) result.url = url;
+    if (expireTime != null) result.expireTime = expireTime;
+    return result;
+  }
+
+  GetDownloadURLResponse._();
+
+  factory GetDownloadURLResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      GetDownloadURLResponse()..mergeFromBuffer(data, registry);
+  factory GetDownloadURLResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      GetDownloadURLResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'GetDownloadURLResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: GetDownloadURLResponse.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'url')
+    ..aOM<$1.Timestamp>(2, _omitFieldNames ? '' : 'expireTime',
+        subBuilder: $1.Timestamp.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetDownloadURLResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetDownloadURLResponse copyWith(void Function(GetDownloadURLResponse) updates) =>
+      super.copyWith((message) => updates(message as GetDownloadURLResponse))
+          as GetDownloadURLResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use GetDownloadURLResponse() / GetDownloadURLResponse.new instead')
+  static GetDownloadURLResponse create() => GetDownloadURLResponse._();
+  static $pb.GeneratedMessage $_createMessage() => GetDownloadURLResponse._();
+  @$core.override
+  GetDownloadURLResponse createEmptyInstance() => GetDownloadURLResponse._();
+  @$core.pragma('dart2js:noInline')
+  static GetDownloadURLResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<GetDownloadURLResponse>(
+          GetDownloadURLResponse.$_createMessage);
+  static GetDownloadURLResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get url => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set url($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasUrl() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearUrl() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $1.Timestamp get expireTime => $_getN(1);
+  @$pb.TagNumber(2)
+  set expireTime($1.Timestamp value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasExpireTime() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearExpireTime() => $_clearField(2);
+  @$pb.TagNumber(2)
+  $1.Timestamp ensureExpireTime() => $_ensure(1);
+}
+
+/// ChatService is lark's API for a signed-in user. Call it with
+/// Authorization: Bearer <ward access token>; the token's audience is the
+/// app, and conversations never cross apps.
+///
+/// The methods marked "also over pier" are the same as the chat commands of
+/// a pier connection, which a client with a socket should prefer.
+class ChatServiceApi {
+  final $pb.RpcClient _client;
+
+  ChatServiceApi(this._client);
+
+  /// SendMessage adds a message to a conversation, or to the direct
+  /// conversation with peer_id, which it creates if needed. Sending the same
+  /// client_msg_id again returns the first message. Also over pier.
+  $async.Future<SendMessageResponse> sendMessage(
+          $pb.ClientContext? ctx, SendMessageRequest request) =>
+      _client.invoke<SendMessageResponse>(
+          ctx, 'ChatService', 'SendMessage', request, SendMessageResponse());
+
+  /// PullMessages reads a conversation's messages by sequence number. Also
+  /// over pier.
+  $async.Future<PullMessagesResponse> pullMessages(
+          $pb.ClientContext? ctx, PullMessagesRequest request) =>
+      _client.invoke<PullMessagesResponse>(
+          ctx, 'ChatService', 'PullMessages', request, PullMessagesResponse());
+
+  /// MarkRead moves the caller's read position forward. Also over pier.
+  $async.Future<MarkReadResponse> markRead($pb.ClientContext? ctx, MarkReadRequest request) =>
+      _client.invoke<MarkReadResponse>(ctx, 'ChatService', 'MarkRead', request, MarkReadResponse());
+
+  /// Typing tells the other members that the caller is typing. Nothing is
+  /// stored. Also over pier.
+  $async.Future<TypingResponse> typing($pb.ClientContext? ctx, TypingRequest request) =>
+      _client.invoke<TypingResponse>(ctx, 'ChatService', 'Typing', request, TypingResponse());
+
+  /// Sync returns what changed for the caller since a cursor. Also over pier.
+  $async.Future<SyncResponse> sync($pb.ClientContext? ctx, SyncRequest request) =>
+      _client.invoke<SyncResponse>(ctx, 'ChatService', 'Sync', request, SyncResponse());
+
+  /// RecallMessage withdraws a message. Also over pier.
+  $async.Future<RecallMessageResponse> recallMessage(
+          $pb.ClientContext? ctx, RecallMessageRequest request) =>
+      _client.invoke<RecallMessageResponse>(
+          ctx, 'ChatService', 'RecallMessage', request, RecallMessageResponse());
+
+  /// EditMessage replaces the text and the mentions of the caller's text
+  /// message. Also over pier.
+  $async.Future<EditMessageResponse> editMessage(
+          $pb.ClientContext? ctx, EditMessageRequest request) =>
+      _client.invoke<EditMessageResponse>(
+          ctx, 'ChatService', 'EditMessage', request, EditMessageResponse());
+
+  /// CreateDirectConversation returns the caller's direct conversation with
+  /// peer_id, creating it the first time.
+  $async.Future<$0.Conversation> createDirectConversation(
+          $pb.ClientContext? ctx, CreateDirectConversationRequest request) =>
+      _client.invoke<$0.Conversation>(
+          ctx, 'ChatService', 'CreateDirectConversation', request, $0.Conversation());
+
+  /// CreateGroup makes a group owned by the caller.
+  $async.Future<$0.Conversation> createGroup($pb.ClientContext? ctx, CreateGroupRequest request) =>
+      _client.invoke<$0.Conversation>(
+          ctx, 'ChatService', 'CreateGroup', request, $0.Conversation());
+  $async.Future<$0.Conversation> getConversation(
+          $pb.ClientContext? ctx, GetConversationRequest request) =>
+      _client.invoke<$0.Conversation>(
+          ctx, 'ChatService', 'GetConversation', request, $0.Conversation());
+
+  /// ListConversations lists the caller's conversations, most recently
+  /// active first, hidden ones included.
+  $async.Future<ListConversationsResponse> listConversations(
+          $pb.ClientContext? ctx, ListConversationsRequest request) =>
+      _client.invoke<ListConversationsResponse>(
+          ctx, 'ChatService', 'ListConversations', request, ListConversationsResponse());
+
+  /// UpdateGroup renames a group or changes its picture. Owners and admins.
+  $async.Future<$0.Conversation> updateGroup($pb.ClientContext? ctx, UpdateGroupRequest request) =>
+      _client.invoke<$0.Conversation>(
+          ctx, 'ChatService', 'UpdateGroup', request, $0.Conversation());
+
+  /// DisbandGroup deletes a group with its messages. The owner only.
+  $async.Future<DisbandGroupResponse> disbandGroup(
+          $pb.ClientContext? ctx, DisbandGroupRequest request) =>
+      _client.invoke<DisbandGroupResponse>(
+          ctx, 'ChatService', 'DisbandGroup', request, DisbandGroupResponse());
+
+  /// HideConversation takes a conversation off the caller's list until its
+  /// next message.
+  $async.Future<HideConversationResponse> hideConversation(
+          $pb.ClientContext? ctx, HideConversationRequest request) =>
+      _client.invoke<HideConversationResponse>(
+          ctx, 'ChatService', 'HideConversation', request, HideConversationResponse());
+
+  /// SetMuted turns push notifications of a conversation off or on for the
+  /// caller.
+  $async.Future<SetMutedResponse> setMuted($pb.ClientContext? ctx, SetMutedRequest request) =>
+      _client.invoke<SetMutedResponse>(ctx, 'ChatService', 'SetMuted', request, SetMutedResponse());
+  $async.Future<ListMembersResponse> listMembers(
+          $pb.ClientContext? ctx, ListMembersRequest request) =>
+      _client.invoke<ListMembersResponse>(
+          ctx, 'ChatService', 'ListMembers', request, ListMembersResponse());
+
+  /// AddMembers adds users to a group. Owners and admins, or any member
+  /// when groups.members_can_add is set.
+  $async.Future<AddMembersResponse> addMembers($pb.ClientContext? ctx, AddMembersRequest request) =>
+      _client.invoke<AddMembersResponse>(
+          ctx, 'ChatService', 'AddMembers', request, AddMembersResponse());
+
+  /// RemoveMember removes another member from a group. The owner removes
+  /// anyone; admins remove members.
+  $async.Future<RemoveMemberResponse> removeMember(
+          $pb.ClientContext? ctx, RemoveMemberRequest request) =>
+      _client.invoke<RemoveMemberResponse>(
+          ctx, 'ChatService', 'RemoveMember', request, RemoveMemberResponse());
+
+  /// LeaveConversation takes the caller out of a group. An owner who leaves
+  /// hands the group to the longest-standing admin, or member; the last
+  /// member to leave disbands it.
+  $async.Future<LeaveConversationResponse> leaveConversation(
+          $pb.ClientContext? ctx, LeaveConversationRequest request) =>
+      _client.invoke<LeaveConversationResponse>(
+          ctx, 'ChatService', 'LeaveConversation', request, LeaveConversationResponse());
+
+  /// SetMemberRole makes a member an admin or a plain member. The owner
+  /// only.
+  $async.Future<SetMemberRoleResponse> setMemberRole(
+          $pb.ClientContext? ctx, SetMemberRoleRequest request) =>
+      _client.invoke<SetMemberRoleResponse>(
+          ctx, 'ChatService', 'SetMemberRole', request, SetMemberRoleResponse());
+
+  /// TransferOwnership hands a group to another member, and makes the
+  /// caller an admin. The owner only.
+  $async.Future<TransferOwnershipResponse> transferOwnership(
+          $pb.ClientContext? ctx, TransferOwnershipRequest request) =>
+      _client.invoke<TransferOwnershipResponse>(
+          ctx, 'ChatService', 'TransferOwnership', request, TransferOwnershipResponse());
+
+  /// CreateUpload presigns an upload of an attachment to object storage.
+  $async.Future<CreateUploadResponse> createUpload(
+          $pb.ClientContext? ctx, CreateUploadRequest request) =>
+      _client.invoke<CreateUploadResponse>(
+          ctx, 'ChatService', 'CreateUpload', request, CreateUploadResponse());
+
+  /// GetDownloadURL presigns a download of an attachment of a conversation
+  /// the caller is in.
+  $async.Future<GetDownloadURLResponse> getDownloadURL(
+          $pb.ClientContext? ctx, GetDownloadURLRequest request) =>
+      _client.invoke<GetDownloadURLResponse>(
+          ctx, 'ChatService', 'GetDownloadURL', request, GetDownloadURLResponse());
+}
+
+const $core.bool _omitFieldNames = $core.bool.fromEnvironment('protobuf.omit_field_names');
+const $core.bool _omitMessageNames = $core.bool.fromEnvironment('protobuf.omit_message_names');
