@@ -188,6 +188,21 @@ void main() {
     expect(s.isSignedIn, isFalse);
   });
 
+  test('an empty refresh token lets the browser cookie stand for it', () async {
+    await client().refresh('');
+    expect(requests.last.url.path, '/v1/sessions:refresh');
+    expect(jsonDecode(requests.last.body), <String, Object?>{});
+    await client().logout('');
+    expect(jsonDecode(requests.last.body), <String, Object?>{});
+    expect(requests.last.headers['X-Ward-App'], 'app-1');
+  });
+
+  test('resume outside a browser needs saved tokens', () async {
+    final s = Session(client());
+    expect(await s.resume(), isFalse);
+    expect(requests, isEmpty);
+  });
+
   test('tokens round-trip through JSON', () {
     final t = Tokens.fromJson(tokens('rt'));
     final again = Tokens.fromJson(t.toJson());

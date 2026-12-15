@@ -4,6 +4,9 @@ library;
 
 import 'dart:io';
 import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:http/http.dart' as http;
 
 import 'package:sail/sail.dart';
 import 'package:test/test.dart';
@@ -15,20 +18,20 @@ void main() {
   final run = Random().nextInt(1 << 30).toRadixString(36);
   const password = 'correct horse battery staple';
 
-  Sail client(String user, {String pier = 'SAIL_E2E_PIER_TCP', Store? store}) => Sail(
+  Sail client(String user, {String pier = 'SAIL_E2E_PIER_TCP', Store? store, Uri? lark}) => Sail(
     SailConfig(
       ward: Uri.parse(need('SAIL_E2E_WARD')),
       appId: need('SAIL_E2E_APP'),
       pier: Uri.parse(need(pier)),
-      lark: Uri.parse(need('SAIL_E2E_LARK')),
+      lark: lark ?? Uri.parse(need('SAIL_E2E_LARK')),
       device: Device(deviceId: '$user-${pier.hashCode}', platform: 'macos', name: 'e2e'),
     ),
     store: store,
     backoff: const Backoff(initial: Duration(milliseconds: 100), max: Duration(milliseconds: 500)),
   );
 
-  Future<Sail> signUp(String name, {String pier = 'SAIL_E2E_PIER_TCP'}) async {
-    final s = client(name, pier: pier);
+  Future<Sail> signUp(String name, {String pier = 'SAIL_E2E_PIER_TCP', Uri? lark}) async {
+    final s = client(name, pier: pier, lark: lark);
     await s.ward.register(username: name, password: password);
     await s.signIn(name, password);
     return s;
@@ -162,5 +165,55 @@ void main() {
     await s.connection.refreshToken();
     expect(s.connection.isConnected, isTrue);
     await s.signOut();
+  });
+
+  test('every lark method and uploads work over pier alone', () async {
+    // lark's HTTP address leads nowhere: only pier can answer.
+    final nowhere = Uri.parse('http://127.0.0.1:9');
+    final ada = await signUp('dora$run', lark: nowhere);
+    final bob = await signUp('eli$run', pier: 'SAIL_E2E_PIER_WS', lark: nowhere);
+    final cy = await signUp('fay$run');
+    await ada.start();
+    await bob.start();
+    final l = ada.lark;
+
+    final direct = await l.createDirectConversation(bob.userId!);
+    final g = await l.createGroup('crew', [bob.userId!]);
+    final id = g.conversationId;
+    expect((await l.updateGroup(id, name: 'deck')).name, 'deck');
+    expect((await bob.lark.getConversation(id)).name, 'deck');
+    expect((await l.listConversations()).conversations.length, 2);
+    expect(await bob.lark.addMembers(id, [cy.userId!]), [cy.userId!]);
+    expect((await l.listMembers(id)).members.length, 3);
+    await l.setMemberRole(id, bob.userId!, Role.ROLE_ADMIN);
+    await bob.lark.setMuted(id, true);
+    await bob.lark.removeMember(id, cy.userId!);
+    await l.transferOwnership(id, bob.userId!);
+    expect((await l.getConversation(id)).ownerId, bob.userId);
+    await l.leaveConversation(id);
+    await l.hideConversation(direct.conversationId);
+    await bob.lark.disbandGroup(id);
+
+    // An attachment: presigned over pier, bytes straight to the store.
+    final bytes = Uint8List.fromList(List.generate(200 * 1024, (i) => i * 7 % 256));
+    var reported = 0;
+    final sent = await l.sendAttachment(
+      direct.conversationId,
+      'pdf-$run',
+      MessageKind.MESSAGE_KIND_FILE,
+      'application/pdf',
+      bytes,
+      name: 'report.pdf',
+      onProgress: (s, _) => reported = s,
+    );
+    expect(reported, bytes.length);
+    final link = await bob.lark.getDownloadUrl(direct.conversationId, sent.message.attachment.key);
+    final got = await http.get(Uri.parse(link.url));
+    expect(got.statusCode, 200);
+    expect(got.bodyBytes, bytes);
+
+    await ada.signOut();
+    await bob.signOut();
+    await cy.signOut();
   });
 }

@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import 'connection.dart';
 import 'errors.dart';
+import 'http/client.dart';
 import 'http_json.dart';
 
 /// What a client tells ward about its device when it signs in. Access
@@ -175,15 +176,17 @@ enum PushProvider {
 
 /// Calls ward's HTTP/JSON API as a native or browser client of one app.
 ///
-/// Native clients get the refresh token in the body; a browser gets it as
-/// an HttpOnly cookie, which this client cannot see, so browser apps should
-/// pass their `http.Client` with credentials included and let ward's
-/// cookie refresh the session.
+/// Native clients get the refresh token in the body. A browser gets it as
+/// ward's HttpOnly session cookie instead, which page code cannot read: in
+/// a browser the default client includes credentials, so the cookie
+/// travels with [login], [refresh] and [logout], and [Tokens.refreshToken]
+/// is empty. ward must list the page's origin among the app's allowed
+/// origins, and the page must be on the same site as ward.
 class WardClient {
   /// Creates a client of [baseUrl], such as `https://auth.example.com`,
   /// for the app [appId].
   WardClient({required this.baseUrl, required this.appId, http.Client? httpClient, this.language})
-    : _http = httpClient ?? http.Client();
+    : _http = httpClient ?? wardHttpClient();
 
   /// ward's address.
   final Uri baseUrl;
@@ -249,13 +252,18 @@ class WardClient {
   Future<Tokens> verifyFactor(String challengeId, String code) async =>
       _tokens(await _post('/v1/sessions:verifyFactor', {'challengeId': challengeId, 'code': code}));
 
-  /// Exchanges a refresh token for new tokens. Each works once.
-  Future<Tokens> refresh(String refreshToken) async =>
-      _tokens(await _post('/v1/sessions:refresh', {'refreshToken': refreshToken}));
+  /// Exchanges a refresh token for new tokens. Each works once. An empty
+  /// [refreshToken] lets a browser's session cookie stand for it.
+  Future<Tokens> refresh(String refreshToken) async => _tokens(
+    await _post('/v1/sessions:refresh', {
+      if (refreshToken.isNotEmpty) 'refreshToken': refreshToken,
+    }),
+  );
 
-  /// Ends the session of a refresh token.
+  /// Ends the session of a refresh token, or of a browser's session cookie
+  /// when [refreshToken] is empty.
   Future<void> logout(String refreshToken) =>
-      _post('/v1/sessions:logout', {'refreshToken': refreshToken});
+      _post('/v1/sessions:logout', {if (refreshToken.isNotEmpty) 'refreshToken': refreshToken});
 
   /// Returns the signed-in user.
   Future<WardUser> me(String accessToken) async => WardUser.fromJson(

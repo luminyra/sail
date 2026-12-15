@@ -1,5 +1,9 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:typed_data';
+
+import 'package:http/http.dart' as http;
+import 'package:http/testing.dart';
 
 import 'package:sail/sail.dart';
 import 'package:test/test.dart';
@@ -335,5 +339,78 @@ void main() {
             .having((e) => e.status, 'status', 404),
       ),
     );
+  });
+
+  test('every method goes over pier, and over HTTP where lark is older', () async {
+    final ada = Device(pier, 'ada');
+    await ada.start();
+    pier.lark.pierCommands.clear();
+    final c = await ada.lark.createDirectConversation('bob');
+    final again = await ada.lark.getConversation(c.conversationId);
+    expect(again.peerId, 'bob');
+    expect(pier.lark.pierCommands, [0x00010008, 0x0001000a]);
+    // The fake answers ListConversations over pier with LARK_UNKNOWN_COMMAND,
+    // as lark 0.9 did; the client asks over HTTP instead.
+    final all = await ada.lark.listConversations();
+    expect(all.conversations.single.conversationId, c.conversationId);
+    expect(pier.lark.pierCommands.last, 0x0001000b);
+    await ada.stop();
+  });
+
+  test('sendAttachment uploads to the presigned URL and sends the key', () async {
+    final c = lark.createDirect('ada', 'bob');
+    pier.tokens['t'] = 'ada';
+    final puts = <http.Request>[];
+    final store = MockClient((r) async {
+      puts.add(r);
+      return http.Response('', 200);
+    });
+    final client = LarkClient(
+      baseUrl: Uri.parse('https://lark.test'),
+      token: () async => AccessToken('t', DateTime.now().add(const Duration(hours: 1))),
+      httpClient: lark.httpClient(pier.tokens),
+      uploadClient: store,
+    );
+    final bytes = Uint8List.fromList(List.generate(150 * 1024, (i) => i % 251));
+    final progress = <int>[];
+    final sent = await client.sendAttachment(
+      c,
+      'file-1',
+      MessageKind.MESSAGE_KIND_FILE,
+      'application/pdf',
+      bytes,
+      name: 'a.pdf',
+      onProgress: (s, total) {
+        expect(total, bytes.length);
+        progress.add(s);
+      },
+    );
+    expect(progress, [65536, 131072, bytes.length]);
+    final put = puts.single;
+    expect(put.method, 'PUT');
+    expect(put.url.toString(), startsWith('https://store.test/app-1/'));
+    expect(put.headers['x-amz-checksum-sha256'], 'abc');
+    expect(put.headers['Authorization'], isNull);
+    expect(put.bodyBytes, bytes);
+    final a = sent.message.attachment;
+    expect(a.key, put.url.path.substring(1));
+    expect(a.name, 'a.pdf');
+    expect(a.size, Int64(bytes.length));
+  });
+
+  test('a refused upload fails before anything is sent', () async {
+    final c = lark.createDirect('ada', 'bob');
+    pier.tokens['t'] = 'ada';
+    final client = LarkClient(
+      baseUrl: Uri.parse('https://lark.test'),
+      token: () async => AccessToken('t', DateTime.now().add(const Duration(hours: 1))),
+      httpClient: lark.httpClient(pier.tokens),
+      uploadClient: MockClient((r) async => http.Response('denied', 403)),
+    );
+    await expectLater(
+      client.sendAttachment(c, 'f', MessageKind.MESSAGE_KIND_FILE, 'text/plain', Uint8List(3)),
+      throwsA(isA<SailException>().having((e) => e.status, 'status', 403)),
+    );
+    expect(lark.stored, 0);
   });
 }

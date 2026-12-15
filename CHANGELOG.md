@@ -7,6 +7,21 @@ Each package also has its own CHANGELOG for pub.dev.
 
 ## [Unreleased]
 
+## [0.2.0] - 2026-12-16
+
+Released as `v0.2.0`: `sail`, `sail_sqlite` and `sail_flutter` 0.2.0.
+
+### Added
+
+- `sail`: `LarkClient.sendAttachment` and `upload`: presign over lark, PUT the bytes straight to the store with the signed headers and progress, then send the message under a client message ID.
+- `sail`: browser sessions with ward's HttpOnly cookie. In a browser the ward client sends credentials, `refresh` and `logout` with an empty token use the cookie, and `Session.resume` (`Sail.restore`) signs a reloaded page back in.
+
+### Changed
+
+- `sail`: every `LarkClient` method goes over pier while connected, as lark 0.10 serves them all; against an older lark the conversation and member methods fall back to HTTP on `LARK_UNKNOWN_COMMAND`.
+- `sail`: the Dart bindings include lark 0.10's commands.
+- The end-to-end suite builds ward, pier and lark against their released dependencies, adds an S3 store, and checks every method and an upload over pier alone.
+
 ## [0.1.0] - 2026-12-16
 
 Released as `v0.1.0`: `sail`, `sail_sqlite` and `sail_flutter` 0.1.0.

@@ -1,4 +1,6 @@
 import 'dart:async';
+import 'dart:typed_data';
+
 import 'package:fixnum/fixnum.dart';
 import 'package:http/http.dart' as http;
 import 'package:protobuf/protobuf.dart';
@@ -13,11 +15,10 @@ import '../proto/lark/chat/v1/socket.pb.dart';
 
 /// lark's chat API for a signed-in user.
 ///
-/// The seven methods that pier carries — [sendMessage], [markRead],
-/// [typing], [sync], [pullMessages], [recallMessage] and [editMessage] — go
-/// over the [PierConnection] while it is connected and over HTTP otherwise.
-/// The rest of lark's API, such as creating conversations and managing
-/// members, goes over HTTP.
+/// Every method goes over the [PierConnection] while it is connected and
+/// over HTTP otherwise. A lark older than 0.10, which serves only messages,
+/// sync and typing over pier, answers the rest with LARK_UNKNOWN_COMMAND,
+/// and the client then calls it over HTTP.
 class LarkClient {
   /// Creates a client of lark at [baseUrl] that authenticates with the
   /// access tokens of [token] and prefers [connection] when given.
@@ -26,9 +27,11 @@ class LarkClient {
     required TokenSource token,
     this.connection,
     http.Client? httpClient,
+    http.Client? uploadClient,
     this.language,
   }) : _token = token,
-       _http = httpClient ?? http.Client();
+       _http = httpClient ?? http.Client(),
+       _upload = uploadClient ?? httpClient ?? http.Client();
 
   /// lark's HTTP address, such as `https://chat.example.com`.
   final Uri baseUrl;
@@ -41,6 +44,7 @@ class LarkClient {
 
   final TokenSource _token;
   final http.Client _http;
+  final http.Client _upload;
 
   /// lark's pushes, decoded: messages, notices, receipts and typing.
   Stream<LarkPush> get pushes => (connection?.pushes ?? const Stream<Frame>.empty())
@@ -63,6 +67,9 @@ class LarkClient {
         return res..mergeFromBuffer(b);
       } on DisconnectedException {
         // The socket dropped before the request left; fall back to HTTP.
+      } on SailException catch (e) {
+        // A lark older than 0.10 serves only seven methods over pier.
+        if (e.code != 'LARK_UNKNOWN_COMMAND') rethrow;
       }
     }
     return _http1(req, res, method, path);
@@ -182,7 +189,8 @@ class LarkClient {
   );
 
   /// Returns the direct conversation with [peerId], creating it if needed.
-  Future<Conversation> createDirectConversation(String peerId) => _http1(
+  Future<Conversation> createDirectConversation(String peerId) => _call(
+    Command.COMMAND_CREATE_DIRECT_CONVERSATION,
     CreateDirectConversationRequest(peerId: peerId),
     Conversation(),
     'POST',
@@ -191,7 +199,8 @@ class LarkClient {
 
   /// Creates a group owned by the user.
   Future<Conversation> createGroup(String name, List<String> memberIds, {String avatarKey = ''}) =>
-      _http1(
+      _call(
+        Command.COMMAND_CREATE_GROUP,
         CreateGroupRequest(name: name, memberIds: memberIds, avatarKey: avatarKey),
         Conversation(),
         'POST',
@@ -199,7 +208,8 @@ class LarkClient {
       );
 
   /// Returns a conversation of the user.
-  Future<Conversation> getConversation(Int64 conversationId) => _http1(
+  Future<Conversation> getConversation(Int64 conversationId) => _call(
+    Command.COMMAND_GET_CONVERSATION,
     GetConversationRequest(conversationId: conversationId),
     Conversation(),
     'GET',
@@ -208,7 +218,8 @@ class LarkClient {
 
   /// Returns a page of the user's conversations.
   Future<ListConversationsResponse> listConversations({int pageSize = 0, String pageToken = ''}) =>
-      _http1(
+      _call(
+        Command.COMMAND_LIST_CONVERSATIONS,
         ListConversationsRequest(pageSize: pageSize, pageToken: pageToken),
         ListConversationsResponse(),
         'GET',
@@ -227,7 +238,8 @@ class LarkClient {
 
   /// Renames a group or changes its picture.
   Future<Conversation> updateGroup(Int64 conversationId, {String? name, String? avatarKey}) =>
-      _http1(
+      _call(
+        Command.COMMAND_UPDATE_GROUP,
         UpdateGroupRequest(conversationId: conversationId, name: name, avatarKey: avatarKey),
         Conversation(),
         'POST',
@@ -235,7 +247,8 @@ class LarkClient {
       );
 
   /// Disbands a group the user owns.
-  Future<void> disbandGroup(Int64 conversationId) => _http1(
+  Future<void> disbandGroup(Int64 conversationId) => _call(
+    Command.COMMAND_DISBAND_GROUP,
     DisbandGroupRequest(conversationId: conversationId),
     DisbandGroupResponse(),
     'POST',
@@ -243,7 +256,8 @@ class LarkClient {
   );
 
   /// Hides a conversation from the user's list until it has news.
-  Future<void> hideConversation(Int64 conversationId) => _http1(
+  Future<void> hideConversation(Int64 conversationId) => _call(
+    Command.COMMAND_HIDE_CONVERSATION,
     HideConversationRequest(conversationId: conversationId),
     HideConversationResponse(),
     'POST',
@@ -251,7 +265,8 @@ class LarkClient {
   );
 
   /// Mutes or unmutes a conversation's push notifications.
-  Future<void> setMuted(Int64 conversationId, bool muted) => _http1(
+  Future<void> setMuted(Int64 conversationId, bool muted) => _call(
+    Command.COMMAND_SET_MUTED,
     SetMutedRequest(conversationId: conversationId, muted: muted),
     SetMutedResponse(),
     'POST',
@@ -263,7 +278,8 @@ class LarkClient {
     Int64 conversationId, {
     int pageSize = 0,
     String pageToken = '',
-  }) => _http1(
+  }) => _call(
+    Command.COMMAND_LIST_MEMBERS,
     ListMembersRequest(conversationId: conversationId, pageSize: pageSize, pageToken: pageToken),
     ListMembersResponse(),
     'GET',
@@ -271,16 +287,17 @@ class LarkClient {
   );
 
   /// Adds members to a group.
-  Future<List<String>> addMembers(Int64 conversationId, List<String> userIds) async =>
-      (await _http1(
-        AddMembersRequest(conversationId: conversationId, userIds: userIds),
-        AddMembersResponse(),
-        'POST',
-        '/v1/conversations/{conversation_id}/members',
-      )).addedIds;
+  Future<List<String>> addMembers(Int64 conversationId, List<String> userIds) async => (await _call(
+    Command.COMMAND_ADD_MEMBERS,
+    AddMembersRequest(conversationId: conversationId, userIds: userIds),
+    AddMembersResponse(),
+    'POST',
+    '/v1/conversations/{conversation_id}/members',
+  )).addedIds;
 
   /// Removes a member from a group.
-  Future<void> removeMember(Int64 conversationId, String userId) => _http1(
+  Future<void> removeMember(Int64 conversationId, String userId) => _call(
+    Command.COMMAND_REMOVE_MEMBER,
     RemoveMemberRequest(conversationId: conversationId, userId: userId),
     RemoveMemberResponse(),
     'POST',
@@ -288,7 +305,8 @@ class LarkClient {
   );
 
   /// Leaves a group.
-  Future<void> leaveConversation(Int64 conversationId) => _http1(
+  Future<void> leaveConversation(Int64 conversationId) => _call(
+    Command.COMMAND_LEAVE_CONVERSATION,
     LeaveConversationRequest(conversationId: conversationId),
     LeaveConversationResponse(),
     'POST',
@@ -296,7 +314,8 @@ class LarkClient {
   );
 
   /// Makes a member an admin or a plain member.
-  Future<void> setMemberRole(Int64 conversationId, String userId, Role role) => _http1(
+  Future<void> setMemberRole(Int64 conversationId, String userId, Role role) => _call(
+    Command.COMMAND_SET_MEMBER_ROLE,
     SetMemberRoleRequest(conversationId: conversationId, userId: userId, role: role),
     SetMemberRoleResponse(),
     'POST',
@@ -304,7 +323,8 @@ class LarkClient {
   );
 
   /// Hands a group to another member.
-  Future<void> transferOwnership(Int64 conversationId, String userId) => _http1(
+  Future<void> transferOwnership(Int64 conversationId, String userId) => _call(
+    Command.COMMAND_TRANSFER_OWNERSHIP,
     TransferOwnershipRequest(conversationId: conversationId, userId: userId),
     TransferOwnershipResponse(),
     'POST',
@@ -313,19 +333,143 @@ class LarkClient {
 
   /// Asks where to upload an attachment; upload to the returned URL
   /// directly, then send a message with its key.
-  Future<CreateUploadResponse> createUpload(CreateUploadRequest req) =>
-      _http1(req, CreateUploadResponse(), 'POST', '/v1/conversations/{conversation_id}/uploads');
+  Future<CreateUploadResponse> createUpload(CreateUploadRequest req) => _call(
+    Command.COMMAND_CREATE_UPLOAD,
+    req,
+    CreateUploadResponse(),
+    'POST',
+    '/v1/conversations/{conversation_id}/uploads',
+  );
 
   /// Returns a short-lived download URL of an attachment.
-  Future<GetDownloadURLResponse> getDownloadUrl(Int64 conversationId, String key) => _http1(
+  Future<GetDownloadURLResponse> getDownloadUrl(Int64 conversationId, String key) => _call(
+    Command.COMMAND_GET_DOWNLOAD_URL,
     GetDownloadURLRequest(conversationId: conversationId, key: key),
     GetDownloadURLResponse(),
     'GET',
     '/v1/conversations/{conversation_id}/downloads',
   );
 
+  /// Uploads a file of [size] bytes from [data] to the conversation's
+  /// storage and returns the [Attachment] to send. It asks lark for a
+  /// presigned PUT, sends the bytes straight to the store with the signed
+  /// headers, and reports the bytes handed to the HTTP client so far to
+  /// [onProgress]. In a browser, the bytes are buffered before they leave.
+  Future<Attachment> upload(
+    Int64 conversationId,
+    MessageKind kind,
+    String contentType,
+    Stream<List<int>> data,
+    int size, {
+    String name = '',
+    int width = 0,
+    int height = 0,
+    int durationMs = 0,
+    String caption = '',
+    void Function(int sent, int total)? onProgress,
+  }) async {
+    final target = await createUpload(
+      CreateUploadRequest(
+        conversationId: conversationId,
+        kind: kind,
+        contentType: contentType,
+        size: Int64(size),
+        method: UploadMethod.UPLOAD_METHOD_PUT,
+      ),
+    );
+    final req = http.StreamedRequest(
+      target.method.isEmpty ? 'PUT' : target.method,
+      Uri.parse(target.url),
+    )..contentLength = size;
+    for (final h in target.headers.entries) {
+      if (h.key.toLowerCase() != 'content-length') req.headers[h.key] = h.value;
+    }
+    req.headers.putIfAbsent('Content-Type', () => contentType);
+    final response = _upload.send(req);
+    var sent = 0;
+    try {
+      await for (final chunk in data) {
+        req.sink.add(chunk);
+        sent += chunk.length;
+        onProgress?.call(sent, size);
+      }
+    } on Object {
+      unawaited(req.sink.close());
+      response.ignore();
+      rethrow;
+    }
+    unawaited(req.sink.close());
+    if (sent != size) {
+      response.ignore();
+      throw SailException('LARK_INVALID_ARGUMENT', 'The data has $sent bytes, not $size.');
+    }
+    final res = await response;
+    await res.stream.drain<void>();
+    if (res.statusCode < 200 || res.statusCode > 299) {
+      throw SailException('UPLOAD_FAILED', 'The store refused the upload.', res.statusCode);
+    }
+    return Attachment(
+      key: target.key,
+      contentType: contentType,
+      size: Int64(size),
+      name: name,
+      width: width,
+      height: height,
+      durationMs: durationMs,
+      caption: caption,
+    );
+  }
+
+  /// Uploads [bytes] with [upload] and sends them as a message of [kind]
+  /// with [clientMsgId], so that a retry after a lost answer posts once.
+  Future<SendMessageResponse> sendAttachment(
+    Int64 conversationId,
+    String clientMsgId,
+    MessageKind kind,
+    String contentType,
+    Uint8List bytes, {
+    String name = '',
+    int width = 0,
+    int height = 0,
+    int durationMs = 0,
+    String caption = '',
+    void Function(int sent, int total)? onProgress,
+  }) async {
+    final attachment = await upload(
+      conversationId,
+      kind,
+      contentType,
+      _chunks(bytes),
+      bytes.length,
+      name: name,
+      width: width,
+      height: height,
+      durationMs: durationMs,
+      caption: caption,
+      onProgress: onProgress,
+    );
+    return sendMessage(
+      SendMessageRequest(
+        conversationId: conversationId,
+        clientMsgId: clientMsgId,
+        kind: kind,
+        attachment: attachment,
+      ),
+    );
+  }
+
+  static Stream<List<int>> _chunks(Uint8List bytes) async* {
+    const size = 64 * 1024;
+    for (var i = 0; i < bytes.length; i += size) {
+      yield Uint8List.sublistView(bytes, i, i + size > bytes.length ? bytes.length : i + size);
+    }
+  }
+
   /// Closes the HTTP client.
-  void close() => _http.close();
+  void close() {
+    _http.close();
+    if (!identical(_upload, _http)) _upload.close();
+  }
 }
 
 /// A decoded push of lark.

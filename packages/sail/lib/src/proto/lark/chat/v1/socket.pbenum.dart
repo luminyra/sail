@@ -48,6 +48,70 @@ class Command extends $pb.ProtobufEnum {
   static const Command COMMAND_EDIT_MESSAGE =
       Command._(65543, _omitEnumNames ? '' : 'COMMAND_EDIT_MESSAGE');
 
+  /// CreateDirectConversationRequest, answered with Conversation.
+  static const Command COMMAND_CREATE_DIRECT_CONVERSATION =
+      Command._(65544, _omitEnumNames ? '' : 'COMMAND_CREATE_DIRECT_CONVERSATION');
+
+  /// CreateGroupRequest, answered with Conversation.
+  static const Command COMMAND_CREATE_GROUP =
+      Command._(65545, _omitEnumNames ? '' : 'COMMAND_CREATE_GROUP');
+
+  /// GetConversationRequest, answered with Conversation.
+  static const Command COMMAND_GET_CONVERSATION =
+      Command._(65546, _omitEnumNames ? '' : 'COMMAND_GET_CONVERSATION');
+
+  /// ListConversationsRequest, answered with ListConversationsResponse.
+  static const Command COMMAND_LIST_CONVERSATIONS =
+      Command._(65547, _omitEnumNames ? '' : 'COMMAND_LIST_CONVERSATIONS');
+
+  /// UpdateGroupRequest, answered with Conversation.
+  static const Command COMMAND_UPDATE_GROUP =
+      Command._(65548, _omitEnumNames ? '' : 'COMMAND_UPDATE_GROUP');
+
+  /// DisbandGroupRequest, answered with DisbandGroupResponse.
+  static const Command COMMAND_DISBAND_GROUP =
+      Command._(65549, _omitEnumNames ? '' : 'COMMAND_DISBAND_GROUP');
+
+  /// HideConversationRequest, answered with HideConversationResponse.
+  static const Command COMMAND_HIDE_CONVERSATION =
+      Command._(65550, _omitEnumNames ? '' : 'COMMAND_HIDE_CONVERSATION');
+
+  /// SetMutedRequest, answered with SetMutedResponse.
+  static const Command COMMAND_SET_MUTED =
+      Command._(65551, _omitEnumNames ? '' : 'COMMAND_SET_MUTED');
+
+  /// ListMembersRequest, answered with ListMembersResponse.
+  static const Command COMMAND_LIST_MEMBERS =
+      Command._(65552, _omitEnumNames ? '' : 'COMMAND_LIST_MEMBERS');
+
+  /// AddMembersRequest, answered with AddMembersResponse.
+  static const Command COMMAND_ADD_MEMBERS =
+      Command._(65553, _omitEnumNames ? '' : 'COMMAND_ADD_MEMBERS');
+
+  /// RemoveMemberRequest, answered with RemoveMemberResponse.
+  static const Command COMMAND_REMOVE_MEMBER =
+      Command._(65554, _omitEnumNames ? '' : 'COMMAND_REMOVE_MEMBER');
+
+  /// LeaveConversationRequest, answered with LeaveConversationResponse.
+  static const Command COMMAND_LEAVE_CONVERSATION =
+      Command._(65555, _omitEnumNames ? '' : 'COMMAND_LEAVE_CONVERSATION');
+
+  /// SetMemberRoleRequest, answered with SetMemberRoleResponse.
+  static const Command COMMAND_SET_MEMBER_ROLE =
+      Command._(65556, _omitEnumNames ? '' : 'COMMAND_SET_MEMBER_ROLE');
+
+  /// TransferOwnershipRequest, answered with TransferOwnershipResponse.
+  static const Command COMMAND_TRANSFER_OWNERSHIP =
+      Command._(65557, _omitEnumNames ? '' : 'COMMAND_TRANSFER_OWNERSHIP');
+
+  /// CreateUploadRequest, answered with CreateUploadResponse.
+  static const Command COMMAND_CREATE_UPLOAD =
+      Command._(65558, _omitEnumNames ? '' : 'COMMAND_CREATE_UPLOAD');
+
+  /// GetDownloadURLRequest, answered with GetDownloadURLResponse.
+  static const Command COMMAND_GET_DOWNLOAD_URL =
+      Command._(65559, _omitEnumNames ? '' : 'COMMAND_GET_DOWNLOAD_URL');
+
   /// MessagePush: a message or event of a conversation, with its seq.
   static const Command COMMAND_MESSAGE_PUSH =
       Command._(98305, _omitEnumNames ? '' : 'COMMAND_MESSAGE_PUSH');
@@ -77,6 +141,22 @@ class Command extends $pb.ProtobufEnum {
     COMMAND_PULL_MESSAGES,
     COMMAND_RECALL_MESSAGE,
     COMMAND_EDIT_MESSAGE,
+    COMMAND_CREATE_DIRECT_CONVERSATION,
+    COMMAND_CREATE_GROUP,
+    COMMAND_GET_CONVERSATION,
+    COMMAND_LIST_CONVERSATIONS,
+    COMMAND_UPDATE_GROUP,
+    COMMAND_DISBAND_GROUP,
+    COMMAND_HIDE_CONVERSATION,
+    COMMAND_SET_MUTED,
+    COMMAND_LIST_MEMBERS,
+    COMMAND_ADD_MEMBERS,
+    COMMAND_REMOVE_MEMBER,
+    COMMAND_LEAVE_CONVERSATION,
+    COMMAND_SET_MEMBER_ROLE,
+    COMMAND_TRANSFER_OWNERSHIP,
+    COMMAND_CREATE_UPLOAD,
+    COMMAND_GET_DOWNLOAD_URL,
     COMMAND_MESSAGE_PUSH,
     COMMAND_CONVERSATION_NOTICE,
     COMMAND_READ_RECEIPT,

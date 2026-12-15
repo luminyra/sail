@@ -1,3 +1,7 @@
+## 0.2.0
+
+- Requires sail 0.2.0.
+
 ## 0.1.0
 
 - First release: `SqliteStore`, a sail `Store` on package:sqlite3.

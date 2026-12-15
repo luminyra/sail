@@ -47,4 +47,22 @@ void main() {
     expect(MessagePush.fromBuffer((await push).payload).message.text, 'from the VM');
     await conn.close();
   });
+
+  test('a browser session refreshes and resumes with ward\'s cookie', () async {
+    final channel = spawnHybridUri('support/hybrid_ward.dart');
+    final port = (await channel.stream.first)! as int;
+    WardClient ward() => WardClient(baseUrl: Uri.parse('http://localhost:$port'), appId: 'app-1');
+    final s = Session(ward());
+    await s.login('ada', 'pw');
+    expect(s.tokens!.refreshToken, isEmpty);
+    final first = s.tokens!.accessToken;
+    final next = await s.refresh();
+    expect(next.accessToken, isNot(first));
+
+    // A new page: no saved tokens, but the cookie is still there.
+    final reloaded = Session(ward());
+    expect(await reloaded.resume(), isTrue);
+    await reloaded.logout();
+    expect(await Session(ward()).resume(), isFalse);
+  });
 }

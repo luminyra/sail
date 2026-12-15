@@ -1,7 +1,7 @@
 #!/bin/sh
 # Runs sail's end-to-end tests against real ward, pier and lark: builds the
 # three from the Luminyra workspace (the parent of this repository), starts
-# PostgreSQL, Redis, NATS and Mailpit with Docker Compose, configures a ward
+# PostgreSQL, Redis, NATS, Mailpit and an S3 store (SeaweedFS) with Docker Compose, configures a ward
 # app, and runs `dart test -t e2e`. Needs Go, Docker, OpenSSL, curl and jq.
 # KEEP=1 leaves everything running.
 set -eu
@@ -22,10 +22,13 @@ trap cleanup EXIT INT TERM
 
 $compose down -v >/dev/null 2>&1 || true
 $compose up -d --wait
+curl -fsS -X PUT http://127.0.0.1:19000/lark >/dev/null
 
 for app in ward pier lark; do
   echo "building $app"
-  (cd "$ws/$app" && go build -o "$state/$app" "./cmd/$app")
+  # GOWORK=off builds each against its released dependencies; set
+  # E2E_GOWORK to a go.work to test unreleased changes.
+  (cd "$ws/$app" && GOWORK=${E2E_GOWORK:-off} go build -o "$state/$app" "./cmd/$app")
 done
 
 ward=http://127.0.0.1:18080
@@ -79,6 +82,12 @@ database: {url: 'postgres://sail@127.0.0.1:15432/lark?sslmode=disable', password
 nats: {url: 'nats://127.0.0.1:14222'}
 http: {addr: '127.0.0.1:18081'}
 grpc: {addr: '127.0.0.1:19091'}
+storage:
+  endpoint: http://127.0.0.1:19000
+  bucket: lark
+  access_key_id: sail
+  secret_access_key: sail-secret
+  path_style: true
 internal: {addr: '127.0.0.1:19101'}
 log: {level: warn, format: text}
 YAML

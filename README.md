@@ -22,7 +22,7 @@ sail is the client SDK of the Luminyra chat platform, for Flutter and every othe
 
 ## Status
 
-v0.1.0. The API may change before 1.0. Tested with ward v0.12, pier v0.5 and lark v0.9.
+v0.2.0. The API may change before 1.0. Tested with ward v0.12, pier v0.5 and lark v0.10.
 
 ## Packages
 
@@ -34,9 +34,9 @@ v0.1.0. The API may change before 1.0. Tested with ward v0.12, pier v0.5 and lar
 
 ```yaml
 dependencies:
-  sail: ^0.1.0
-  sail_sqlite: ^0.1.0   # to keep chats offline
-  sail_flutter: ^0.1.0  # in a Flutter app
+  sail: ^0.2.0
+  sail_sqlite: ^0.2.0   # to keep chats offline
+  sail_flutter: ^0.2.0  # in a Flutter app
 ```
 
 ## Quick start
@@ -111,7 +111,7 @@ await sail.ward.register(username: 'ada', password: password); // sign up
 
 `Session.accessToken` returns a token valid for at least 90 more seconds, refreshing first, and concurrent callers share one refresh, since each refresh token works once. A refresh that ward refuses with 401 clears the tokens and fires `signedOut`. Tokens are kept by a `TokenStore`: in memory by default, in the platform's secure storage with `sail_flutter`.
 
-Browsers get ward's refresh token as an HttpOnly cookie, which Dart code cannot read; in a browser, sign in through an `http.Client` that sends credentials, or use ward's OpenID Connect login.
+In a browser, ward keeps the refresh token in an HttpOnly cookie that Dart code cannot read. sail's default client there sends credentials, as `fetch` does with `credentials: "include"`, so the cookie travels with sign-in, refresh and sign-out: `Tokens.refreshToken` is empty, `Session` refreshes with the cookie, and `restore`, `Session.resume`, signs a reloaded page back in from it. Two things on ward's side make that work: the page's origin must be one of the app's allowed origins (`origins` on the app, such as `https://chat.example.com` or `http://localhost:5173` while developing), and the page must be on the same site as ward, such as `chat.example.com` next to `auth.example.com`, because the cookie is `SameSite=Strict`. Pages elsewhere sign in with ward's OpenID Connect login instead.
 
 ## Sync
 
@@ -139,11 +139,17 @@ await sail.sync.send(SendMessageRequest(peerId: 'bob', kind: MessageKind.MESSAGE
 
 `LarkClient`, `sail.lark`, has every method of lark's `ChatService`, with the generated protobuf types, which `package:sail/sail.dart` exports:
 
-| Over the socket when connected, else HTTP | HTTP |
-|---|---|
-| `sendMessage`, `markRead`, `typing`, `sync`, `pullMessages`, `recallMessage`, `editMessage` | `createDirectConversation`, `createGroup`, `getConversation`, `listConversations` and `conversations()`, `updateGroup`, `disbandGroup`, `hideConversation`, `setMuted`, `listMembers`, `addMembers`, `removeMember`, `leaveConversation`, `setMemberRole`, `transferOwnership`, `createUpload`, `getDownloadUrl` |
+Every method goes over the socket while it is connected and over HTTP otherwise: `sendMessage`, `markRead`, `typing`, `sync`, `pullMessages`, `recallMessage`, `editMessage`, `createDirectConversation`, `createGroup`, `getConversation`, `listConversations` and `conversations()`, `updateGroup`, `disbandGroup`, `hideConversation`, `setMuted`, `listMembers`, `addMembers`, `removeMember`, `leaveConversation`, `setMemberRole`, `transferOwnership`, `createUpload` and `getDownloadUrl`. lark 0.10 serves them all over pier; an older lark answers the conversation and member methods with `LARK_UNKNOWN_COMMAND`, and sail asks it over HTTP instead.
 
-`pushes` decodes lark's push frames into `MessagePushed`, `ConversationNoticed`, `ReadReceipted`, `TypingNoticed` and `ChangeNoticed`. To send an attachment, `createUpload` returns a presigned URL; upload the bytes there with any HTTP client and send a message with the returned key.
+`pushes` decodes lark's push frames into `MessagePushed`, `ConversationNoticed`, `ReadReceipted`, `TypingNoticed` and `ChangeNoticed`. To send a file, `sendAttachment` does the three steps: it asks lark for a presigned PUT, sends the bytes straight to the store with the signed headers, reporting progress, and sends the message with the key, under a `clientMsgId` that makes a retry post once. `upload` does the first two for a stream of known size and returns the `Attachment`, for messages the app builds itself:
+
+```dart
+await sail.lark.sendAttachment(conversationId, clientMsgId, MessageKind.MESSAGE_KIND_IMAGE, 'image/png', bytes,
+    width: 1200, height: 800, onProgress: (sent, total) => print('$sent / $total'));
+final link = await sail.lark.getDownloadUrl(conversationId, key); // a short-lived GET URL
+```
+
+The store must answer CORS for browsers: allow `PUT` and the signed headers from the app's origins.
 
 ## Storage
 
@@ -195,9 +201,9 @@ Every failure a server reports is a `SailException` with the server's `code`: pi
 ## Limitations
 
 - No UI: sail is headless. The example app is a demo, not a kit.
-- In a browser, the refresh token is ward's HttpOnly cookie; `Session` handles only tokens it can read.
+- In a browser, sessions need the page on ward's site; see [Signing in](#signing-in).
 - Passkeys need the platform's credential API; sail passes ward's options and answers through but does not call it.
-- Attachments are uploaded by the app to the presigned URL; sail does not upload bytes itself.
+- Uploads use presigned PUTs; lark's presigned POST forms are left to the app. In a browser, the bytes are buffered before they leave, so progress reports what was handed over.
 - `history` loads older messages from lark when the store has fewer or a gap; it does not prefetch.
 
 ## Development

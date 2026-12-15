@@ -51,6 +51,12 @@ class FakeLark {
   /// How many sends lark stored.
   int stored = 0;
 
+  /// The commands that came over pier.
+  final pierCommands = <int>[];
+
+  /// The uploads lark presigned, by key.
+  final uploads = <String, CreateUploadRequest>{};
+
   Int64 createDirect(String a, String b) {
     for (final c in _convs.values) {
       if (c.type == ConversationType.CONVERSATION_TYPE_DIRECT && c.members.containsAll([a, b])) {
@@ -127,6 +133,7 @@ class FakeLark {
       kind: req.kind,
       clientMsgId: req.clientMsgId,
       text: req.text,
+      attachment: req.hasAttachment() ? req.attachment : null,
       mentions: req.mentions,
       replyToSeq: req.replyToSeq,
       createTime: Timestamp.fromDateTime(DateTime.now().toUtc()),
@@ -222,6 +229,7 @@ class FakeLark {
   /// Answers a pier command for [user].
   Uint8List handle(String user, int command, Uint8List payload, String session) {
     GeneratedMessage res;
+    pierCommands.add(command);
     try {
       res = switch (command) {
         0x00010001 => send(user, SendMessageRequest.fromBuffer(payload), session: session),
@@ -229,12 +237,27 @@ class FakeLark {
         0x00010003 => TypingResponse(),
         0x00010004 => sync(user, SyncRequest.fromBuffer(payload)),
         0x00010005 => pull(user, PullMessagesRequest.fromBuffer(payload)),
+        0x00010008 => conversation(
+          user,
+          createDirect(user, CreateDirectConversationRequest.fromBuffer(payload).peerId),
+        ),
+        0x0001000a => conversation(user, GetConversationRequest.fromBuffer(payload).conversationId),
+        0x00010016 => createUpload(user, CreateUploadRequest.fromBuffer(payload)),
         _ => throw LarkError('LARK_UNKNOWN_COMMAND'),
       };
     } on InvalidProtocolBufferException {
       throw LarkError('LARK_BAD_PAYLOAD');
     }
     return res.writeToBuffer();
+  }
+
+  /// Presigns an upload to https://store.test.
+  CreateUploadResponse createUpload(String user, CreateUploadRequest req) {
+    _member(user, req.conversationId);
+    final key = 'app-1/${req.conversationId}/${uploads.length + 1}';
+    uploads[key] = req;
+    return CreateUploadResponse(key: key, method: 'PUT', url: 'https://store.test/$key?sig=1')
+      ..headers.addAll({'Content-Type': req.contentType, 'x-amz-checksum-sha256': 'abc'});
   }
 
   /// lark's HTTP API for the users of [tokens], as an http.Client.
@@ -280,6 +303,13 @@ class FakeLark {
           req.conversationId = Int64.parseInt(seg[3]);
         }
         out = send(user, req);
+      } else if (r.method == 'POST' && path.endsWith('/uploads')) {
+        out = createUpload(
+          user,
+          CreateUploadRequest()
+            ..mergeFromProto3Json(body)
+            ..conversationId = Int64.parseInt(seg[3]),
+        );
       } else if (r.method == 'POST' && path == '/v1/sync') {
         out = sync(user, SyncRequest()..mergeFromProto3Json(body));
       } else if (r.method == 'POST' && path.endsWith(':markRead')) {

@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'connection.dart';
 import 'errors.dart';
+import 'http/client.dart';
 import 'ward.dart';
 
 /// Keeps a session's tokens across restarts. On Flutter, back it with the
@@ -66,6 +67,21 @@ class Session {
     return _tokens != null;
   }
 
+  /// Restores the session: from saved tokens, or, in a browser, from ward's
+  /// session cookie, which outlives the page. Returns whether a user is
+  /// signed in.
+  Future<bool> resume() async {
+    if (await restore()) return true;
+    if (!inBrowser) return false;
+    try {
+      await start(await ward.refresh(''));
+      return true;
+    } on SailException catch (e) {
+      if (e.status == 401 || e.status == 400) return false;
+      rethrow;
+    }
+  }
+
   /// Starts the session with tokens from a sign-in.
   Future<void> start(Tokens tokens) async {
     _tokens = tokens;
@@ -110,7 +126,8 @@ class Session {
     final t = _tokens;
     _tokens = null;
     await store.clear();
-    if (t != null && t.refreshToken.isNotEmpty) {
+    // A browser's refresh token is ward's cookie, which logout clears.
+    if (t != null && (t.refreshToken.isNotEmpty || inBrowser)) {
       try {
         await ward.logout(t.refreshToken);
       } on Object {

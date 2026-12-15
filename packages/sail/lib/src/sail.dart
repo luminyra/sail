@@ -121,8 +121,9 @@ class Sail {
   Future<void> signIn(String identifier, String password) =>
       session.login(identifier, password, device: config.device);
 
-  /// Restores a saved session, returning whether there was one.
-  Future<bool> restore() => session.restore();
+  /// Restores a session from saved tokens or, in a browser, ward's
+  /// session cookie, returning whether there was one.
+  Future<bool> restore() => session.resume();
 
   /// Connects to pier and starts syncing. Completes once connected, or
   /// fails if pier refuses the session for good; without a network it keeps
