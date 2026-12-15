@@ -35,21 +35,22 @@ ward=http://127.0.0.1:18080
 admin_token=$(openssl rand -hex 32)
 openssl genpkey -algorithm EC -pkeyopt ec_paramgen_curve:P-256 -out "$state/signing.pem" 2>/dev/null
 {
-  echo "issuer: $ward"
-  echo "admin_token: $admin_token"
-  echo "database: {url: 'postgres://sail@127.0.0.1:15432/ward?sslmode=disable', password: sail}"
-  echo "redis: {url: 'redis://127.0.0.1:16379/0'}"
-  echo "http: {addr: '127.0.0.1:18080'}"
-  echo "grpc: {addr: '127.0.0.1:19090'}"
-  echo "internal: {addr: '127.0.0.1:19100'}"
-  echo "smtp: {addr: '127.0.0.1:11025', security: none, from: 'Ward <no-reply@example.test>'}"
-  echo "factors: {encryption_keys: '$(openssl rand -base64 32)'}"
-  echo "nats: {url: 'nats://127.0.0.1:14222'}"
-  echo "log: {level: warn, format: text}"
-  echo "tokens:"
-  echo "  signing_keys: |"
-  sed 's/^/    /' "$state/signing.pem"
-} > "$state/ward.yaml"
+  echo "issuer = \"$ward\""
+  echo "admin_token = \"$admin_token\""
+  echo "database = { url = 'postgres://sail@127.0.0.1:15432/ward?sslmode=disable', password = 'sail' }"
+  echo "redis = { url = 'redis://127.0.0.1:16379/0' }"
+  echo "http = { addr = '127.0.0.1:18080' }"
+  echo "grpc = { addr = '127.0.0.1:19090' }"
+  echo "internal = { addr = '127.0.0.1:19100' }"
+  echo "smtp = { addr = '127.0.0.1:11025', security = 'none', from = 'Ward <no-reply@example.test>' }"
+  echo "factors = { encryption_keys = '$(openssl rand -base64 32)' }"
+  echo "nats = { url = 'nats://127.0.0.1:14222' }"
+  echo "log = { level = 'warn', format = 'text' }"
+  echo "[tokens]"
+  echo "signing_keys = '''"
+  cat "$state/signing.pem"
+  echo "'''"
+} > "$state/ward.toml"
 
 wait_up() { # url name
   i=0
@@ -60,7 +61,7 @@ wait_up() { # url name
   done
 }
 
-"$state/ward" -config "$state/ward.yaml" >"$state/ward.log" 2>&1 &
+"$state/ward" -config "$state/ward.toml" >"$state/ward.log" 2>&1 &
 pids="$pids $!"
 wait_up http://127.0.0.1:19100/readyz ward
 
@@ -69,48 +70,34 @@ app=$(adm -d '{"name":"sail e2e"}' "$ward/v1/apps" | jq -r .appId)
 adm -d '{"identifiers":["username","email"]}' "$ward/v1/apps/$app:setSignUp" >/dev/null
 sk=$(adm -d '{}' "$ward/v1/apps/$app/secretKeys" | jq -r .secret)
 
-cat > "$state/lark.yaml" <<YAML
-apps:
-  - {id: "$app", secret_key: "$sk"}
-auth:
-  issuer: $ward
-  jwks: {allow_http: true}
-ward:
-  address: 127.0.0.1:19090
-  insecure: true
-database: {url: 'postgres://sail@127.0.0.1:15432/lark?sslmode=disable', password: sail}
-nats: {url: 'nats://127.0.0.1:14222'}
-http: {addr: '127.0.0.1:18081'}
-grpc: {addr: '127.0.0.1:19091'}
-storage:
-  endpoint: http://127.0.0.1:19000
-  bucket: lark
-  access_key_id: sail
-  secret_access_key: sail-secret
-  path_style: true
-internal: {addr: '127.0.0.1:19101'}
-log: {level: warn, format: text}
-YAML
+cat > "$state/lark.toml" <<TOML
+apps = [{ id = "$app", secret_key = "$sk" }]
+auth = { issuer = "$ward", jwks = { allow_http = true } }
+ward = { address = "127.0.0.1:19090", insecure = true }
+database = { url = 'postgres://sail@127.0.0.1:15432/lark?sslmode=disable', password = 'sail' }
+nats = { url = 'nats://127.0.0.1:14222' }
+http = { addr = '127.0.0.1:18081' }
+grpc = { addr = '127.0.0.1:19091' }
+storage = { endpoint = "http://127.0.0.1:19000", bucket = "lark", access_key_id = "sail", secret_access_key = "sail-secret", path_style = true }
+internal = { addr = '127.0.0.1:19101' }
+log = { level = 'warn', format = 'text' }
+TOML
 
-cat > "$state/pier.yaml" <<YAML
-node: pier-e2e
-listen: {tcp: '127.0.0.1:17000', ws: '127.0.0.1:17001'}
-auth:
-  issuer: $ward
-  apps: ["$app"]
-  jwks: {allow_http: true}
-nats: {url: 'nats://127.0.0.1:14222'}
-services:
-  - {id: 1, name: chat, subject: chat, timeout: 5s}
-limits: {rate: 0}
-admin: {address: '127.0.0.1:19901'}
-log: {level: warn, format: text}
-YAML
+cat > "$state/pier.toml" <<TOML
+node = "pier-e2e"
+listen = { tcp = '127.0.0.1:17000', ws = '127.0.0.1:17001' }
+auth = { issuer = "$ward", apps = ["$app"], jwks = { allow_http = true } }
+nats = { url = 'nats://127.0.0.1:14222' }
+services = [{ id = 1, name = "chat", subject = "chat", timeout = "5s" }]
+limits = { rate = 0 }
+admin = { address = '127.0.0.1:19901' }
+log = { level = 'warn', format = 'text' }
+TOML
 
-"$state/lark" -config "$state/lark.yaml" >"$state/lark.log" 2>&1 &
+"$state/lark" -config "$state/lark.toml" >"$state/lark.log" 2>&1 &
 pids="$pids $!"
 wait_up http://127.0.0.1:19101/readyz lark
-"$state/pier" -config "$state/pier.yaml" >"$state/pier.log" 2>&1 &
+"$state/pier" -config "$state/pier.toml" >"$state/pier.log" 2>&1 &
 pids="$pids $!"
 wait_up http://127.0.0.1:19901/readyz pier
 

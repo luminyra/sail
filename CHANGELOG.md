@@ -7,6 +7,10 @@ Each package also has its own CHANGELOG for pub.dev.
 
 ## [Unreleased]
 
+### Changed
+
+- `tool/e2e.sh` writes ward's, pier's and lark's configuration in TOML, which ward v0.13.0, pier v0.6.0 and lark v0.11.0 read. The packages are unchanged.
+
 ## [0.2.0] - 2026-12-16
 
 Released as `v0.2.0`: `sail`, `sail_sqlite` and `sail_flutter` 0.2.0.
