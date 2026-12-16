@@ -1,7 +1,7 @@
 name: sail_example
 description: A headless chat demo of sail and sail_flutter.
 publish_to: none
-version: 0.2.0
+version: 0.3.0
 resolution: workspace
 environment:
   sdk: ^3.10.0
@@ -9,8 +9,8 @@ dependencies:
   flutter:
     sdk: flutter
   material_ui: ^1.1.0
-  sail: ^0.2.0
-  sail_flutter: ^0.2.0
+  sail: ^0.3.0
+  sail_flutter: ^0.3.0
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -4,7 +4,7 @@ import 'dart:typed_data';
 import 'frame.dart';
 
 /// A failure that a server reported, with its code, such as `NOT_FOUND`,
-/// `PIER_TIMEOUT` or `LARK_CURSOR_EXPIRED`.
+/// `PIER_TIMEOUT`, `LARK_CURSOR_EXPIRED` or `TILL_INSUFFICIENT_CREDIT`.
 class SailException implements Exception {
   /// Creates the exception.
   const SailException(this.code, [this.message = '', this.status]);
@@ -43,6 +43,7 @@ class SailException implements Exception {
     'DEADLINE_EXCEEDED',
     'SAIL_TIMEOUT',
     'SAIL_DISCONNECTED',
+    'TILL_STRIPE_UNAVAILABLE',
   }.contains(code);
 
   @override

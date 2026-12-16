@@ -47,7 +47,7 @@ class LarkClient {
   final http.Client _upload;
 
   /// lark's pushes, decoded: messages, notices, receipts and typing.
-  Stream<LarkPush> get pushes => (connection?.pushes ?? const Stream<Frame>.empty())
+  Stream<LarkPush> get pushes => (connection?.pushesOf(1) ?? const Stream<Frame>.empty())
       .map(LarkPush.decode)
       .where((p) => p != null)
       .cast<LarkPush>();

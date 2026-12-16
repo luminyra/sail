@@ -10,7 +10,7 @@ help: ## List the available targets
 get: ## Resolve the workspace's packages
 	$(FLUTTER) pub get
 
-generate: ## Regenerate lark's Dart bindings from ../lark/api
+generate: ## Regenerate lark's and till's Dart bindings from ../lark/api and ../till/api
 	sh tool/generate.sh
 
 vectors: ## Rewrite the frame vectors with moor's Go codec

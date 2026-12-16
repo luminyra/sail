@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:convert';
 
 import 'connection.dart';
 import 'errors.dart';
@@ -134,5 +135,17 @@ class Session {
         // The session ends with its tokens anyway.
       }
     }
+  }
+}
+
+/// Returns the `sub` claim of a JWT without verifying it, or null.
+String? subjectOf(String jwt) {
+  final parts = jwt.split('.');
+  if (parts.length != 3) return null;
+  try {
+    final claims = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
+    return claims is Map<String, Object?> ? claims['sub'] as String? : null;
+  } on FormatException {
+    return null;
   }
 }

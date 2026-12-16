@@ -2,7 +2,7 @@
 
 # sail
 
-sail is the client SDK of the Luminyra chat platform, for Flutter and every other Dart program. It signs users in with [ward](https://github.com/luminyra/ward), keeps one connection to [pier](https://github.com/luminyra/pier) open for hours, and keeps the user's [lark](https://github.com/luminyra/lark) conversations in a local store that stays in step with the server. The app draws the screens; sail does the rest.
+sail is the client SDK of the Luminyra chat platform, for Flutter and every other Dart program. It signs users in with [ward](https://github.com/luminyra/ward), keeps one connection to [pier](https://github.com/luminyra/pier) open for hours, and keeps the user's [lark](https://github.com/luminyra/lark) conversations in a local store that stays in step with the server. With [till](https://github.com/luminyra/till) it tops up the user's credit and manages their subscriptions, with the balance live. The app draws the screens; sail does the rest.
 
 - **One code base, every platform.** Pure Dart: iOS, Android, macOS, Windows, Linux and the web. Native apps reach pier over TCP with TLS, browsers over WebSocket, and the API is the same.
 - **pier's protocol, exactly.** The 16-byte frames, the Auth frame first, pings at a third of the idle timeout and only when nothing else was sent, the token refreshed in band before it expires, and the reconnect rule of every close reason: back off with jitter after `overloaded`, come back at once after `reconnect`, stop and ask the user to sign in after `session ended`. The codec is checked against vectors written by [moor](https://github.com/luminyra/moor)'s own.
@@ -11,6 +11,7 @@ sail is the client SDK of the Luminyra chat platform, for Flutter and every othe
 - **Sync that does not lose messages.** On every connect and every notice, sail asks for what changed since its cursor, fetches what each active conversation has beyond what it holds, and fills any gap in the message numbers. A cursor too old starts over.
 - **Sent once, even offline.** Messages wait in an outbox with their own client IDs and go when lark is reachable, by socket or HTTP. A send repeated after a lost answer returns the first message instead of posting again.
 - **Offline first.** The store is an interface: in memory, or SQLite with `sail_sqlite`, so conversations, messages, the cursor and the outbox survive restarts.
+- **Payments without a payment SDK.** [till](https://github.com/luminyra/till)'s top-ups, prepaid credit and subscriptions for the signed-in user, typed from till's `.proto`. The app pays with Stripe's own SDK or a Checkout page; sail shows the balance, payments and subscriptions live from till's pushes over the same pier connection.
 - **Almost no dependencies.** The core uses only the Dart team's `protobuf`, `http`, `fixnum` and `web` packages. SQLite is a separate package.
 
 <p align="center"><img src="https://images.luminyra.dev/luminyra/github/sail/cover.webp" alt="A paper boat with a coral sail leaves a pier along a dotted route." width="640"></p>
@@ -18,25 +19,25 @@ sail is the client SDK of the Luminyra chat platform, for Flutter and every othe
 ## Contents
 
 - [Status](#status) · [Packages](#packages) · [Quick start](#quick-start) · [Connecting](#connecting) · [Signing in](#signing-in) · [Sync](#sync) · [Sending](#sending)
-- [lark's API](#larks-api) · [Storage](#storage) · [Flutter](#flutter) · [Errors](#errors) · [Testing](#testing) · [Limitations](#limitations) · [Development](#development)
+- [lark's API](#larks-api) · [Payments and subscriptions](#payments-and-subscriptions) · [Storage](#storage) · [Flutter](#flutter) · [Errors](#errors) · [Testing](#testing) · [Limitations](#limitations) · [Development](#development)
 
 ## Status
 
-v0.2.0. The API may change before 1.0. Tested with ward v0.12, pier v0.5 and lark v0.10.
+v0.3.0. The API may change before 1.0. Tested with ward v0.12, pier v0.5, lark v0.10 and till's API with subscriptions and pushes.
 
 ## Packages
 
 | Package | What it is |
 |---|---|
-| [`sail`](packages/sail) | The client: pier's protocol, ward's sessions, lark's API, the sync engine and the in-memory store. Pure Dart. |
+| [`sail`](packages/sail) | The client: pier's protocol, ward's sessions, lark's API, the sync engine, the in-memory store and till's payment API. Pure Dart. |
 | [`sail_sqlite`](packages/sail_sqlite) | A SQLite store, on [`sqlite3`](https://pub.dev/packages/sqlite3). |
 | [`sail_flutter`](packages/sail_flutter) | Flutter glue: background state, secure token storage, push tokens. With a demo app in [`example`](packages/sail_flutter/example). |
 
 ```yaml
 dependencies:
-  sail: ^0.2.0
-  sail_sqlite: ^0.2.0   # to keep chats offline
-  sail_flutter: ^0.2.0  # in a Flutter app
+  sail: ^0.3.0
+  sail_sqlite: ^0.3.0   # to keep chats offline
+  sail_flutter: ^0.3.0  # in a Flutter app
 ```
 
 ## Quick start
@@ -51,6 +52,7 @@ final sail = Sail(
     appId: '01J9ZQ4M3V6B7N8P9R0S1T2U3W',
     pier: Uri.parse('tls://pier.example.com:7000'), // wss://pier.example.com/ in a browser
     lark: Uri.parse('https://chat.example.com'),
+    till: Uri.parse('https://pay.example.com'), // optional: payments and subscriptions
     device: Device(deviceId: installationId, platform: 'ios', name: "Ada's iPhone"),
   ),
   store: SqliteStore.open('${documents.path}/chat.db'),
@@ -151,6 +153,51 @@ final link = await sail.lark.getDownloadUrl(conversationId, key); // a short-liv
 
 The store must answer CORS for browsers: allow `PUT` and the signed headers from the app's origins.
 
+## Payments and subscriptions
+
+`TillClient`, `sail.till`, is [till](https://github.com/luminyra/till)'s API for the signed-in user: top-ups of their prepaid credit, their payments, their balance and its entries, the app's plans and their subscriptions. Set `SailConfig.till` to till's address, or to a gateway's route to it such as `https://api.example.com/till`; calls carry the user's ward access token, and a 401 refreshes it once and retries. Users cannot refund, grant or spend: those stay with the app's backend.
+
+sail takes no payment itself and depends on no Stripe package. A top-up or a subscription returns what the app needs to pay with Stripe:
+
+```dart
+// In the app, which depends on flutter_stripe; sail does not.
+final payment = await sail.till.topUp(amount: 500, currency: 'USD'); // 5.00 USD, in cents
+await Stripe.instance.initPaymentSheet(
+  paymentSheetParameters: SetupPaymentSheetParameters(
+    paymentIntentClientSecret: payment.clientSecret,
+    merchantDisplayName: 'Example',
+  ),
+);
+await Stripe.instance.presentPaymentSheet();
+await for (final p in sail.till.watchPayment(payment.id)) {
+  if (p.status == PaymentStatus.PAYMENT_STATUS_SUCCEEDED) showPaid(); // the stream ends here
+}
+
+// Or without a Stripe SDK, such as on the web or the desktop: Stripe Checkout.
+final checkout = await sail.till.topUp(
+  amount: 500,
+  currency: 'USD',
+  flow: PaymentFlow.checkout,
+  successUrl: 'https://app.example.com/paid',
+  cancelUrl: 'https://app.example.com/topup',
+);
+await launchUrl(Uri.parse(checkout.checkoutUrl));
+```
+
+- **Charged once.** Every top-up, subscription and plan change carries an idempotency key; sail makes a random one unless you pass `idempotencyKey`. Pass the same key to retry after a lost answer, and till returns the first payment instead of charging again.
+- **Live balance.** `watchBalance('USD')` emits the balance, then each change:
+
+  ```dart
+  sail.till.watchBalance('USD').listen((b) => setState(() => credit = b.available));
+  ```
+
+- **Subscriptions.** `listPlans` returns the app's plans; users subscribe to those with `userSelectable`. `subscribe(planId)` returns a `Subscription` whose first invoice is paid as a top-up is: its `clientSecret` with the PaymentSheet, or its `checkoutUrl` with `flow: PaymentFlow.checkout`; a plan with a trial needs no payment yet. `changePlan`, `cancelSubscription` (at the end of the period by default, `atPeriodEnd: false` for now), `resumeSubscription` and `listInvoices` do the rest; an open invoice's `hostedInvoiceUrl` is Stripe's page to pay it, such as after a failed renewal. `watchSubscription(id)` and `watchSubscriptions()` follow them live.
+- **Lists.** `listPayments`, `listEntries`, `listSubscriptions` and `listInvoices` return a page and its `nextPageToken`; `payments()`, `entries(currency)` and `subscriptions()` walk every page.
+
+How the watches stay right: till pushes `BalancePush`, `PaymentPush` and `SubscriptionPush` to the user's connected devices through pier, with commands `service << 16 | 1`, `2` and `3`, where the service is till's `push.service`, 16 unless `SailConfig.tillPushService` says otherwise. Pushes come at most once, so each watch also reads the state again whenever pier connects, when `refetch` is called, which `SailLifecycle` does when the app returns to the foreground, and every `pollInterval`, 30 s, while pier is not connected. A read that a push overtook is read again, older payments and subscriptions never replace newer ones, and equal values are emitted once. `watchPayment` closes after `SUCCEEDED` or `CANCELED`, `watchSubscription` after `CANCELED` or `INCOMPLETE_EXPIRED`. The first error, and errors that will not pass, such as `TILL_NOT_FOUND`, reach the stream; the watch goes on until it is canceled or `signOut` ends it. `pushes` decodes till's frames for apps that want them raw, and `PierConnection.pushesOf(service)` gives any backend's.
+
+`package:sail/sail.dart` exports till's types except `Flow` and `Interval`, whose names Flutter uses; `import 'package:sail/till.dart' as till;` has those, as `till.Flow` and `till.Interval`.
+
 ## Storage
 
 ```dart
@@ -174,11 +221,11 @@ A store of your own should pass the conformance suite in [`packages/sail/test/su
 import 'package:sail_flutter/sail_flutter.dart';
 
 final sail = Sail(config, tokens: SecureTokenStore(MySecureStorage()));
-final lifecycle = SailLifecycle(sail.connection); // background state and quick reconnects
+final lifecycle = SailLifecycle(sail.connection, till: sail.till); // background state, quick reconnects, fresh till state
 await registerPushToken(sail, PushProvider.fcm, await FirebaseMessaging.instance.getToken() ?? '');
 ```
 
-- `SailLifecycle` follows `AppLifecycleListener`: paused or hidden tells pier the app is in the background, resumed brings it back and reconnects at once.
+- `SailLifecycle` follows `AppLifecycleListener`: paused or hidden tells pier the app is in the background, resumed brings it back, reconnects at once and, with `till`, reads the state of till's watches again.
 - `SecureTokenStore` keeps the session in any `SecureKeyValue`; adapt the plugin you use, such as flutter_secure_storage, in six lines (see its doc comment). sail_flutter depends on no plugin.
 - `registerPushToken` hands an APNs, FCM or WNS token to ward for the session, which lark reads to reach the device when it is not connected.
 - [`example`](packages/sail_flutter/example) is a chat app on the headless SDK: sign up or in, the conversation list with unread counts, a chat with the outbox state.
@@ -187,13 +234,14 @@ Flutter's `ConnectionState` is a different type from sail's `PierState`.
 
 ## Errors
 
-Every failure a server reports is a `SailException` with the server's `code`: pier's (`PIER_TIMEOUT`, `PIER_RATE_LIMITED`, …), lark's reasons (`LARK_CURSOR_EXPIRED`, `NOT_FOUND`, …), ward's reasons (`INVALID_LOGIN`, `INVALID_REFRESH_TOKEN`, …), a `message` meant for users when the server gave one, and the HTTP `status` for HTTP calls. sail's own are `SAIL_TIMEOUT` and `SAIL_DISCONNECTED` (`DisconnectedException`, with the close reason). `isTransient` says whether retrying later may help.
+Every failure a server reports is a `SailException` with the server's `code`: pier's (`PIER_TIMEOUT`, `PIER_RATE_LIMITED`, …), lark's reasons (`LARK_CURSOR_EXPIRED`, `NOT_FOUND`, …), ward's reasons (`INVALID_LOGIN`, `INVALID_REFRESH_TOKEN`, …), till's reasons (`TILL_NOT_FOUND`, `TILL_FORBIDDEN`, `TILL_IDEMPOTENCY_CONFLICT`, `TILL_NOT_CANCELABLE`, `TILL_STRIPE_REJECTED`, `TILL_STRIPE_UNAVAILABLE`, …), a `message` meant for users when the server gave one, and the HTTP `status` for HTTP calls. sail's own are `SAIL_TIMEOUT` and `SAIL_DISCONNECTED` (`DisconnectedException`, with the close reason). `isTransient` says whether retrying later may help.
 
 ## Testing
 
 - **Frames** against `test/vectors.json`, which [`tool/vectors`](tool/vectors) writes with moor's Go codec.
 - **Protocol** against a fake pier in process: authentication, pings, refresh, every close reason, backoff, dropped connections, background state.
 - **Sync** against the fake pier and a fake lark: bootstrap, pushes, gaps, offline catch-up, expired cursors, the outbox, duplicates, recall, notices.
+- **Payments** against a fake till over HTTP and the fake pier: the JSON that till's gateway reads and writes, gateway paths, token refresh on 401, paging, error reasons, and the watches: pushes, reads on reconnect, polling while disconnected, deduplication, cancellation and terminal payments and subscriptions.
 - **Transports** over real TCP and WebSocket sockets, and in Chrome against a fake pier on the VM.
 - **Stores** with the conformance suite, for memory and SQLite, in memory and in a file across a restart.
 - **End to end** against real ward, pier and lark: [`tool/e2e.sh`](tool/e2e.sh) builds them from the Luminyra workspace, starts PostgreSQL, Redis, NATS and Mailpit with Compose, signs up two users and chats, with one going offline and catching up.
@@ -201,6 +249,7 @@ Every failure a server reports is a `SailException` with the server's `code`: pi
 ## Limitations
 
 - No UI: sail is headless. The example app is a demo, not a kit.
+- No payment UI either: confirming a `clientSecret` needs Stripe's SDK in the app, such as flutter_stripe, or a browser for `checkoutUrl`. The end-to-end suite does not cover till, which needs a Stripe account.
 - In a browser, sessions need the page on ward's site; see [Signing in](#signing-in).
 - Passkeys need the platform's credential API; sail passes ward's options and answers through but does not call it.
 - Uploads use presigned PUTs; lark's presigned POST forms are left to the app. In a browser, the bytes are buffered before they leave, so progress reports what was handed over.
@@ -218,7 +267,7 @@ dart format --set-exit-if-changed .
 (cd packages/sail_sqlite && dart test)
 (cd packages/sail_flutter && flutter test)
 tool/e2e.sh                  # real ward, pier and lark; needs the Luminyra workspace, Go and Docker
-tool/generate.sh             # regenerate lark's Dart bindings from ../lark/api
+tool/generate.sh             # regenerate lark's and till's Dart bindings from ../lark/api and ../till/api
 ```
 
 ## License

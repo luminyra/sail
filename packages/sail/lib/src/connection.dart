@@ -182,6 +182,11 @@ class PierConnection {
   /// Push frames from backends, such as lark's messages.
   Stream<Frame> get pushes => _pushes.stream;
 
+  /// The push frames of one backend: those whose command has [service] in
+  /// its high 16 bits, such as lark's 1 or till's 16. Any number of
+  /// listeners may follow the same or other services.
+  Stream<Frame> pushesOf(int service) => _pushes.stream.where((f) => f.command >> 16 == service);
+
   /// Whether requests can be sent now.
   bool get isConnected => _state is Connected;
 

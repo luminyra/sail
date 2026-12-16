@@ -7,9 +7,22 @@ Each package also has its own CHANGELOG for pub.dev.
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-16
+
+Released as `v0.3.0`: `sail`, `sail_sqlite` and `sail_flutter` 0.3.0.
+
+### Added
+
+- `sail`: `TillClient`, `Sail.till` with `SailConfig.till`: till's API for the signed-in user over HTTP/JSON, to till or a gateway route. Top-ups (`topUp` with a PaymentIntent or Stripe Checkout, idempotency keys made when not given), `getPayment`, `listPayments`/`payments`, `cancelPayment`, `getBalance`, `listEntries`/`entries`, `listPlans`, `subscribe`, `getSubscription`, `listSubscriptions`/`subscriptions`, `changePlan`, `cancelSubscription`, `resumeSubscription` and `listInvoices`. A 401 refreshes the session's token once and retries.
+- `sail`: `watchBalance`, `watchPayment`, `watchSubscription` and `watchSubscriptions`: live from till's `BalancePush`, `PaymentPush` and `SubscriptionPush` frames over pier (service `SailConfig.tillPushService`, 16 by default), read again on every connect and on `TillClient.refetch`, polled while pier is not connected, deduplicated; `watchPayment` and `watchSubscription` end in a terminal state. `TillClient.pushes` decodes the frames.
+- `sail`: till's Dart bindings, generated from its `.proto` by `tool/generate.sh` (`TILL_API`). `package:sail/sail.dart` exports them except `Flow` and `Interval`, which Flutter's names clash with; `package:sail/till.dart` exports all.
+- `sail`: `PierConnection.pushesOf(service)`, the push frames of one backend, for any number of listeners.
+- `sail_flutter`: `SailLifecycle(connection, till: …)` refetches till's watches when the app returns to the foreground.
+
 ### Changed
 
-- `tool/e2e.sh` writes ward's, pier's and lark's configuration in TOML, which ward v0.13.0, pier v0.6.0 and lark v0.11.0 read. The packages are unchanged.
+- `sail`: `TILL_STRIPE_UNAVAILABLE` counts as transient. `subjectOf` moved to `session.dart`; it is still exported.
+- `tool/e2e.sh` writes ward's, pier's and lark's configuration in TOML, which ward v0.13.0, pier v0.6.0 and lark v0.11.0 read.
 
 ## [0.2.0] - 2026-12-16
 

@@ -27,6 +27,17 @@ class RecordingConnection extends PierConnection {
   void reconnectNow() => reconnects++;
 }
 
+class RecordingTill extends TillClient {
+  RecordingTill()
+    : super(
+        baseUrl: Uri.parse('https://till.test'),
+        token: () async => AccessToken('t', DateTime.now()),
+      );
+  int refetches = 0;
+  @override
+  void refetch() => refetches++;
+}
+
 void main() {
   test('secure token store round-trips and forgets', () async {
     final storage = MapStorage();
@@ -64,6 +75,25 @@ void main() {
     await tester.pump();
     expect(conn.calls, [false, true, false]);
     expect(conn.reconnects, 2);
+    lifecycle.dispose();
+  });
+
+  testWidgets('lifecycle refetches till on return', (tester) async {
+    final conn = RecordingConnection();
+    final till = RecordingTill();
+    final lifecycle = SailLifecycle(conn, till: till);
+    final binding = tester.binding;
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.paused);
+    await tester.pump();
+    final before = till.refetches;
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.hidden);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    expect(till.refetches, before);
+    binding.handleAppLifecycleStateChanged(AppLifecycleState.resumed);
+    await tester.pump();
+    expect(till.refetches, before + 1);
     lifecycle.dispose();
   });
 }

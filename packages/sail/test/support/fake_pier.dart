@@ -167,6 +167,14 @@ class FakePier {
     return t;
   }
 
+  /// Pushes a frame to every connection of [user], as pier does for a
+  /// backend such as till.
+  void push(String user, int command, Uint8List payload) {
+    for (final s in [...sessions]) {
+      if (s.user == user) s.send(Frame(FrameKind.push, command: command, payload: payload));
+    }
+  }
+
   Future<void> closeAll(CloseReason reason, [String text = '']) async {
     for (final s in [...sessions]) {
       await s.close(reason, text);

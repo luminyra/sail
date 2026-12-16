@@ -1,5 +1,6 @@
-/// The client SDK of Luminyra's chat platform: sign in with ward, stay
-/// connected to pier and keep lark's conversations in sync.
+/// The client SDK of Luminyra's platform: sign in with ward, stay connected
+/// to pier, keep lark's conversations in sync, and pay and subscribe with
+/// till.
 library;
 
 export 'package:fixnum/fixnum.dart' show Int64;
@@ -14,10 +15,13 @@ export 'src/proto/lark/chat/v1/resources.pb.dart';
 export 'src/proto/lark/chat/v1/resources.pbenum.dart';
 export 'src/proto/lark/chat/v1/socket.pb.dart';
 export 'src/proto/lark/chat/v1/socket.pbenum.dart';
+export 'src/proto/till/payment/v1/payment.pb.dart'
+    hide CreditServiceApi, Flow, Interval, PaymentServiceApi, SubscriptionServiceApi;
 export 'src/sail.dart';
 export 'src/session.dart';
 export 'src/sync/memory_store.dart';
 export 'src/sync/store.dart';
 export 'src/sync/sync_engine.dart';
+export 'src/till/till_client.dart';
 export 'src/transport/transport.dart';
 export 'src/ward.dart';

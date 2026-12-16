@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:convert';
 
 import 'package:http/http.dart' as http;
 
@@ -9,6 +8,7 @@ import 'session.dart';
 import 'sync/memory_store.dart';
 import 'sync/store.dart';
 import 'sync/sync_engine.dart';
+import 'till/till_client.dart';
 import 'transport/transport.dart';
 import 'ward.dart';
 
@@ -20,6 +20,8 @@ class SailConfig {
     required this.appId,
     required this.pier,
     required this.lark,
+    this.till,
+    this.tillPushService = defaultTillPushService,
     this.device = const Device(),
     this.language,
   });
@@ -37,15 +39,22 @@ class SailConfig {
   /// lark's HTTP address.
   final Uri lark;
 
+  /// till's HTTP address, or a gateway's route to it, for payments and
+  /// subscriptions; null when the app takes no payments.
+  final Uri? till;
+
+  /// The push service till is configured with, its `push.service`.
+  final int tillPushService;
+
   /// The device, which pier keys the connection by.
   final Device device;
 
-  /// The language of ward's and lark's messages, such as `zh-CN`.
+  /// The language of ward's, lark's and till's messages, such as `zh-CN`.
   final String? language;
 }
 
-/// The client of an app built on ward, pier and lark: signs in, stays
-/// connected and keeps conversations in sync.
+/// The client of an app built on ward, pier, lark and till: signs in, stays
+/// connected, keeps conversations in sync, and pays and subscribes.
 ///
 /// ```dart
 /// final sail = Sail(config);
@@ -86,6 +95,17 @@ class Sail {
       httpClient: httpClient,
       language: config.language,
     );
+    if (config.till case final till?) {
+      _till = TillClient(
+        baseUrl: till,
+        token: session.accessToken,
+        reauthenticate: session.refresh,
+        connection: connection,
+        pushService: config.tillPushService,
+        httpClient: httpClient,
+        language: config.language,
+      );
+    }
   }
 
   /// Where the services are.
@@ -105,6 +125,11 @@ class Sail {
 
   /// lark's API.
   late final LarkClient lark;
+
+  TillClient? _till;
+
+  /// till's API, when [SailConfig.till] is set.
+  TillClient get till => _till ?? (throw StateError('set SailConfig.till to use till'));
 
   SyncEngine? _sync;
 
@@ -140,20 +165,9 @@ class Sail {
   Future<void> signOut() async {
     await _sync?.stop();
     _sync = null;
+    await _till?.stopWatching();
     await connection.close();
     await session.logout();
     await store.clear();
-  }
-}
-
-/// Returns the `sub` claim of a JWT without verifying it, or null.
-String? subjectOf(String jwt) {
-  final parts = jwt.split('.');
-  if (parts.length != 3) return null;
-  try {
-    final claims = jsonDecode(utf8.decode(base64Url.decode(base64Url.normalize(parts[1]))));
-    return claims is Map<String, Object?> ? claims['sub'] as String? : null;
-  } on FormatException {
-    return null;
   }
 }
