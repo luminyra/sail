@@ -7,6 +7,28 @@ Each package also has its own CHANGELOG for pub.dev.
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-18
+
+Released as `v0.4.0`: `sail`, `sail_sqlite` and `sail_flutter` 0.4.0.
+
+### Added
+
+- `sail`: lark's conversation attributes. `Conversation.attributes` and `ConversationActivity.attributes` are kept in the store; an `ATTRIBUTES_CHANGED` system message, pushed or pulled, replaces the stored attributes with its `SystemEvent.attributes`, in seq order, without counting as unread or showing a hidden conversation again. `LarkClient.listConversations` and `conversations` take `attributeKey` and `attributeValue`, which must be given together. `Message.isAttributesChange` and `isShown` tell a chat which messages are entries of their own.
+- `sail`: `Store.conversationsWithAttribute(key, value)`, in `MemoryStore` and `SqliteStore`.
+- `sail`: streaming messages, received. `SyncEngine` follows `StreamDelta` (`0x00018006`) and `StreamNotice` (`0x00018007`) pushes: `streams(conversationId)` and `watchStreams(conversationId)` give the streams being written as `LiveStream`s, and `StreamsChanged` events tell of each change. A delta appends its text, or replaces it with `replace`; a skipped index reads the stream again with GetStream; the stream leaves the list when its message, which names it in `streamId`, is stored, on `FINISHED`, and on `ABORTED`, `EXPIRED` and `REJECTED`, and a late delta does not bring it back. `openConversation` and `closeConversation` mark the conversations the app shows, whose streams are read with ListStreams when opened and on each connect, as are those of streams sail follows. `readStream` reads one with GetStream, for groups beyond lark's `delivery.full_push_limit`, which get no deltas. The streams are kept in memory.
+- `sail`: `LarkClient.startStream`, `appendStream`, `finishStream`, `abortStream`, `listStreams` and `getStream`, over pier (`0x0001001c` to `0x00010021`) while connected and HTTP otherwise; `StreamDeltaPushed` and `StreamNoticed` pushes; lark's `Stream` message as `LarkStream`.
+- `sail`: `StreamWriter`, which writes a stream: it numbers the pieces, retries failures that may pass with the same index so a piece lands once, finds out on the next call whether a piece whose retries ran out landed, continues from lark's `next_index` after `LARK_STREAM_OUT_OF_ORDER` or another writer's pieces, and finishes with `next_index`. `StreamErrors` names `LARK_STREAM_NOT_FOUND`, `LARK_STREAM_ENDED`, `LARK_STREAM_OUT_OF_ORDER` and `LARK_TOO_MANY_STREAMS`.
+- `sail`: `MachineIds`, `SailConfig.machinePrefixes`, `['machine_']` by default, and `Sail.isMachine(id)`, to mark bots and agents as lark's `users.machine_prefixes` does.
+- `sail`: `package:sail/lark.dart`, lark's API with every lark type under its own name, `Stream` included.
+- `sail_sqlite`: a schema version in `sail_meta` under `schema`, and migrations: version 1 adds the `sail_attributes` table, filled from the conversations already stored. A database of a newer sail is refused.
+- `sail_flutter`: `LiveStreamsNotifier`, a conversation's streams as a `ValueListenable`. The example shows streams as they grow and marks machines.
+
+### Changed
+
+- `sail`: the Dart bindings are generated from lark's newest `.proto` files: conversation attributes, streams and `Message.stream_id`. `package:sail/sail.dart` exports lark's `Stream` message as `LarkStream`, since Dart has a `Stream`.
+- `sail`: **Breaking** for stores of your own: `Store` gains `conversationsWithAttribute`.
+- `sail`: an activity in `Sync` shows a hidden conversation again only when it brought a message other than an attribute change, and updates the conversation's `silence_all` and attributes.
+
 ## [0.3.0] - 2026-12-16
 
 Released as `v0.3.0`: `sail`, `sail_sqlite` and `sail_flutter` 0.3.0.

@@ -237,6 +237,8 @@ class _ChatPageState extends State<ChatPage> {
   List<Message> _messages = const [];
   List<PendingMessage> _pending = const [];
   StreamSubscription<SyncEvent>? _sub;
+  // Answers being written, such as an agent's, which grow in place.
+  late final _streams = LiveStreamsNotifier(widget.sail.sync, _id);
 
   Int64 get _id => widget.conversation.conversationId;
 
@@ -275,12 +277,24 @@ class _ChatPageState extends State<ChatPage> {
   @override
   void dispose() {
     unawaited(_sub?.cancel());
+    _streams.dispose();
     super.dispose();
+  }
+
+  Widget _bubble(String sender, String text, {bool live = false}) {
+    final me = widget.sail.userId;
+    return Align(
+      alignment: sender == me ? Alignment.centerRight : Alignment.centerLeft,
+      child: Chip(
+        // Bots and agents, by lark's machine prefixes.
+        avatar: widget.sail.isMachine(sender) ? const Icon(Icons.smart_toy_outlined) : null,
+        label: Text(live ? '$text …' : text),
+      ),
+    );
   }
 
   @override
   Widget build(BuildContext context) {
-    final me = widget.sail.userId;
     return Scaffold(
       appBar: AppBar(
         title: Text(
@@ -296,10 +310,14 @@ class _ChatPageState extends State<ChatPage> {
               padding: const EdgeInsets.all(12),
               children: [
                 for (final m in _messages)
-                  Align(
-                    alignment: m.senderId == me ? Alignment.centerRight : Alignment.centerLeft,
-                    child: Chip(label: Text(m.recalled ? '(recalled)' : '${m.seq}. ${m.text}')),
+                  if (m.isShown)
+                    _bubble(m.senderId, m.recalled ? '(recalled)' : '${m.seq}. ${m.text}'),
+                ValueListenableBuilder(
+                  valueListenable: _streams,
+                  builder: (context, live, _) => Column(
+                    children: [for (final s in live) _bubble(s.senderId, s.text, live: true)],
                   ),
+                ),
                 for (final p in _pending)
                   Align(
                     alignment: Alignment.centerRight,

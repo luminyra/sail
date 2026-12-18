@@ -51,6 +51,25 @@ class SailException implements Exception {
       'SailException($code${message.isEmpty ? '' : ': $message'}${status == null ? '' : ', HTTP $status'})';
 }
 
+/// lark's codes of its streaming messages.
+abstract final class StreamErrors {
+  /// No such stream, or another sender's, or lark deleted it after
+  /// `streams.retention`.
+  static const notFound = 'LARK_STREAM_NOT_FOUND';
+
+  /// The stream was finished, aborted, rejected or expired: start another.
+  static const ended = 'LARK_STREAM_ENDED';
+
+  /// An append skipped an index, or a finish's `next_index` was not the
+  /// stream's: read the stream and carry on from its `next_index`.
+  /// `StreamWriter` does that itself.
+  static const outOfOrder = 'LARK_STREAM_OUT_OF_ORDER';
+
+  /// The sender has lark's `streams.max_active` active streams in the
+  /// conversation: finish or abort one first.
+  static const tooMany = 'LARK_TOO_MANY_STREAMS';
+}
+
 /// Thrown by calls on a connection that closed or is not open.
 class DisconnectedException extends SailException {
   /// Creates the exception, with the close reason when there was one.

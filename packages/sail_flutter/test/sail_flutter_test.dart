@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sail/sail.dart';
@@ -36,6 +38,39 @@ class RecordingTill extends TillClient {
   int refetches = 0;
   @override
   void refetch() => refetches++;
+}
+
+class PushingLark extends LarkClient {
+  PushingLark()
+    : super(
+        baseUrl: Uri.parse('https://lark.test'),
+        token: () async => AccessToken('t', DateTime.now()),
+      );
+  final _frames = StreamController<LarkPush>.broadcast();
+  final listed = <Int64>[];
+  void push(LarkPush p) => _frames.add(p);
+  @override
+  void close() {
+    unawaited(_frames.close());
+    super.close();
+  }
+
+  @override
+  Stream<LarkPush> get pushes => _frames.stream;
+  @override
+  Future<List<LarkStream>> listStreams(Int64 conversationId) async {
+    listed.add(conversationId);
+    return [
+      LarkStream(
+        conversationId: conversationId,
+        streamId: Int64(1),
+        senderId: 'agent:helper',
+        text: 'Thinking',
+        nextIndex: 1,
+        state: StreamState.STREAM_STATE_ACTIVE,
+      ),
+    ];
+  }
 }
 
 void main() {
@@ -95,5 +130,42 @@ void main() {
     await tester.pump();
     expect(till.refetches, before + 1);
     lifecycle.dispose();
+  });
+
+  test('live streams are listenable', () async {
+    final lark = PushingLark();
+    final sync = SyncEngine(lark: lark, store: MemoryStore(), userId: 'ada')..start();
+    final c = Int64(9);
+    final streams = LiveStreamsNotifier(sync, c);
+    final seen = <String>[];
+    streams.addListener(() => seen.add(streams.value.map((s) => s.text).join()));
+    await Future<void>.delayed(Duration.zero);
+    await sync.refreshStreams(c);
+    expect(lark.listed, contains(c));
+    expect(streams.value.single.text, 'Thinking');
+    lark.push(
+      StreamDeltaPushed(
+        StreamDelta(conversationId: c, streamId: Int64(1), index: 1, text: ' hard'),
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(streams.value.single.text, 'Thinking hard');
+    lark.push(
+      StreamNoticed(
+        StreamNotice(
+          stream: LarkStream(
+            conversationId: c,
+            streamId: Int64(1),
+            state: StreamState.STREAM_STATE_ABORTED,
+          ),
+        ),
+      ),
+    );
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect(streams.value, isEmpty);
+    expect(seen.last, '');
+    streams.dispose();
+    await sync.stop();
+    lark.close();
   });
 }

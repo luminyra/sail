@@ -10,8 +10,14 @@ import '../errors.dart';
 import '../frame.dart';
 import '../http_json.dart';
 import '../proto/lark/chat/v1/chat.pb.dart';
-import '../proto/lark/chat/v1/resources.pb.dart';
+import '../proto/lark/chat/v1/resources.pb.dart' hide Stream;
+import '../proto/lark/chat/v1/resources.pb.dart' as res show Stream;
 import '../proto/lark/chat/v1/socket.pb.dart';
+
+/// lark's `Stream` message: a text that its sender writes a piece at a
+/// time. `package:sail/sail.dart` exports it under this name, since `Stream`
+/// is Dart's; `package:sail/lark.dart` has it as `Stream` too.
+typedef LarkStream = res.Stream;
 
 /// lark's chat API for a signed-in user.
 ///
@@ -46,7 +52,8 @@ class LarkClient {
   final http.Client _http;
   final http.Client _upload;
 
-  /// lark's pushes, decoded: messages, notices, receipts and typing.
+  /// lark's pushes, decoded: messages, notices, receipts, typing and
+  /// streams.
   Stream<LarkPush> get pushes => (connection?.pushesOf(1) ?? const Stream<Frame>.empty())
       .map(LarkPush.decode)
       .where((p) => p != null)
@@ -216,21 +223,47 @@ class LarkClient {
     '/v1/conversations/{conversation_id}',
   );
 
-  /// Returns a page of the user's conversations.
-  Future<ListConversationsResponse> listConversations({int pageSize = 0, String pageToken = ''}) =>
-      _call(
-        Command.COMMAND_LIST_CONVERSATIONS,
-        ListConversationsRequest(pageSize: pageSize, pageToken: pageToken),
-        ListConversationsResponse(),
-        'GET',
-        '/v1/conversations',
-      );
+  /// Returns a page of the user's conversations. With [attributeKey] and
+  /// [attributeValue], which go together, only those with that attribute,
+  /// such as `agent` and `helper`; pass the same filter with each page.
+  Future<ListConversationsResponse> listConversations({
+    int pageSize = 0,
+    String pageToken = '',
+    String attributeKey = '',
+    String attributeValue = '',
+  }) {
+    if (attributeKey.isEmpty != attributeValue.isEmpty) {
+      throw ArgumentError('attributeKey and attributeValue must be set together');
+    }
+    return _call(
+      Command.COMMAND_LIST_CONVERSATIONS,
+      ListConversationsRequest(
+        pageSize: pageSize,
+        pageToken: pageToken,
+        attributeKey: attributeKey,
+        attributeValue: attributeValue,
+      ),
+      ListConversationsResponse(),
+      'GET',
+      '/v1/conversations',
+    );
+  }
 
-  /// Walks every conversation of the user.
-  Stream<Conversation> conversations({int pageSize = 100}) async* {
+  /// Walks every conversation of the user, or with [attributeKey] and
+  /// [attributeValue] those with that attribute.
+  Stream<Conversation> conversations({
+    int pageSize = 100,
+    String attributeKey = '',
+    String attributeValue = '',
+  }) async* {
     var token = '';
     do {
-      final page = await listConversations(pageSize: pageSize, pageToken: token);
+      final page = await listConversations(
+        pageSize: pageSize,
+        pageToken: token,
+        attributeKey: attributeKey,
+        attributeValue: attributeValue,
+      );
       yield* Stream.fromIterable(page.conversations);
       token = page.nextPageToken;
     } while (token.isNotEmpty);
@@ -348,6 +381,83 @@ class LarkClient {
     GetDownloadURLResponse(),
     'GET',
     '/v1/conversations/{conversation_id}/downloads',
+  );
+
+  /// Starts a stream: a text message the user writes a piece at a time,
+  /// which finishing posts. Starting again with the same `clientMsgId`
+  /// returns the same stream with `duplicate`. [StreamWriter] numbers the
+  /// pieces and retries for you.
+  Future<StartStreamResponse> startStream(StartStreamRequest req) => _call(
+    Command.COMMAND_START_STREAM,
+    req,
+    StartStreamResponse(),
+    'POST',
+    '/v1/conversations/{conversation_id}/streams',
+  );
+
+  /// Appends piece [index] to the user's stream. An index below the
+  /// stream's next index is a retry and changes nothing; one above it fails
+  /// with LARK_STREAM_OUT_OF_ORDER.
+  Future<AppendStreamResponse> appendStream(
+    Int64 conversationId,
+    Int64 streamId,
+    int index,
+    String text,
+  ) => _call(
+    Command.COMMAND_APPEND_STREAM,
+    AppendStreamRequest(
+      conversationId: conversationId,
+      streamId: streamId,
+      index: index,
+      text: text,
+    ),
+    AppendStreamResponse(),
+    'POST',
+    '/v1/conversations/{conversation_id}/streams/{stream_id}:append',
+  );
+
+  /// Posts the stream's text as a TEXT message, given the number of pieces
+  /// appended. Finishing again returns the message.
+  Future<FinishStreamResponse> finishStream(Int64 conversationId, Int64 streamId, int nextIndex) =>
+      _call(
+        Command.COMMAND_FINISH_STREAM,
+        FinishStreamRequest(
+          conversationId: conversationId,
+          streamId: streamId,
+          nextIndex: nextIndex,
+        ),
+        FinishStreamResponse(),
+        'POST',
+        '/v1/conversations/{conversation_id}/streams/{stream_id}:finish',
+      );
+
+  /// Ends the user's stream without a message.
+  Future<LarkStream> abortStream(Int64 conversationId, Int64 streamId) => _call(
+    Command.COMMAND_ABORT_STREAM,
+    AbortStreamRequest(conversationId: conversationId, streamId: streamId),
+    LarkStream(),
+    'POST',
+    '/v1/conversations/{conversation_id}/streams/{stream_id}:abort',
+  );
+
+  /// Returns the conversation's active streams with their text so far,
+  /// the oldest first.
+  Future<List<LarkStream>> listStreams(Int64 conversationId) async => (await _call(
+    Command.COMMAND_LIST_STREAMS,
+    ListStreamsRequest(conversationId: conversationId),
+    ListStreamsResponse(),
+    'GET',
+    '/v1/conversations/{conversation_id}/streams',
+  )).streams;
+
+  /// Returns a stream of the conversation, active, or ended within lark's
+  /// `streams.retention`.
+  Future<LarkStream> getStream(Int64 conversationId, Int64 streamId) => _call(
+    Command.COMMAND_GET_STREAM,
+    GetStreamRequest(conversationId: conversationId, streamId: streamId),
+    LarkStream(),
+    'GET',
+    '/v1/conversations/{conversation_id}/streams/{stream_id}',
   );
 
   /// Uploads a file of [size] bytes from [data] to the conversation's
@@ -485,6 +595,8 @@ sealed class LarkPush {
       0x00018003 => ReadReceipted(ReadReceipt.fromBuffer(p)),
       0x00018004 => TypingNoticed(TypingNotice.fromBuffer(p)),
       0x00018005 => ChangeNoticed(ChangeNotice.fromBuffer(p)),
+      0x00018006 => StreamDeltaPushed(StreamDelta.fromBuffer(p)),
+      0x00018007 => StreamNoticed(StreamNotice.fromBuffer(p)),
       _ => null,
     };
   }
@@ -533,4 +645,22 @@ final class ChangeNoticed extends LarkPush {
 
   /// The notice.
   final ChangeNotice notice;
+}
+
+/// A piece of a stream, or its whole text with `replace`.
+final class StreamDeltaPushed extends LarkPush {
+  /// Wraps the delta.
+  const StreamDeltaPushed(this.delta);
+
+  /// The delta.
+  final StreamDelta delta;
+}
+
+/// A stream started, or ended with its state.
+final class StreamNoticed extends LarkPush {
+  /// Wraps the notice.
+  const StreamNoticed(this.notice);
+
+  /// The notice.
+  final StreamNotice notice;
 }

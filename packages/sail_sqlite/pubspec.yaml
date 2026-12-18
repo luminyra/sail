@@ -2,7 +2,7 @@ name: sail_sqlite
 description: >-
   A SQLite store for sail: conversations, messages, the sync cursor and the
   outbox of unsent messages survive restarts.
-version: 0.3.0
+version: 0.4.0
 homepage: https://luminyra.dev/docs/sail
 repository: https://github.com/luminyra/sail/tree/main/packages/sail_sqlite
 issue_tracker: https://github.com/luminyra/sail/issues
@@ -11,7 +11,7 @@ resolution: workspace
 environment:
   sdk: ^3.10.0
 dependencies:
-  sail: ^0.3.0
+  sail: ^0.4.0
   sqlite3: ^3.0.0
 dev_dependencies:
   lints: ^6.0.0

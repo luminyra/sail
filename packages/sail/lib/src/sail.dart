@@ -4,6 +4,7 @@ import 'package:http/http.dart' as http;
 
 import 'connection.dart';
 import 'lark/lark_client.dart';
+import 'machines.dart';
 import 'session.dart';
 import 'sync/memory_store.dart';
 import 'sync/store.dart';
@@ -24,6 +25,7 @@ class SailConfig {
     this.tillPushService = defaultTillPushService,
     this.device = const Device(),
     this.language,
+    this.machinePrefixes = MachineIds.defaultPrefixes,
   });
 
   /// ward's address, such as `https://auth.example.com`.
@@ -51,6 +53,10 @@ class SailConfig {
 
   /// The language of ward's, lark's and till's messages, such as `zh-CN`.
   final String? language;
+
+  /// The prefixes of the IDs of machines, such as bots and agents: give
+  /// lark's `users.machine_prefixes`, such as `['machine_', 'agent:']`.
+  final List<String> machinePrefixes;
 }
 
 /// The client of an app built on ward, pier, lark and till: signs in, stays
@@ -135,6 +141,13 @@ class Sail {
 
   /// The sync engine, after [start].
   SyncEngine get sync => _sync ?? (throw StateError('call start first'));
+
+  /// Tells machines' IDs from people's by [SailConfig.machinePrefixes].
+  MachineIds get machines => MachineIds(config.machinePrefixes);
+
+  /// Whether [id] is a machine's, such as a bot's or an agent's, by
+  /// [SailConfig.machinePrefixes], so that a chat can mark it.
+  bool isMachine(String id) => machines.isMachine(id);
 
   /// The signed-in user's ID, from the access token.
   String? get userId {

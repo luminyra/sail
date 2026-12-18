@@ -36,6 +36,9 @@ class Conversation extends $pb.GeneratedMessage {
     $0.Timestamp? updateTime,
     $core.String? peerId,
     Membership? membership,
+    $core.bool? silenceAll,
+    ConversationSummary? summary,
+    $core.Iterable<$core.MapEntry<$core.String, $core.String>>? attributes,
   }) {
     final result = Conversation._();
     if (conversationId != null) result.conversationId = conversationId;
@@ -49,6 +52,9 @@ class Conversation extends $pb.GeneratedMessage {
     if (updateTime != null) result.updateTime = updateTime;
     if (peerId != null) result.peerId = peerId;
     if (membership != null) result.membership = membership;
+    if (silenceAll != null) result.silenceAll = silenceAll;
+    if (summary != null) result.summary = summary;
+    if (attributes != null) result.attributes.addEntries(attributes);
     return result;
   }
 
@@ -78,6 +84,14 @@ class Conversation extends $pb.GeneratedMessage {
     ..aOS(10, _omitFieldNames ? '' : 'peerId')
     ..aOM<Membership>(11, _omitFieldNames ? '' : 'membership',
         subBuilder: Membership.$_createMessage)
+    ..aOB(12, _omitFieldNames ? '' : 'silenceAll')
+    ..aOM<ConversationSummary>(13, _omitFieldNames ? '' : 'summary',
+        subBuilder: ConversationSummary.$_createMessage)
+    ..m<$core.String, $core.String>(14, _omitFieldNames ? '' : 'attributes',
+        entryClassName: 'Conversation.AttributesEntry',
+        keyFieldType: $pb.PbFieldType.OS,
+        valueFieldType: $pb.PbFieldType.OS,
+        packageName: const $pb.PackageName('lark.chat.v1'))
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -212,6 +226,245 @@ class Conversation extends $pb.GeneratedMessage {
   void clearMembership() => $_clearField(11);
   @$pb.TagNumber(11)
   Membership ensureMembership() => $_ensure(10);
+
+  /// Only the owner and admins of the group may speak, unless silenced
+  /// themselves.
+  @$pb.TagNumber(12)
+  $core.bool get silenceAll => $_getBF(11);
+  @$pb.TagNumber(12)
+  set silenceAll($core.bool value) => $_setBool(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasSilenceAll() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearSilenceAll() => $_clearField(12);
+
+  /// What the caller's list shows of it; set only when asked for with
+  /// include_summary.
+  @$pb.TagNumber(13)
+  ConversationSummary get summary => $_getN(12);
+  @$pb.TagNumber(13)
+  set summary(ConversationSummary value) => $_setField(13, value);
+  @$pb.TagNumber(13)
+  $core.bool hasSummary() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearSummary() => $_clearField(13);
+  @$pb.TagNumber(13)
+  ConversationSummary ensureSummary() => $_ensure(12);
+
+  /// The app backend's metadata of the conversation, such as agent=helper,
+  /// which AdminService.SetConversationAttributes sets. Members read them;
+  /// an ATTRIBUTES_CHANGED system message tells of each change.
+  @$pb.TagNumber(14)
+  $pb.PbMap<$core.String, $core.String> get attributes => $_getMap(13);
+}
+
+/// ConversationSummary is what a list of conversations shows of one, as
+/// the caller sees it: nothing from before they joined or what they
+/// cleared.
+class ConversationSummary extends $pb.GeneratedMessage {
+  factory ConversationSummary({
+    MessagePreview? lastMessage,
+    $fixnum.Int64? unreadMentionCount,
+    $fixnum.Int64? firstUnreadMentionSeq,
+  }) {
+    final result = ConversationSummary._();
+    if (lastMessage != null) result.lastMessage = lastMessage;
+    if (unreadMentionCount != null) result.unreadMentionCount = unreadMentionCount;
+    if (firstUnreadMentionSeq != null) result.firstUnreadMentionSeq = firstUnreadMentionSeq;
+    return result;
+  }
+
+  ConversationSummary._();
+
+  factory ConversationSummary.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ConversationSummary()..mergeFromBuffer(data, registry);
+  factory ConversationSummary.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ConversationSummary()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ConversationSummary',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: ConversationSummary.$_createMessage)
+    ..aOM<MessagePreview>(1, _omitFieldNames ? '' : 'lastMessage',
+        subBuilder: MessagePreview.$_createMessage)
+    ..aInt64(2, _omitFieldNames ? '' : 'unreadMentionCount')
+    ..aInt64(3, _omitFieldNames ? '' : 'firstUnreadMentionSeq')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ConversationSummary clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ConversationSummary copyWith(void Function(ConversationSummary) updates) =>
+      super.copyWith((message) => updates(message as ConversationSummary)) as ConversationSummary;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ConversationSummary() / ConversationSummary.new instead')
+  static ConversationSummary create() => ConversationSummary._();
+  static $pb.GeneratedMessage $_createMessage() => ConversationSummary._();
+  @$core.override
+  ConversationSummary createEmptyInstance() => ConversationSummary._();
+  @$core.pragma('dart2js:noInline')
+  static ConversationSummary getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ConversationSummary>(ConversationSummary.$_createMessage);
+  static ConversationSummary? _defaultInstance;
+
+  /// The newest message of TEXT to CUSTOM kinds that nobody recalled, as
+  /// edited; unset when there is none.
+  @$pb.TagNumber(1)
+  MessagePreview get lastMessage => $_getN(0);
+  @$pb.TagNumber(1)
+  set lastMessage(MessagePreview value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasLastMessage() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearLastMessage() => $_clearField(1);
+  @$pb.TagNumber(1)
+  MessagePreview ensureLastMessage() => $_ensure(0);
+
+  /// Unread messages of others that mention the caller, by ID or all at
+  /// once, each counted once.
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get unreadMentionCount => $_getI64(1);
+  @$pb.TagNumber(2)
+  set unreadMentionCount($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasUnreadMentionCount() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearUnreadMentionCount() => $_clearField(2);
+
+  /// The seq of the first of them, to jump to; 0 when there are none.
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get firstUnreadMentionSeq => $_getI64(2);
+  @$pb.TagNumber(3)
+  set firstUnreadMentionSeq($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasFirstUnreadMentionSeq() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearFirstUnreadMentionSeq() => $_clearField(3);
+}
+
+/// MessagePreview is a line to show of a message: its text, an
+/// attachment's caption or name, or a custom message's fallback text, cut
+/// to 200 characters. Attachment keys and custom data are left out.
+class MessagePreview extends $pb.GeneratedMessage {
+  factory MessagePreview({
+    $fixnum.Int64? seq,
+    $core.String? senderId,
+    MessageKind? kind,
+    $core.String? text,
+    $0.Timestamp? createTime,
+    $core.bool? edited,
+  }) {
+    final result = MessagePreview._();
+    if (seq != null) result.seq = seq;
+    if (senderId != null) result.senderId = senderId;
+    if (kind != null) result.kind = kind;
+    if (text != null) result.text = text;
+    if (createTime != null) result.createTime = createTime;
+    if (edited != null) result.edited = edited;
+    return result;
+  }
+
+  MessagePreview._();
+
+  factory MessagePreview.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MessagePreview()..mergeFromBuffer(data, registry);
+  factory MessagePreview.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MessagePreview()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'MessagePreview',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: MessagePreview.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'seq')
+    ..aOS(2, _omitFieldNames ? '' : 'senderId')
+    ..aE<MessageKind>(3, _omitFieldNames ? '' : 'kind', enumValues: MessageKind.values)
+    ..aOS(4, _omitFieldNames ? '' : 'text')
+    ..aOM<$0.Timestamp>(5, _omitFieldNames ? '' : 'createTime',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..aOB(6, _omitFieldNames ? '' : 'edited')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MessagePreview clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MessagePreview copyWith(void Function(MessagePreview) updates) =>
+      super.copyWith((message) => updates(message as MessagePreview)) as MessagePreview;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use MessagePreview() / MessagePreview.new instead')
+  static MessagePreview create() => MessagePreview._();
+  static $pb.GeneratedMessage $_createMessage() => MessagePreview._();
+  @$core.override
+  MessagePreview createEmptyInstance() => MessagePreview._();
+  @$core.pragma('dart2js:noInline')
+  static MessagePreview getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<MessagePreview>(MessagePreview.$_createMessage);
+  static MessagePreview? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get seq => $_getI64(0);
+  @$pb.TagNumber(1)
+  set seq($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasSeq() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearSeq() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get senderId => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set senderId($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSenderId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearSenderId() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  MessageKind get kind => $_getN(2);
+  @$pb.TagNumber(3)
+  set kind(MessageKind value) => $_setField(3, value);
+  @$pb.TagNumber(3)
+  $core.bool hasKind() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearKind() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get text => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set text($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasText() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearText() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $0.Timestamp get createTime => $_getN(4);
+  @$pb.TagNumber(5)
+  set createTime($0.Timestamp value) => $_setField(5, value);
+  @$pb.TagNumber(5)
+  $core.bool hasCreateTime() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearCreateTime() => $_clearField(5);
+  @$pb.TagNumber(5)
+  $0.Timestamp ensureCreateTime() => $_ensure(4);
+
+  @$pb.TagNumber(6)
+  $core.bool get edited => $_getBF(5);
+  @$pb.TagNumber(6)
+  set edited($core.bool value) => $_setBool(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasEdited() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearEdited() => $_clearField(6);
 }
 
 /// Membership is one user's own state in a conversation.
@@ -224,6 +477,9 @@ class Membership extends $pb.GeneratedMessage {
     $fixnum.Int64? joinSeq,
     $core.bool? hidden,
     $0.Timestamp? joinTime,
+    $0.Timestamp? silenceUntil,
+    $fixnum.Int64? clearedThrough,
+    $0.Timestamp? pinTime,
   }) {
     final result = Membership._();
     if (role != null) result.role = role;
@@ -233,6 +489,9 @@ class Membership extends $pb.GeneratedMessage {
     if (joinSeq != null) result.joinSeq = joinSeq;
     if (hidden != null) result.hidden = hidden;
     if (joinTime != null) result.joinTime = joinTime;
+    if (silenceUntil != null) result.silenceUntil = silenceUntil;
+    if (clearedThrough != null) result.clearedThrough = clearedThrough;
+    if (pinTime != null) result.pinTime = pinTime;
     return result;
   }
 
@@ -255,6 +514,11 @@ class Membership extends $pb.GeneratedMessage {
     ..aInt64(5, _omitFieldNames ? '' : 'joinSeq')
     ..aOB(6, _omitFieldNames ? '' : 'hidden')
     ..aOM<$0.Timestamp>(7, _omitFieldNames ? '' : 'joinTime',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..aOM<$0.Timestamp>(8, _omitFieldNames ? '' : 'silenceUntil',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..aInt64(9, _omitFieldNames ? '' : 'clearedThrough')
+    ..aOM<$0.Timestamp>(10, _omitFieldNames ? '' : 'pinTime',
         subBuilder: $0.Timestamp.$_createMessage)
     ..hasRequiredFields = false;
 
@@ -349,6 +613,42 @@ class Membership extends $pb.GeneratedMessage {
   void clearJoinTime() => $_clearField(7);
   @$pb.TagNumber(7)
   $0.Timestamp ensureJoinTime() => $_ensure(6);
+
+  /// The user may not speak in the group until then. Unset, or past, when
+  /// they may.
+  @$pb.TagNumber(8)
+  $0.Timestamp get silenceUntil => $_getN(7);
+  @$pb.TagNumber(8)
+  set silenceUntil($0.Timestamp value) => $_setField(8, value);
+  @$pb.TagNumber(8)
+  $core.bool hasSilenceUntil() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearSilenceUntil() => $_clearField(8);
+  @$pb.TagNumber(8)
+  $0.Timestamp ensureSilenceUntil() => $_ensure(7);
+
+  /// The last sequence number the user cleared from their own history, 0
+  /// for none. The user reads from max(join_seq, cleared_through + 1).
+  @$pb.TagNumber(9)
+  $fixnum.Int64 get clearedThrough => $_getI64(8);
+  @$pb.TagNumber(9)
+  set clearedThrough($fixnum.Int64 value) => $_setInt64(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasClearedThrough() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearClearedThrough() => $_clearField(9);
+
+  /// When the user pinned the conversation; unset when it is not pinned.
+  @$pb.TagNumber(10)
+  $0.Timestamp get pinTime => $_getN(9);
+  @$pb.TagNumber(10)
+  set pinTime($0.Timestamp value) => $_setField(10, value);
+  @$pb.TagNumber(10)
+  $core.bool hasPinTime() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearPinTime() => $_clearField(10);
+  @$pb.TagNumber(10)
+  $0.Timestamp ensurePinTime() => $_ensure(9);
 }
 
 /// Member is a member as the other members see them.
@@ -357,11 +657,13 @@ class Member extends $pb.GeneratedMessage {
     $core.String? userId,
     Role? role,
     $0.Timestamp? joinTime,
+    $0.Timestamp? silenceUntil,
   }) {
     final result = Member._();
     if (userId != null) result.userId = userId;
     if (role != null) result.role = role;
     if (joinTime != null) result.joinTime = joinTime;
+    if (silenceUntil != null) result.silenceUntil = silenceUntil;
     return result;
   }
 
@@ -380,6 +682,8 @@ class Member extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'userId')
     ..aE<Role>(2, _omitFieldNames ? '' : 'role', enumValues: Role.values)
     ..aOM<$0.Timestamp>(3, _omitFieldNames ? '' : 'joinTime',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..aOM<$0.Timestamp>(4, _omitFieldNames ? '' : 'silenceUntil',
         subBuilder: $0.Timestamp.$_createMessage)
     ..hasRequiredFields = false;
 
@@ -431,6 +735,19 @@ class Member extends $pb.GeneratedMessage {
   void clearJoinTime() => $_clearField(3);
   @$pb.TagNumber(3)
   $0.Timestamp ensureJoinTime() => $_ensure(2);
+
+  /// Until when the member is silenced, shown to the owner, the admins and
+  /// the member alone.
+  @$pb.TagNumber(4)
+  $0.Timestamp get silenceUntil => $_getN(3);
+  @$pb.TagNumber(4)
+  set silenceUntil($0.Timestamp value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasSilenceUntil() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearSilenceUntil() => $_clearField(4);
+  @$pb.TagNumber(4)
+  $0.Timestamp ensureSilenceUntil() => $_ensure(3);
 }
 
 /// Attachment is a file uploaded with CreateUpload.
@@ -681,6 +998,8 @@ class SystemEvent extends $pb.GeneratedMessage {
     $core.String? name,
     $core.String? avatarKey,
     Role? role,
+    $core.bool? silenceAll,
+    $core.Iterable<$core.MapEntry<$core.String, $core.String>>? attributes,
   }) {
     final result = SystemEvent._();
     if (type != null) result.type = type;
@@ -689,6 +1008,8 @@ class SystemEvent extends $pb.GeneratedMessage {
     if (name != null) result.name = name;
     if (avatarKey != null) result.avatarKey = avatarKey;
     if (role != null) result.role = role;
+    if (silenceAll != null) result.silenceAll = silenceAll;
+    if (attributes != null) result.attributes.addEntries(attributes);
     return result;
   }
 
@@ -710,6 +1031,12 @@ class SystemEvent extends $pb.GeneratedMessage {
     ..aOS(4, _omitFieldNames ? '' : 'name')
     ..aOS(5, _omitFieldNames ? '' : 'avatarKey')
     ..aE<Role>(6, _omitFieldNames ? '' : 'role', enumValues: Role.values)
+    ..aOB(7, _omitFieldNames ? '' : 'silenceAll')
+    ..m<$core.String, $core.String>(8, _omitFieldNames ? '' : 'attributes',
+        entryClassName: 'SystemEvent.AttributesEntry',
+        keyFieldType: $pb.PbFieldType.OS,
+        valueFieldType: $pb.PbFieldType.OS,
+        packageName: const $pb.PackageName('lark.chat.v1'))
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -779,6 +1106,21 @@ class SystemEvent extends $pb.GeneratedMessage {
   $core.bool hasRole() => $_has(5);
   @$pb.TagNumber(6)
   void clearRole() => $_clearField(6);
+
+  /// SILENCE_CHANGED: the group's setting after it.
+  @$pb.TagNumber(7)
+  $core.bool get silenceAll => $_getBF(6);
+  @$pb.TagNumber(7)
+  set silenceAll($core.bool value) => $_setBool(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasSilenceAll() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearSilenceAll() => $_clearField(7);
+
+  /// ATTRIBUTES_CHANGED: every attribute of the conversation after the
+  /// change, which replace those the client has; empty when none is left.
+  @$pb.TagNumber(8)
+  $pb.PbMap<$core.String, $core.String> get attributes => $_getMap(7);
 }
 
 /// Message is one entry of a conversation: a user's message or an event.
@@ -801,6 +1143,7 @@ class Message extends $pb.GeneratedMessage {
     $core.Iterable<$core.String>? mentions,
     $core.bool? mentionAll,
     $fixnum.Int64? replyToSeq,
+    $fixnum.Int64? streamId,
   }) {
     final result = Message._();
     if (messageId != null) result.messageId = messageId;
@@ -820,6 +1163,7 @@ class Message extends $pb.GeneratedMessage {
     if (mentions != null) result.mentions.addAll(mentions);
     if (mentionAll != null) result.mentionAll = mentionAll;
     if (replyToSeq != null) result.replyToSeq = replyToSeq;
+    if (streamId != null) result.streamId = streamId;
     return result;
   }
 
@@ -855,6 +1199,7 @@ class Message extends $pb.GeneratedMessage {
     ..pPS(15, _omitFieldNames ? '' : 'mentions')
     ..aOB(16, _omitFieldNames ? '' : 'mentionAll')
     ..aInt64(17, _omitFieldNames ? '' : 'replyToSeq')
+    ..aInt64(18, _omitFieldNames ? '' : 'streamId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1050,6 +1395,17 @@ class Message extends $pb.GeneratedMessage {
   $core.bool hasReplyToSeq() => $_has(16);
   @$pb.TagNumber(17)
   void clearReplyToSeq() => $_clearField(17);
+
+  /// The stream that this message finished, 0 for a message sent at once.
+  /// A client that showed the stream replaces it with this message.
+  @$pb.TagNumber(18)
+  $fixnum.Int64 get streamId => $_getI64(17);
+  @$pb.TagNumber(18)
+  set streamId($fixnum.Int64 value) => $_setInt64(17, value);
+  @$pb.TagNumber(18)
+  $core.bool hasStreamId() => $_has(17);
+  @$pb.TagNumber(18)
+  void clearStreamId() => $_clearField(18);
 }
 
 /// Change is an entry of a user's change log.
@@ -1064,6 +1420,11 @@ class Change extends $pb.GeneratedMessage {
     $fixnum.Int64? unreadCount,
     $core.bool? muted,
     Role? role,
+    $core.String? userId,
+    $0.Timestamp? silenceUntil,
+    $fixnum.Int64? clearedThrough,
+    $core.bool? pinned,
+    $0.Timestamp? pinTime,
   }) {
     final result = Change._();
     if (seq != null) result.seq = seq;
@@ -1075,6 +1436,11 @@ class Change extends $pb.GeneratedMessage {
     if (unreadCount != null) result.unreadCount = unreadCount;
     if (muted != null) result.muted = muted;
     if (role != null) result.role = role;
+    if (userId != null) result.userId = userId;
+    if (silenceUntil != null) result.silenceUntil = silenceUntil;
+    if (clearedThrough != null) result.clearedThrough = clearedThrough;
+    if (pinned != null) result.pinned = pinned;
+    if (pinTime != null) result.pinTime = pinTime;
     return result;
   }
 
@@ -1100,6 +1466,13 @@ class Change extends $pb.GeneratedMessage {
     ..aInt64(7, _omitFieldNames ? '' : 'unreadCount')
     ..aOB(8, _omitFieldNames ? '' : 'muted')
     ..aE<Role>(9, _omitFieldNames ? '' : 'role', enumValues: Role.values)
+    ..aOS(10, _omitFieldNames ? '' : 'userId')
+    ..aOM<$0.Timestamp>(11, _omitFieldNames ? '' : 'silenceUntil',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..aInt64(12, _omitFieldNames ? '' : 'clearedThrough')
+    ..aOB(13, _omitFieldNames ? '' : 'pinned')
+    ..aOM<$0.Timestamp>(14, _omitFieldNames ? '' : 'pinTime',
+        subBuilder: $0.Timestamp.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1211,6 +1584,59 @@ class Change extends $pb.GeneratedMessage {
   $core.bool hasRole() => $_has(8);
   @$pb.TagNumber(9)
   void clearRole() => $_clearField(9);
+
+  /// SILENCED: the member it is about.
+  @$pb.TagNumber(10)
+  $core.String get userId => $_getSZ(9);
+  @$pb.TagNumber(10)
+  set userId($core.String value) => $_setString(9, value);
+  @$pb.TagNumber(10)
+  $core.bool hasUserId() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearUserId() => $_clearField(10);
+
+  /// SILENCED: until when; unset when they may speak.
+  @$pb.TagNumber(11)
+  $0.Timestamp get silenceUntil => $_getN(10);
+  @$pb.TagNumber(11)
+  set silenceUntil($0.Timestamp value) => $_setField(11, value);
+  @$pb.TagNumber(11)
+  $core.bool hasSilenceUntil() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearSilenceUntil() => $_clearField(11);
+  @$pb.TagNumber(11)
+  $0.Timestamp ensureSilenceUntil() => $_ensure(10);
+
+  /// CLEARED: the user's cleared_through.
+  @$pb.TagNumber(12)
+  $fixnum.Int64 get clearedThrough => $_getI64(11);
+  @$pb.TagNumber(12)
+  set clearedThrough($fixnum.Int64 value) => $_setInt64(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasClearedThrough() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearClearedThrough() => $_clearField(12);
+
+  /// PINNED: whether it is pinned now, and since when.
+  @$pb.TagNumber(13)
+  $core.bool get pinned => $_getBF(12);
+  @$pb.TagNumber(13)
+  set pinned($core.bool value) => $_setBool(12, value);
+  @$pb.TagNumber(13)
+  $core.bool hasPinned() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearPinned() => $_clearField(13);
+
+  @$pb.TagNumber(14)
+  $0.Timestamp get pinTime => $_getN(13);
+  @$pb.TagNumber(14)
+  set pinTime($0.Timestamp value) => $_setField(14, value);
+  @$pb.TagNumber(14)
+  $core.bool hasPinTime() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearPinTime() => $_clearField(14);
+  @$pb.TagNumber(14)
+  $0.Timestamp ensurePinTime() => $_ensure(13);
 }
 
 /// ConversationActivity names a conversation of the user that changed since
@@ -1225,6 +1651,8 @@ class ConversationActivity extends $pb.GeneratedMessage {
     $core.String? ownerId,
     $core.int? memberCount,
     $0.Timestamp? updateTime,
+    $core.bool? silenceAll,
+    $core.Iterable<$core.MapEntry<$core.String, $core.String>>? attributes,
   }) {
     final result = ConversationActivity._();
     if (conversationId != null) result.conversationId = conversationId;
@@ -1235,6 +1663,8 @@ class ConversationActivity extends $pb.GeneratedMessage {
     if (ownerId != null) result.ownerId = ownerId;
     if (memberCount != null) result.memberCount = memberCount;
     if (updateTime != null) result.updateTime = updateTime;
+    if (silenceAll != null) result.silenceAll = silenceAll;
+    if (attributes != null) result.attributes.addEntries(attributes);
     return result;
   }
 
@@ -1259,6 +1689,12 @@ class ConversationActivity extends $pb.GeneratedMessage {
     ..aI(7, _omitFieldNames ? '' : 'memberCount')
     ..aOM<$0.Timestamp>(8, _omitFieldNames ? '' : 'updateTime',
         subBuilder: $0.Timestamp.$_createMessage)
+    ..aOB(9, _omitFieldNames ? '' : 'silenceAll')
+    ..m<$core.String, $core.String>(10, _omitFieldNames ? '' : 'attributes',
+        entryClassName: 'ConversationActivity.AttributesEntry',
+        keyFieldType: $pb.PbFieldType.OS,
+        valueFieldType: $pb.PbFieldType.OS,
+        packageName: const $pb.PackageName('lark.chat.v1'))
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1354,6 +1790,227 @@ class ConversationActivity extends $pb.GeneratedMessage {
   void clearUpdateTime() => $_clearField(8);
   @$pb.TagNumber(8)
   $0.Timestamp ensureUpdateTime() => $_ensure(7);
+
+  @$pb.TagNumber(9)
+  $core.bool get silenceAll => $_getBF(8);
+  @$pb.TagNumber(9)
+  set silenceAll($core.bool value) => $_setBool(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasSilenceAll() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearSilenceAll() => $_clearField(9);
+
+  @$pb.TagNumber(10)
+  $pb.PbMap<$core.String, $core.String> get attributes => $_getMap(9);
+}
+
+/// Stream is a message that its sender writes a piece at a time, such as an
+/// agent's answer. It takes no seq and counts as nothing until the sender
+/// finishes it, which posts it as an ordinary TEXT message.
+class Stream extends $pb.GeneratedMessage {
+  factory Stream({
+    $fixnum.Int64? streamId,
+    $fixnum.Int64? conversationId,
+    $core.String? senderId,
+    $core.String? clientMsgId,
+    $core.String? text,
+    $core.int? nextIndex,
+    StreamState? state,
+    $fixnum.Int64? seq,
+    $fixnum.Int64? replyToSeq,
+    $core.Iterable<$core.String>? mentions,
+    $core.bool? mentionAll,
+    $0.Timestamp? createTime,
+    $0.Timestamp? expireTime,
+  }) {
+    final result = Stream._();
+    if (streamId != null) result.streamId = streamId;
+    if (conversationId != null) result.conversationId = conversationId;
+    if (senderId != null) result.senderId = senderId;
+    if (clientMsgId != null) result.clientMsgId = clientMsgId;
+    if (text != null) result.text = text;
+    if (nextIndex != null) result.nextIndex = nextIndex;
+    if (state != null) result.state = state;
+    if (seq != null) result.seq = seq;
+    if (replyToSeq != null) result.replyToSeq = replyToSeq;
+    if (mentions != null) result.mentions.addAll(mentions);
+    if (mentionAll != null) result.mentionAll = mentionAll;
+    if (createTime != null) result.createTime = createTime;
+    if (expireTime != null) result.expireTime = expireTime;
+    return result;
+  }
+
+  Stream._();
+
+  factory Stream.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Stream()..mergeFromBuffer(data, registry);
+  factory Stream.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Stream()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'Stream',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: Stream.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'streamId')
+    ..aInt64(2, _omitFieldNames ? '' : 'conversationId')
+    ..aOS(3, _omitFieldNames ? '' : 'senderId')
+    ..aOS(4, _omitFieldNames ? '' : 'clientMsgId')
+    ..aOS(5, _omitFieldNames ? '' : 'text')
+    ..aI(6, _omitFieldNames ? '' : 'nextIndex')
+    ..aE<StreamState>(7, _omitFieldNames ? '' : 'state', enumValues: StreamState.values)
+    ..aInt64(8, _omitFieldNames ? '' : 'seq')
+    ..aInt64(9, _omitFieldNames ? '' : 'replyToSeq')
+    ..pPS(10, _omitFieldNames ? '' : 'mentions')
+    ..aOB(11, _omitFieldNames ? '' : 'mentionAll')
+    ..aOM<$0.Timestamp>(12, _omitFieldNames ? '' : 'createTime',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..aOM<$0.Timestamp>(13, _omitFieldNames ? '' : 'expireTime',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Stream clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Stream copyWith(void Function(Stream) updates) =>
+      super.copyWith((message) => updates(message as Stream)) as Stream;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Stream() / Stream.new instead')
+  static Stream create() => Stream._();
+  static $pb.GeneratedMessage $_createMessage() => Stream._();
+  @$core.override
+  Stream createEmptyInstance() => Stream._();
+  @$core.pragma('dart2js:noInline')
+  static Stream getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Stream>(Stream.$_createMessage);
+  static Stream? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get streamId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set streamId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasStreamId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearStreamId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get conversationId => $_getI64(1);
+  @$pb.TagNumber(2)
+  set conversationId($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasConversationId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearConversationId() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get senderId => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set senderId($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasSenderId() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearSenderId() => $_clearField(3);
+
+  /// The client_msg_id of the message that finishing it posts.
+  @$pb.TagNumber(4)
+  $core.String get clientMsgId => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set clientMsgId($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasClientMsgId() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearClientMsgId() => $_clearField(4);
+
+  /// The text so far, through the append before next_index, as the word
+  /// filter masks it.
+  @$pb.TagNumber(5)
+  $core.String get text => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set text($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasText() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearText() => $_clearField(5);
+
+  /// The index of the next append: how many appends the text holds.
+  @$pb.TagNumber(6)
+  $core.int get nextIndex => $_getIZ(5);
+  @$pb.TagNumber(6)
+  set nextIndex($core.int value) => $_setSignedInt32(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasNextIndex() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearNextIndex() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  StreamState get state => $_getN(6);
+  @$pb.TagNumber(7)
+  set state(StreamState value) => $_setField(7, value);
+  @$pb.TagNumber(7)
+  $core.bool hasState() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearState() => $_clearField(7);
+
+  /// FINISHED: the seq of the message.
+  @$pb.TagNumber(8)
+  $fixnum.Int64 get seq => $_getI64(7);
+  @$pb.TagNumber(8)
+  set seq($fixnum.Int64 value) => $_setInt64(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasSeq() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearSeq() => $_clearField(8);
+
+  /// The message the final message answers, and whom it mentions, as given
+  /// when the stream started.
+  @$pb.TagNumber(9)
+  $fixnum.Int64 get replyToSeq => $_getI64(8);
+  @$pb.TagNumber(9)
+  set replyToSeq($fixnum.Int64 value) => $_setInt64(8, value);
+  @$pb.TagNumber(9)
+  $core.bool hasReplyToSeq() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearReplyToSeq() => $_clearField(9);
+
+  @$pb.TagNumber(10)
+  $pb.PbList<$core.String> get mentions => $_getList(9);
+
+  @$pb.TagNumber(11)
+  $core.bool get mentionAll => $_getBF(10);
+  @$pb.TagNumber(11)
+  set mentionAll($core.bool value) => $_setBool(10, value);
+  @$pb.TagNumber(11)
+  $core.bool hasMentionAll() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearMentionAll() => $_clearField(11);
+
+  @$pb.TagNumber(12)
+  $0.Timestamp get createTime => $_getN(11);
+  @$pb.TagNumber(12)
+  set createTime($0.Timestamp value) => $_setField(12, value);
+  @$pb.TagNumber(12)
+  $core.bool hasCreateTime() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearCreateTime() => $_clearField(12);
+  @$pb.TagNumber(12)
+  $0.Timestamp ensureCreateTime() => $_ensure(11);
+
+  /// ACTIVE: when lark ends it as EXPIRED unless the sender appends.
+  @$pb.TagNumber(13)
+  $0.Timestamp get expireTime => $_getN(12);
+  @$pb.TagNumber(13)
+  set expireTime($0.Timestamp value) => $_setField(13, value);
+  @$pb.TagNumber(13)
+  $core.bool hasExpireTime() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearExpireTime() => $_clearField(13);
+  @$pb.TagNumber(13)
+  $0.Timestamp ensureExpireTime() => $_ensure(12);
 }
 
 const $core.bool _omitFieldNames = $core.bool.fromEnvironment('protobuf.omit_field_names');

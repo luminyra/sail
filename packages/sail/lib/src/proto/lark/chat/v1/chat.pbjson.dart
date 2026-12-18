@@ -34,6 +34,20 @@ final $typed_data.Uint8List directionDescriptor = $convert
     .base64Decode('CglEaXJlY3Rpb24SGQoVRElSRUNUSU9OX1VOU1BFQ0lGSUVEEAASFQoRRElSRUNUSU9OX0ZPUl'
         'dBUkQQARIWChJESVJFQ1RJT05fQkFDS1dBUkQQAg==');
 
+@$core.Deprecated('Use conversationOrderDescriptor instead')
+const ConversationOrder$json = {
+  '1': 'ConversationOrder',
+  '2': [
+    {'1': 'CONVERSATION_ORDER_UNSPECIFIED', '2': 0},
+    {'1': 'CONVERSATION_ORDER_PINNED_FIRST', '2': 1},
+  ],
+};
+
+/// Descriptor for `ConversationOrder`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List conversationOrderDescriptor = $convert
+    .base64Decode('ChFDb252ZXJzYXRpb25PcmRlchIiCh5DT05WRVJTQVRJT05fT1JERVJfVU5TUEVDSUZJRUQQAB'
+        'IjCh9DT05WRVJTQVRJT05fT1JERVJfUElOTkVEX0ZJUlNUEAE=');
+
 @$core.Deprecated('Use uploadMethodDescriptor instead')
 const UploadMethod$json = {
   '1': 'UploadMethod',
@@ -159,6 +173,36 @@ const MarkReadResponse$json = {
 final $typed_data.Uint8List markReadResponseDescriptor = $convert
     .base64Decode('ChBNYXJrUmVhZFJlc3BvbnNlEhkKCHJlYWRfc2VxGAEgASgDUgdyZWFkU2VxEiEKDHVucmVhZF'
         '9jb3VudBgCIAEoA1ILdW5yZWFkQ291bnQ=');
+
+@$core.Deprecated('Use clearHistoryRequestDescriptor instead')
+const ClearHistoryRequest$json = {
+  '1': 'ClearHistoryRequest',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'through_seq', '3': 2, '4': 1, '5': 3, '10': 'throughSeq'},
+  ],
+};
+
+/// Descriptor for `ClearHistoryRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List clearHistoryRequestDescriptor = $convert
+    .base64Decode('ChNDbGVhckhpc3RvcnlSZXF1ZXN0EicKD2NvbnZlcnNhdGlvbl9pZBgBIAEoA1IOY29udmVyc2'
+        'F0aW9uSWQSHwoLdGhyb3VnaF9zZXEYAiABKANSCnRocm91Z2hTZXE=');
+
+@$core.Deprecated('Use clearHistoryResponseDescriptor instead')
+const ClearHistoryResponse$json = {
+  '1': 'ClearHistoryResponse',
+  '2': [
+    {'1': 'cleared_through', '3': 1, '4': 1, '5': 3, '10': 'clearedThrough'},
+    {'1': 'read_seq', '3': 2, '4': 1, '5': 3, '10': 'readSeq'},
+    {'1': 'unread_count', '3': 3, '4': 1, '5': 3, '10': 'unreadCount'},
+  ],
+};
+
+/// Descriptor for `ClearHistoryResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List clearHistoryResponseDescriptor = $convert
+    .base64Decode('ChRDbGVhckhpc3RvcnlSZXNwb25zZRInCg9jbGVhcmVkX3Rocm91Z2gYASABKANSDmNsZWFyZW'
+        'RUaHJvdWdoEhkKCHJlYWRfc2VxGAIgASgDUgdyZWFkU2VxEiEKDHVucmVhZF9jb3VudBgDIAEo'
+        'A1ILdW5yZWFkQ291bnQ=');
 
 @$core.Deprecated('Use typingRequestDescriptor instead')
 const TypingRequest$json = {
@@ -313,13 +357,14 @@ const GetConversationRequest$json = {
   '1': 'GetConversationRequest',
   '2': [
     {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'include_summary', '3': 2, '4': 1, '5': 8, '10': 'includeSummary'},
   ],
 };
 
 /// Descriptor for `GetConversationRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List getConversationRequestDescriptor = $convert
     .base64Decode('ChZHZXRDb252ZXJzYXRpb25SZXF1ZXN0EicKD2NvbnZlcnNhdGlvbl9pZBgBIAEoA1IOY29udm'
-        'Vyc2F0aW9uSWQ=');
+        'Vyc2F0aW9uSWQSJwoPaW5jbHVkZV9zdW1tYXJ5GAIgASgIUg5pbmNsdWRlU3VtbWFyeQ==');
 
 @$core.Deprecated('Use listConversationsRequestDescriptor instead')
 const ListConversationsRequest$json = {
@@ -327,13 +372,20 @@ const ListConversationsRequest$json = {
   '2': [
     {'1': 'page_size', '3': 1, '4': 1, '5': 5, '10': 'pageSize'},
     {'1': 'page_token', '3': 2, '4': 1, '5': 9, '10': 'pageToken'},
+    {'1': 'order', '3': 3, '4': 1, '5': 14, '6': '.lark.chat.v1.ConversationOrder', '10': 'order'},
+    {'1': 'include_summary', '3': 4, '4': 1, '5': 8, '10': 'includeSummary'},
+    {'1': 'attribute_key', '3': 5, '4': 1, '5': 9, '10': 'attributeKey'},
+    {'1': 'attribute_value', '3': 6, '4': 1, '5': 9, '10': 'attributeValue'},
   ],
 };
 
 /// Descriptor for `ListConversationsRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List listConversationsRequestDescriptor = $convert
     .base64Decode('ChhMaXN0Q29udmVyc2F0aW9uc1JlcXVlc3QSGwoJcGFnZV9zaXplGAEgASgFUghwYWdlU2l6ZR'
-        'IdCgpwYWdlX3Rva2VuGAIgASgJUglwYWdlVG9rZW4=');
+        'IdCgpwYWdlX3Rva2VuGAIgASgJUglwYWdlVG9rZW4SNQoFb3JkZXIYAyABKA4yHy5sYXJrLmNo'
+        'YXQudjEuQ29udmVyc2F0aW9uT3JkZXJSBW9yZGVyEicKD2luY2x1ZGVfc3VtbWFyeRgEIAEoCF'
+        'IOaW5jbHVkZVN1bW1hcnkSIwoNYXR0cmlidXRlX2tleRgFIAEoCVIMYXR0cmlidXRlS2V5EicK'
+        'D2F0dHJpYnV0ZV92YWx1ZRgGIAEoCVIOYXR0cmlidXRlVmFsdWU=');
 
 @$core.Deprecated('Use listConversationsResponseDescriptor instead')
 const ListConversationsResponse$json = {
@@ -443,6 +495,33 @@ const SetMutedResponse$json = {
 /// Descriptor for `SetMutedResponse`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List setMutedResponseDescriptor =
     $convert.base64Decode('ChBTZXRNdXRlZFJlc3BvbnNl');
+
+@$core.Deprecated('Use setPinnedRequestDescriptor instead')
+const SetPinnedRequest$json = {
+  '1': 'SetPinnedRequest',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'pinned', '3': 2, '4': 1, '5': 8, '10': 'pinned'},
+  ],
+};
+
+/// Descriptor for `SetPinnedRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List setPinnedRequestDescriptor = $convert
+    .base64Decode('ChBTZXRQaW5uZWRSZXF1ZXN0EicKD2NvbnZlcnNhdGlvbl9pZBgBIAEoA1IOY29udmVyc2F0aW'
+        '9uSWQSFgoGcGlubmVkGAIgASgIUgZwaW5uZWQ=');
+
+@$core.Deprecated('Use setPinnedResponseDescriptor instead')
+const SetPinnedResponse$json = {
+  '1': 'SetPinnedResponse',
+  '2': [
+    {'1': 'pin_time', '3': 1, '4': 1, '5': 11, '6': '.google.protobuf.Timestamp', '10': 'pinTime'},
+  ],
+};
+
+/// Descriptor for `SetPinnedResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List setPinnedResponseDescriptor = $convert
+    .base64Decode('ChFTZXRQaW5uZWRSZXNwb25zZRI1CghwaW5fdGltZRgBIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi'
+        '5UaW1lc3RhbXBSB3BpblRpbWU=');
 
 @$core.Deprecated('Use listMembersRequestDescriptor instead')
 const ListMembersRequest$json = {
@@ -593,6 +672,46 @@ const TransferOwnershipResponse$json = {
 final $typed_data.Uint8List transferOwnershipResponseDescriptor =
     $convert.base64Decode('ChlUcmFuc2Zlck93bmVyc2hpcFJlc3BvbnNl');
 
+@$core.Deprecated('Use setMemberSilenceRequestDescriptor instead')
+const SetMemberSilenceRequest$json = {
+  '1': 'SetMemberSilenceRequest',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'user_id', '3': 2, '4': 1, '5': 9, '10': 'userId'},
+    {'1': 'until', '3': 3, '4': 1, '5': 11, '6': '.google.protobuf.Timestamp', '10': 'until'},
+    {'1': 'clear', '3': 4, '4': 1, '5': 8, '10': 'clear'},
+  ],
+};
+
+/// Descriptor for `SetMemberSilenceRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List setMemberSilenceRequestDescriptor = $convert
+    .base64Decode('ChdTZXRNZW1iZXJTaWxlbmNlUmVxdWVzdBInCg9jb252ZXJzYXRpb25faWQYASABKANSDmNvbn'
+        'ZlcnNhdGlvbklkEhcKB3VzZXJfaWQYAiABKAlSBnVzZXJJZBIwCgV1bnRpbBgDIAEoCzIaLmdv'
+        'b2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSBXVudGlsEhQKBWNsZWFyGAQgASgIUgVjbGVhcg==');
+
+@$core.Deprecated('Use setMemberSilenceResponseDescriptor instead')
+const SetMemberSilenceResponse$json = {
+  '1': 'SetMemberSilenceResponse',
+};
+
+/// Descriptor for `SetMemberSilenceResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List setMemberSilenceResponseDescriptor =
+    $convert.base64Decode('ChhTZXRNZW1iZXJTaWxlbmNlUmVzcG9uc2U=');
+
+@$core.Deprecated('Use setGroupSilenceRequestDescriptor instead')
+const SetGroupSilenceRequest$json = {
+  '1': 'SetGroupSilenceRequest',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'silence_all', '3': 2, '4': 1, '5': 8, '10': 'silenceAll'},
+  ],
+};
+
+/// Descriptor for `SetGroupSilenceRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List setGroupSilenceRequestDescriptor = $convert
+    .base64Decode('ChZTZXRHcm91cFNpbGVuY2VSZXF1ZXN0EicKD2NvbnZlcnNhdGlvbl9pZBgBIAEoA1IOY29udm'
+        'Vyc2F0aW9uSWQSHwoLc2lsZW5jZV9hbGwYAiABKAhSCnNpbGVuY2VBbGw=');
+
 @$core.Deprecated('Use createUploadRequestDescriptor instead')
 const CreateUploadRequest$json = {
   '1': 'CreateUploadRequest',
@@ -713,6 +832,163 @@ final $typed_data.Uint8List getDownloadURLResponseDescriptor = $convert
     .base64Decode('ChZHZXREb3dubG9hZFVSTFJlc3BvbnNlEhAKA3VybBgBIAEoCVIDdXJsEjsKC2V4cGlyZV90aW'
         '1lGAIgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIKZXhwaXJlVGltZQ==');
 
+@$core.Deprecated('Use startStreamRequestDescriptor instead')
+const StartStreamRequest$json = {
+  '1': 'StartStreamRequest',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'client_msg_id', '3': 2, '4': 1, '5': 9, '10': 'clientMsgId'},
+    {'1': 'mentions', '3': 3, '4': 3, '5': 9, '10': 'mentions'},
+    {'1': 'mention_all', '3': 4, '4': 1, '5': 8, '10': 'mentionAll'},
+    {'1': 'reply_to_seq', '3': 5, '4': 1, '5': 3, '10': 'replyToSeq'},
+  ],
+};
+
+/// Descriptor for `StartStreamRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List startStreamRequestDescriptor = $convert
+    .base64Decode('ChJTdGFydFN0cmVhbVJlcXVlc3QSJwoPY29udmVyc2F0aW9uX2lkGAEgASgDUg5jb252ZXJzYX'
+        'Rpb25JZBIiCg1jbGllbnRfbXNnX2lkGAIgASgJUgtjbGllbnRNc2dJZBIaCghtZW50aW9ucxgD'
+        'IAMoCVIIbWVudGlvbnMSHwoLbWVudGlvbl9hbGwYBCABKAhSCm1lbnRpb25BbGwSIAoMcmVwbH'
+        'lfdG9fc2VxGAUgASgDUgpyZXBseVRvU2Vx');
+
+@$core.Deprecated('Use startStreamResponseDescriptor instead')
+const StartStreamResponse$json = {
+  '1': 'StartStreamResponse',
+  '2': [
+    {'1': 'stream', '3': 1, '4': 1, '5': 11, '6': '.lark.chat.v1.Stream', '10': 'stream'},
+    {'1': 'duplicate', '3': 2, '4': 1, '5': 8, '10': 'duplicate'},
+  ],
+};
+
+/// Descriptor for `StartStreamResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List startStreamResponseDescriptor = $convert
+    .base64Decode('ChNTdGFydFN0cmVhbVJlc3BvbnNlEiwKBnN0cmVhbRgBIAEoCzIULmxhcmsuY2hhdC52MS5TdH'
+        'JlYW1SBnN0cmVhbRIcCglkdXBsaWNhdGUYAiABKAhSCWR1cGxpY2F0ZQ==');
+
+@$core.Deprecated('Use appendStreamRequestDescriptor instead')
+const AppendStreamRequest$json = {
+  '1': 'AppendStreamRequest',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'stream_id', '3': 2, '4': 1, '5': 3, '10': 'streamId'},
+    {'1': 'index', '3': 3, '4': 1, '5': 5, '10': 'index'},
+    {'1': 'text', '3': 4, '4': 1, '5': 9, '10': 'text'},
+  ],
+};
+
+/// Descriptor for `AppendStreamRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List appendStreamRequestDescriptor = $convert
+    .base64Decode('ChNBcHBlbmRTdHJlYW1SZXF1ZXN0EicKD2NvbnZlcnNhdGlvbl9pZBgBIAEoA1IOY29udmVyc2'
+        'F0aW9uSWQSGwoJc3RyZWFtX2lkGAIgASgDUghzdHJlYW1JZBIUCgVpbmRleBgDIAEoBVIFaW5k'
+        'ZXgSEgoEdGV4dBgEIAEoCVIEdGV4dA==');
+
+@$core.Deprecated('Use appendStreamResponseDescriptor instead')
+const AppendStreamResponse$json = {
+  '1': 'AppendStreamResponse',
+  '2': [
+    {'1': 'next_index', '3': 1, '4': 1, '5': 5, '10': 'nextIndex'},
+    {'1': 'duplicate', '3': 2, '4': 1, '5': 8, '10': 'duplicate'},
+    {
+      '1': 'expire_time',
+      '3': 3,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'expireTime'
+    },
+  ],
+};
+
+/// Descriptor for `AppendStreamResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List appendStreamResponseDescriptor = $convert
+    .base64Decode('ChRBcHBlbmRTdHJlYW1SZXNwb25zZRIdCgpuZXh0X2luZGV4GAEgASgFUgluZXh0SW5kZXgSHA'
+        'oJZHVwbGljYXRlGAIgASgIUglkdXBsaWNhdGUSOwoLZXhwaXJlX3RpbWUYAyABKAsyGi5nb29n'
+        'bGUucHJvdG9idWYuVGltZXN0YW1wUgpleHBpcmVUaW1l');
+
+@$core.Deprecated('Use finishStreamRequestDescriptor instead')
+const FinishStreamRequest$json = {
+  '1': 'FinishStreamRequest',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'stream_id', '3': 2, '4': 1, '5': 3, '10': 'streamId'},
+    {'1': 'next_index', '3': 3, '4': 1, '5': 5, '10': 'nextIndex'},
+  ],
+};
+
+/// Descriptor for `FinishStreamRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List finishStreamRequestDescriptor = $convert
+    .base64Decode('ChNGaW5pc2hTdHJlYW1SZXF1ZXN0EicKD2NvbnZlcnNhdGlvbl9pZBgBIAEoA1IOY29udmVyc2'
+        'F0aW9uSWQSGwoJc3RyZWFtX2lkGAIgASgDUghzdHJlYW1JZBIdCgpuZXh0X2luZGV4GAMgASgF'
+        'UgluZXh0SW5kZXg=');
+
+@$core.Deprecated('Use finishStreamResponseDescriptor instead')
+const FinishStreamResponse$json = {
+  '1': 'FinishStreamResponse',
+  '2': [
+    {'1': 'message', '3': 1, '4': 1, '5': 11, '6': '.lark.chat.v1.Message', '10': 'message'},
+    {'1': 'duplicate', '3': 2, '4': 1, '5': 8, '10': 'duplicate'},
+  ],
+};
+
+/// Descriptor for `FinishStreamResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List finishStreamResponseDescriptor = $convert
+    .base64Decode('ChRGaW5pc2hTdHJlYW1SZXNwb25zZRIvCgdtZXNzYWdlGAEgASgLMhUubGFyay5jaGF0LnYxLk'
+        '1lc3NhZ2VSB21lc3NhZ2USHAoJZHVwbGljYXRlGAIgASgIUglkdXBsaWNhdGU=');
+
+@$core.Deprecated('Use abortStreamRequestDescriptor instead')
+const AbortStreamRequest$json = {
+  '1': 'AbortStreamRequest',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'stream_id', '3': 2, '4': 1, '5': 3, '10': 'streamId'},
+  ],
+};
+
+/// Descriptor for `AbortStreamRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List abortStreamRequestDescriptor = $convert
+    .base64Decode('ChJBYm9ydFN0cmVhbVJlcXVlc3QSJwoPY29udmVyc2F0aW9uX2lkGAEgASgDUg5jb252ZXJzYX'
+        'Rpb25JZBIbCglzdHJlYW1faWQYAiABKANSCHN0cmVhbUlk');
+
+@$core.Deprecated('Use listStreamsRequestDescriptor instead')
+const ListStreamsRequest$json = {
+  '1': 'ListStreamsRequest',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+  ],
+};
+
+/// Descriptor for `ListStreamsRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listStreamsRequestDescriptor = $convert
+    .base64Decode('ChJMaXN0U3RyZWFtc1JlcXVlc3QSJwoPY29udmVyc2F0aW9uX2lkGAEgASgDUg5jb252ZXJzYX'
+        'Rpb25JZA==');
+
+@$core.Deprecated('Use listStreamsResponseDescriptor instead')
+const ListStreamsResponse$json = {
+  '1': 'ListStreamsResponse',
+  '2': [
+    {'1': 'streams', '3': 1, '4': 3, '5': 11, '6': '.lark.chat.v1.Stream', '10': 'streams'},
+  ],
+};
+
+/// Descriptor for `ListStreamsResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listStreamsResponseDescriptor = $convert
+    .base64Decode('ChNMaXN0U3RyZWFtc1Jlc3BvbnNlEi4KB3N0cmVhbXMYASADKAsyFC5sYXJrLmNoYXQudjEuU3'
+        'RyZWFtUgdzdHJlYW1z');
+
+@$core.Deprecated('Use getStreamRequestDescriptor instead')
+const GetStreamRequest$json = {
+  '1': 'GetStreamRequest',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'stream_id', '3': 2, '4': 1, '5': 3, '10': 'streamId'},
+  ],
+};
+
+/// Descriptor for `GetStreamRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List getStreamRequestDescriptor = $convert
+    .base64Decode('ChBHZXRTdHJlYW1SZXF1ZXN0EicKD2NvbnZlcnNhdGlvbl9pZBgBIAEoA1IOY29udmVyc2F0aW'
+        '9uSWQSGwoJc3RyZWFtX2lkGAIgASgDUghzdHJlYW1JZA==');
+
 const $core.Map<$core.String, $core.dynamic> ChatServiceBase$json = {
   '1': 'ChatService',
   '2': [
@@ -732,6 +1008,12 @@ const $core.Map<$core.String, $core.dynamic> ChatServiceBase$json = {
       '1': 'MarkRead',
       '2': '.lark.chat.v1.MarkReadRequest',
       '3': '.lark.chat.v1.MarkReadResponse',
+      '4': {}
+    },
+    {
+      '1': 'ClearHistory',
+      '2': '.lark.chat.v1.ClearHistoryRequest',
+      '3': '.lark.chat.v1.ClearHistoryResponse',
       '4': {}
     },
     {
@@ -802,6 +1084,12 @@ const $core.Map<$core.String, $core.dynamic> ChatServiceBase$json = {
       '4': {}
     },
     {
+      '1': 'SetPinned',
+      '2': '.lark.chat.v1.SetPinnedRequest',
+      '3': '.lark.chat.v1.SetPinnedResponse',
+      '4': {}
+    },
+    {
       '1': 'ListMembers',
       '2': '.lark.chat.v1.ListMembersRequest',
       '3': '.lark.chat.v1.ListMembersResponse',
@@ -838,6 +1126,18 @@ const $core.Map<$core.String, $core.dynamic> ChatServiceBase$json = {
       '4': {}
     },
     {
+      '1': 'SetMemberSilence',
+      '2': '.lark.chat.v1.SetMemberSilenceRequest',
+      '3': '.lark.chat.v1.SetMemberSilenceResponse',
+      '4': {}
+    },
+    {
+      '1': 'SetGroupSilence',
+      '2': '.lark.chat.v1.SetGroupSilenceRequest',
+      '3': '.lark.chat.v1.Conversation',
+      '4': {}
+    },
+    {
       '1': 'CreateUpload',
       '2': '.lark.chat.v1.CreateUploadRequest',
       '3': '.lark.chat.v1.CreateUploadResponse',
@@ -849,6 +1149,37 @@ const $core.Map<$core.String, $core.dynamic> ChatServiceBase$json = {
       '3': '.lark.chat.v1.GetDownloadURLResponse',
       '4': {}
     },
+    {
+      '1': 'StartStream',
+      '2': '.lark.chat.v1.StartStreamRequest',
+      '3': '.lark.chat.v1.StartStreamResponse',
+      '4': {}
+    },
+    {
+      '1': 'AppendStream',
+      '2': '.lark.chat.v1.AppendStreamRequest',
+      '3': '.lark.chat.v1.AppendStreamResponse',
+      '4': {}
+    },
+    {
+      '1': 'FinishStream',
+      '2': '.lark.chat.v1.FinishStreamRequest',
+      '3': '.lark.chat.v1.FinishStreamResponse',
+      '4': {}
+    },
+    {
+      '1': 'AbortStream',
+      '2': '.lark.chat.v1.AbortStreamRequest',
+      '3': '.lark.chat.v1.Stream',
+      '4': {}
+    },
+    {
+      '1': 'ListStreams',
+      '2': '.lark.chat.v1.ListStreamsRequest',
+      '3': '.lark.chat.v1.ListStreamsResponse',
+      '4': {}
+    },
+    {'1': 'GetStream', '2': '.lark.chat.v1.GetStreamRequest', '3': '.lark.chat.v1.Stream', '4': {}},
   ],
 };
 
@@ -861,11 +1192,14 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>> ChatServic
   '.lark.chat.v1.SendMessageResponse': SendMessageResponse$json,
   '.lark.chat.v1.Message': $0.Message$json,
   '.lark.chat.v1.SystemEvent': $0.SystemEvent$json,
+  '.lark.chat.v1.SystemEvent.AttributesEntry': $0.SystemEvent_AttributesEntry$json,
   '.google.protobuf.Timestamp': $1.Timestamp$json,
   '.lark.chat.v1.PullMessagesRequest': PullMessagesRequest$json,
   '.lark.chat.v1.PullMessagesResponse': PullMessagesResponse$json,
   '.lark.chat.v1.MarkReadRequest': MarkReadRequest$json,
   '.lark.chat.v1.MarkReadResponse': MarkReadResponse$json,
+  '.lark.chat.v1.ClearHistoryRequest': ClearHistoryRequest$json,
+  '.lark.chat.v1.ClearHistoryResponse': ClearHistoryResponse$json,
   '.lark.chat.v1.TypingRequest': TypingRequest$json,
   '.lark.chat.v1.TypingResponse': TypingResponse$json,
   '.lark.chat.v1.SyncRequest': SyncRequest$json,
@@ -873,7 +1207,12 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>> ChatServic
   '.lark.chat.v1.Change': $0.Change$json,
   '.lark.chat.v1.Conversation': $0.Conversation$json,
   '.lark.chat.v1.Membership': $0.Membership$json,
+  '.lark.chat.v1.ConversationSummary': $0.ConversationSummary$json,
+  '.lark.chat.v1.MessagePreview': $0.MessagePreview$json,
+  '.lark.chat.v1.Conversation.AttributesEntry': $0.Conversation_AttributesEntry$json,
   '.lark.chat.v1.ConversationActivity': $0.ConversationActivity$json,
+  '.lark.chat.v1.ConversationActivity.AttributesEntry':
+      $0.ConversationActivity_AttributesEntry$json,
   '.lark.chat.v1.RecallMessageRequest': RecallMessageRequest$json,
   '.lark.chat.v1.RecallMessageResponse': RecallMessageResponse$json,
   '.lark.chat.v1.EditMessageRequest': EditMessageRequest$json,
@@ -890,6 +1229,8 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>> ChatServic
   '.lark.chat.v1.HideConversationResponse': HideConversationResponse$json,
   '.lark.chat.v1.SetMutedRequest': SetMutedRequest$json,
   '.lark.chat.v1.SetMutedResponse': SetMutedResponse$json,
+  '.lark.chat.v1.SetPinnedRequest': SetPinnedRequest$json,
+  '.lark.chat.v1.SetPinnedResponse': SetPinnedResponse$json,
   '.lark.chat.v1.ListMembersRequest': ListMembersRequest$json,
   '.lark.chat.v1.ListMembersResponse': ListMembersResponse$json,
   '.lark.chat.v1.Member': $0.Member$json,
@@ -903,12 +1244,26 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>> ChatServic
   '.lark.chat.v1.SetMemberRoleResponse': SetMemberRoleResponse$json,
   '.lark.chat.v1.TransferOwnershipRequest': TransferOwnershipRequest$json,
   '.lark.chat.v1.TransferOwnershipResponse': TransferOwnershipResponse$json,
+  '.lark.chat.v1.SetMemberSilenceRequest': SetMemberSilenceRequest$json,
+  '.lark.chat.v1.SetMemberSilenceResponse': SetMemberSilenceResponse$json,
+  '.lark.chat.v1.SetGroupSilenceRequest': SetGroupSilenceRequest$json,
   '.lark.chat.v1.CreateUploadRequest': CreateUploadRequest$json,
   '.lark.chat.v1.CreateUploadResponse': CreateUploadResponse$json,
   '.lark.chat.v1.CreateUploadResponse.HeadersEntry': CreateUploadResponse_HeadersEntry$json,
   '.lark.chat.v1.CreateUploadResponse.FieldsEntry': CreateUploadResponse_FieldsEntry$json,
   '.lark.chat.v1.GetDownloadURLRequest': GetDownloadURLRequest$json,
   '.lark.chat.v1.GetDownloadURLResponse': GetDownloadURLResponse$json,
+  '.lark.chat.v1.StartStreamRequest': StartStreamRequest$json,
+  '.lark.chat.v1.StartStreamResponse': StartStreamResponse$json,
+  '.lark.chat.v1.Stream': $0.Stream$json,
+  '.lark.chat.v1.AppendStreamRequest': AppendStreamRequest$json,
+  '.lark.chat.v1.AppendStreamResponse': AppendStreamResponse$json,
+  '.lark.chat.v1.FinishStreamRequest': FinishStreamRequest$json,
+  '.lark.chat.v1.FinishStreamResponse': FinishStreamResponse$json,
+  '.lark.chat.v1.AbortStreamRequest': AbortStreamRequest$json,
+  '.lark.chat.v1.ListStreamsRequest': ListStreamsRequest$json,
+  '.lark.chat.v1.ListStreamsResponse': ListStreamsResponse$json,
+  '.lark.chat.v1.GetStreamRequest': GetStreamRequest$json,
 };
 
 /// Descriptor for `ChatService`. Decode as a `google.protobuf.ServiceDescriptorProto`.
@@ -921,56 +1276,84 @@ final $typed_data.Uint8List chatServiceDescriptor = $convert
         '4SLC92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L21lc3NhZ2VzEoYBCghNYXJr'
         'UmVhZBIdLmxhcmsuY2hhdC52MS5NYXJrUmVhZFJlcXVlc3QaHi5sYXJrLmNoYXQudjEuTWFya1'
         'JlYWRSZXNwb25zZSI7mv8aAILT5JMCMSIsL3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlv'
-        'bl9pZH06bWFya1JlYWQ6ASoSfgoGVHlwaW5nEhsubGFyay5jaGF0LnYxLlR5cGluZ1JlcXVlc3'
-        'QaHC5sYXJrLmNoYXQudjEuVHlwaW5nUmVzcG9uc2UiOZr/GgCC0+STAi8iKi92MS9jb252ZXJz'
-        'YXRpb25zL3tjb252ZXJzYXRpb25faWR9OnR5cGluZzoBKhJWCgRTeW5jEhkubGFyay5jaGF0Ln'
-        'YxLlN5bmNSZXF1ZXN0GhoubGFyay5jaGF0LnYxLlN5bmNSZXNwb25zZSIXmv8aAILT5JMCDSII'
-        'L3YxL3N5bmM6ASoSogEKDVJlY2FsbE1lc3NhZ2USIi5sYXJrLmNoYXQudjEuUmVjYWxsTWVzc2'
-        'FnZVJlcXVlc3QaIy5sYXJrLmNoYXQudjEuUmVjYWxsTWVzc2FnZVJlc3BvbnNlIkia/xoAgtPk'
-        'kwI+IjkvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfS9tZXNzYWdlcy97c2VxfT'
-        'pyZWNhbGw6ASoSmgEKC0VkaXRNZXNzYWdlEiAubGFyay5jaGF0LnYxLkVkaXRNZXNzYWdlUmVx'
-        'dWVzdBohLmxhcmsuY2hhdC52MS5FZGl0TWVzc2FnZVJlc3BvbnNlIkaa/xoAgtPkkwI8Ijcvdj'
-        'EvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfS9tZXNzYWdlcy97c2VxfTplZGl0OgEq'
-        'Eo4BChhDcmVhdGVEaXJlY3RDb252ZXJzYXRpb24SLS5sYXJrLmNoYXQudjEuQ3JlYXRlRGlyZW'
-        'N0Q29udmVyc2F0aW9uUmVxdWVzdBoaLmxhcmsuY2hhdC52MS5Db252ZXJzYXRpb24iJ5r/GgCC'
-        '0+STAh0iGC92MS9jb252ZXJzYXRpb25zOmRpcmVjdDoBKhJzCgtDcmVhdGVHcm91cBIgLmxhcm'
-        'suY2hhdC52MS5DcmVhdGVHcm91cFJlcXVlc3QaGi5sYXJrLmNoYXQudjEuQ29udmVyc2F0aW9u'
-        'Iiaa/xoAgtPkkwIcIhcvdjEvY29udmVyc2F0aW9uczpncm91cDoBKhKEAQoPR2V0Q29udmVyc2'
-        'F0aW9uEiQubGFyay5jaGF0LnYxLkdldENvbnZlcnNhdGlvblJlcXVlc3QaGi5sYXJrLmNoYXQu'
-        'djEuQ29udmVyc2F0aW9uIi+a/xoAgtPkkwIlEiMvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2'
-        'F0aW9uX2lkfRKDAQoRTGlzdENvbnZlcnNhdGlvbnMSJi5sYXJrLmNoYXQudjEuTGlzdENvbnZl'
-        'cnNhdGlvbnNSZXF1ZXN0GicubGFyay5jaGF0LnYxLkxpc3RDb252ZXJzYXRpb25zUmVzcG9uc2'
-        'UiHZr/GgCC0+STAhMSES92MS9jb252ZXJzYXRpb25zEoYBCgtVcGRhdGVHcm91cBIgLmxhcmsu'
-        'Y2hhdC52MS5VcGRhdGVHcm91cFJlcXVlc3QaGi5sYXJrLmNoYXQudjEuQ29udmVyc2F0aW9uIj'
-        'ma/xoAgtPkkwIvIiovdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfTp1cGRhdGU6'
-        'ASoSkQEKDERpc2JhbmRHcm91cBIhLmxhcmsuY2hhdC52MS5EaXNiYW5kR3JvdXBSZXF1ZXN0Gi'
-        'IubGFyay5jaGF0LnYxLkRpc2JhbmRHcm91cFJlc3BvbnNlIjqa/xoAgtPkkwIwIisvdjEvY29u'
-        'dmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfTpkaXNiYW5kOgEqEpoBChBIaWRlQ29udmVyc2'
-        'F0aW9uEiUubGFyay5jaGF0LnYxLkhpZGVDb252ZXJzYXRpb25SZXF1ZXN0GiYubGFyay5jaGF0'
-        'LnYxLkhpZGVDb252ZXJzYXRpb25SZXNwb25zZSI3mv8aAILT5JMCLSIoL3YxL2NvbnZlcnNhdG'
-        'lvbnMve2NvbnZlcnNhdGlvbl9pZH06aGlkZToBKhKGAQoIU2V0TXV0ZWQSHS5sYXJrLmNoYXQu'
-        'djEuU2V0TXV0ZWRSZXF1ZXN0Gh4ubGFyay5jaGF0LnYxLlNldE11dGVkUmVzcG9uc2UiO5r/Gg'
-        'CC0+STAjEiLC92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9OnNldE11dGVkOgEq'
-        'EosBCgtMaXN0TWVtYmVycxIgLmxhcmsuY2hhdC52MS5MaXN0TWVtYmVyc1JlcXVlc3QaIS5sYX'
-        'JrLmNoYXQudjEuTGlzdE1lbWJlcnNSZXNwb25zZSI3mv8aAILT5JMCLRIrL3YxL2NvbnZlcnNh'
-        'dGlvbnMve2NvbnZlcnNhdGlvbl9pZH0vbWVtYmVycxKLAQoKQWRkTWVtYmVycxIfLmxhcmsuY2'
-        'hhdC52MS5BZGRNZW1iZXJzUmVxdWVzdBogLmxhcmsuY2hhdC52MS5BZGRNZW1iZXJzUmVzcG9u'
-        'c2UiOpr/GgCC0+STAjAiKy92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L21lbW'
-        'JlcnM6ASoSogEKDFJlbW92ZU1lbWJlchIhLmxhcmsuY2hhdC52MS5SZW1vdmVNZW1iZXJSZXF1'
-        'ZXN0GiIubGFyay5jaGF0LnYxLlJlbW92ZU1lbWJlclJlc3BvbnNlIkua/xoAgtPkkwJBIjwvdj'
-        'EvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfS9tZW1iZXJzL3t1c2VyX2lkfTpyZW1v'
-        'dmU6ASoSngEKEUxlYXZlQ29udmVyc2F0aW9uEiYubGFyay5jaGF0LnYxLkxlYXZlQ29udmVyc2'
-        'F0aW9uUmVxdWVzdBonLmxhcmsuY2hhdC52MS5MZWF2ZUNvbnZlcnNhdGlvblJlc3BvbnNlIjia'
-        '/xoAgtPkkwIuIikvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfTpsZWF2ZToBKh'
-        'KmAQoNU2V0TWVtYmVyUm9sZRIiLmxhcmsuY2hhdC52MS5TZXRNZW1iZXJSb2xlUmVxdWVzdBoj'
-        'LmxhcmsuY2hhdC52MS5TZXRNZW1iZXJSb2xlUmVzcG9uc2UiTJr/GgCC0+STAkIiPS92MS9jb2'
-        '52ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L21lbWJlcnMve3VzZXJfaWR9OnNldFJvbGU6'
-        'ASoSqgEKEVRyYW5zZmVyT3duZXJzaGlwEiYubGFyay5jaGF0LnYxLlRyYW5zZmVyT3duZXJzaG'
-        'lwUmVxdWVzdBonLmxhcmsuY2hhdC52MS5UcmFuc2Zlck93bmVyc2hpcFJlc3BvbnNlIkSa/xoA'
-        'gtPkkwI6IjUvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfTp0cmFuc2Zlck93bm'
-        'Vyc2hpcDoBKhKRAQoMQ3JlYXRlVXBsb2FkEiEubGFyay5jaGF0LnYxLkNyZWF0ZVVwbG9hZFJl'
-        'cXVlc3QaIi5sYXJrLmNoYXQudjEuQ3JlYXRlVXBsb2FkUmVzcG9uc2UiOpr/GgCC0+STAjAiKy'
-        '92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L3VwbG9hZHM6ASoSlgEKDkdldERv'
-        'd25sb2FkVVJMEiMubGFyay5jaGF0LnYxLkdldERvd25sb2FkVVJMUmVxdWVzdBokLmxhcmsuY2'
-        'hhdC52MS5HZXREb3dubG9hZFVSTFJlc3BvbnNlIjma/xoAgtPkkwIvEi0vdjEvY29udmVyc2F0'
-        'aW9ucy97Y29udmVyc2F0aW9uX2lkfS9kb3dubG9hZHM=');
+        'bl9pZH06bWFya1JlYWQ6ASoSlgEKDENsZWFySGlzdG9yeRIhLmxhcmsuY2hhdC52MS5DbGVhck'
+        'hpc3RvcnlSZXF1ZXN0GiIubGFyay5jaGF0LnYxLkNsZWFySGlzdG9yeVJlc3BvbnNlIj+a/xoA'
+        'gtPkkwI1IjAvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfTpjbGVhckhpc3Rvcn'
+        'k6ASoSfgoGVHlwaW5nEhsubGFyay5jaGF0LnYxLlR5cGluZ1JlcXVlc3QaHC5sYXJrLmNoYXQu'
+        'djEuVHlwaW5nUmVzcG9uc2UiOZr/GgCC0+STAi8iKi92MS9jb252ZXJzYXRpb25zL3tjb252ZX'
+        'JzYXRpb25faWR9OnR5cGluZzoBKhJWCgRTeW5jEhkubGFyay5jaGF0LnYxLlN5bmNSZXF1ZXN0'
+        'GhoubGFyay5jaGF0LnYxLlN5bmNSZXNwb25zZSIXmv8aAILT5JMCDSIIL3YxL3N5bmM6ASoSog'
+        'EKDVJlY2FsbE1lc3NhZ2USIi5sYXJrLmNoYXQudjEuUmVjYWxsTWVzc2FnZVJlcXVlc3QaIy5s'
+        'YXJrLmNoYXQudjEuUmVjYWxsTWVzc2FnZVJlc3BvbnNlIkia/xoAgtPkkwI+IjkvdjEvY29udm'
+        'Vyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfS9tZXNzYWdlcy97c2VxfTpyZWNhbGw6ASoSmgEK'
+        'C0VkaXRNZXNzYWdlEiAubGFyay5jaGF0LnYxLkVkaXRNZXNzYWdlUmVxdWVzdBohLmxhcmsuY2'
+        'hhdC52MS5FZGl0TWVzc2FnZVJlc3BvbnNlIkaa/xoAgtPkkwI8IjcvdjEvY29udmVyc2F0aW9u'
+        'cy97Y29udmVyc2F0aW9uX2lkfS9tZXNzYWdlcy97c2VxfTplZGl0OgEqEo4BChhDcmVhdGVEaX'
+        'JlY3RDb252ZXJzYXRpb24SLS5sYXJrLmNoYXQudjEuQ3JlYXRlRGlyZWN0Q29udmVyc2F0aW9u'
+        'UmVxdWVzdBoaLmxhcmsuY2hhdC52MS5Db252ZXJzYXRpb24iJ5r/GgCC0+STAh0iGC92MS9jb2'
+        '52ZXJzYXRpb25zOmRpcmVjdDoBKhJzCgtDcmVhdGVHcm91cBIgLmxhcmsuY2hhdC52MS5DcmVh'
+        'dGVHcm91cFJlcXVlc3QaGi5sYXJrLmNoYXQudjEuQ29udmVyc2F0aW9uIiaa/xoAgtPkkwIcIh'
+        'cvdjEvY29udmVyc2F0aW9uczpncm91cDoBKhKEAQoPR2V0Q29udmVyc2F0aW9uEiQubGFyay5j'
+        'aGF0LnYxLkdldENvbnZlcnNhdGlvblJlcXVlc3QaGi5sYXJrLmNoYXQudjEuQ29udmVyc2F0aW'
+        '9uIi+a/xoAgtPkkwIlEiMvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfRKDAQoR'
+        'TGlzdENvbnZlcnNhdGlvbnMSJi5sYXJrLmNoYXQudjEuTGlzdENvbnZlcnNhdGlvbnNSZXF1ZX'
+        'N0GicubGFyay5jaGF0LnYxLkxpc3RDb252ZXJzYXRpb25zUmVzcG9uc2UiHZr/GgCC0+STAhMS'
+        'ES92MS9jb252ZXJzYXRpb25zEoYBCgtVcGRhdGVHcm91cBIgLmxhcmsuY2hhdC52MS5VcGRhdG'
+        'VHcm91cFJlcXVlc3QaGi5sYXJrLmNoYXQudjEuQ29udmVyc2F0aW9uIjma/xoAgtPkkwIvIiov'
+        'djEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfTp1cGRhdGU6ASoSkQEKDERpc2Jhbm'
+        'RHcm91cBIhLmxhcmsuY2hhdC52MS5EaXNiYW5kR3JvdXBSZXF1ZXN0GiIubGFyay5jaGF0LnYx'
+        'LkRpc2JhbmRHcm91cFJlc3BvbnNlIjqa/xoAgtPkkwIwIisvdjEvY29udmVyc2F0aW9ucy97Y2'
+        '9udmVyc2F0aW9uX2lkfTpkaXNiYW5kOgEqEpoBChBIaWRlQ29udmVyc2F0aW9uEiUubGFyay5j'
+        'aGF0LnYxLkhpZGVDb252ZXJzYXRpb25SZXF1ZXN0GiYubGFyay5jaGF0LnYxLkhpZGVDb252ZX'
+        'JzYXRpb25SZXNwb25zZSI3mv8aAILT5JMCLSIoL3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNh'
+        'dGlvbl9pZH06aGlkZToBKhKGAQoIU2V0TXV0ZWQSHS5sYXJrLmNoYXQudjEuU2V0TXV0ZWRSZX'
+        'F1ZXN0Gh4ubGFyay5jaGF0LnYxLlNldE11dGVkUmVzcG9uc2UiO5r/GgCC0+STAjEiLC92MS9j'
+        'b252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9OnNldE11dGVkOgEqEooBCglTZXRQaW5uZW'
+        'QSHi5sYXJrLmNoYXQudjEuU2V0UGlubmVkUmVxdWVzdBofLmxhcmsuY2hhdC52MS5TZXRQaW5u'
+        'ZWRSZXNwb25zZSI8mv8aAILT5JMCMiItL3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlvbl'
+        '9pZH06c2V0UGlubmVkOgEqEosBCgtMaXN0TWVtYmVycxIgLmxhcmsuY2hhdC52MS5MaXN0TWVt'
+        'YmVyc1JlcXVlc3QaIS5sYXJrLmNoYXQudjEuTGlzdE1lbWJlcnNSZXNwb25zZSI3mv8aAILT5J'
+        'MCLRIrL3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlvbl9pZH0vbWVtYmVycxKLAQoKQWRk'
+        'TWVtYmVycxIfLmxhcmsuY2hhdC52MS5BZGRNZW1iZXJzUmVxdWVzdBogLmxhcmsuY2hhdC52MS'
+        '5BZGRNZW1iZXJzUmVzcG9uc2UiOpr/GgCC0+STAjAiKy92MS9jb252ZXJzYXRpb25zL3tjb252'
+        'ZXJzYXRpb25faWR9L21lbWJlcnM6ASoSogEKDFJlbW92ZU1lbWJlchIhLmxhcmsuY2hhdC52MS'
+        '5SZW1vdmVNZW1iZXJSZXF1ZXN0GiIubGFyay5jaGF0LnYxLlJlbW92ZU1lbWJlclJlc3BvbnNl'
+        'Ikua/xoAgtPkkwJBIjwvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfS9tZW1iZX'
+        'JzL3t1c2VyX2lkfTpyZW1vdmU6ASoSngEKEUxlYXZlQ29udmVyc2F0aW9uEiYubGFyay5jaGF0'
+        'LnYxLkxlYXZlQ29udmVyc2F0aW9uUmVxdWVzdBonLmxhcmsuY2hhdC52MS5MZWF2ZUNvbnZlcn'
+        'NhdGlvblJlc3BvbnNlIjia/xoAgtPkkwIuIikvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0'
+        'aW9uX2lkfTpsZWF2ZToBKhKmAQoNU2V0TWVtYmVyUm9sZRIiLmxhcmsuY2hhdC52MS5TZXRNZW'
+        '1iZXJSb2xlUmVxdWVzdBojLmxhcmsuY2hhdC52MS5TZXRNZW1iZXJSb2xlUmVzcG9uc2UiTJr/'
+        'GgCC0+STAkIiPS92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L21lbWJlcnMve3'
+        'VzZXJfaWR9OnNldFJvbGU6ASoSqgEKEVRyYW5zZmVyT3duZXJzaGlwEiYubGFyay5jaGF0LnYx'
+        'LlRyYW5zZmVyT3duZXJzaGlwUmVxdWVzdBonLmxhcmsuY2hhdC52MS5UcmFuc2Zlck93bmVyc2'
+        'hpcFJlc3BvbnNlIkSa/xoAgtPkkwI6IjUvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9u'
+        'X2lkfTp0cmFuc2Zlck93bmVyc2hpcDoBKhKvAQoQU2V0TWVtYmVyU2lsZW5jZRIlLmxhcmsuY2'
+        'hhdC52MS5TZXRNZW1iZXJTaWxlbmNlUmVxdWVzdBomLmxhcmsuY2hhdC52MS5TZXRNZW1iZXJT'
+        'aWxlbmNlUmVzcG9uc2UiTJr/GgCC0+STAkIiPS92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYX'
+        'Rpb25faWR9L21lbWJlcnMve3VzZXJfaWR9OnNpbGVuY2U6ASoSkgEKD1NldEdyb3VwU2lsZW5j'
+        'ZRIkLmxhcmsuY2hhdC52MS5TZXRHcm91cFNpbGVuY2VSZXF1ZXN0GhoubGFyay5jaGF0LnYxLk'
+        'NvbnZlcnNhdGlvbiI9mv8aAILT5JMCMyIuL3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlv'
+        'bl9pZH06c2V0U2lsZW5jZToBKhKRAQoMQ3JlYXRlVXBsb2FkEiEubGFyay5jaGF0LnYxLkNyZW'
+        'F0ZVVwbG9hZFJlcXVlc3QaIi5sYXJrLmNoYXQudjEuQ3JlYXRlVXBsb2FkUmVzcG9uc2UiOpr/'
+        'GgCC0+STAjAiKy92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L3VwbG9hZHM6AS'
+        'oSlgEKDkdldERvd25sb2FkVVJMEiMubGFyay5jaGF0LnYxLkdldERvd25sb2FkVVJMUmVxdWVz'
+        'dBokLmxhcmsuY2hhdC52MS5HZXREb3dubG9hZFVSTFJlc3BvbnNlIjma/xoAgtPkkwIvEi0vdj'
+        'EvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfS9kb3dubG9hZHMSjgEKC1N0YXJ0U3Ry'
+        'ZWFtEiAubGFyay5jaGF0LnYxLlN0YXJ0U3RyZWFtUmVxdWVzdBohLmxhcmsuY2hhdC52MS5TdG'
+        'FydFN0cmVhbVJlc3BvbnNlIjqa/xoAgtPkkwIwIisvdjEvY29udmVyc2F0aW9ucy97Y29udmVy'
+        'c2F0aW9uX2lkfS9zdHJlYW1zOgEqEqQBCgxBcHBlbmRTdHJlYW0SIS5sYXJrLmNoYXQudjEuQX'
+        'BwZW5kU3RyZWFtUmVxdWVzdBoiLmxhcmsuY2hhdC52MS5BcHBlbmRTdHJlYW1SZXNwb25zZSJN'
+        'mv8aAILT5JMCQyI+L3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlvbl9pZH0vc3RyZWFtcy'
+        '97c3RyZWFtX2lkfTphcHBlbmQ6ASoSpAEKDEZpbmlzaFN0cmVhbRIhLmxhcmsuY2hhdC52MS5G'
+        'aW5pc2hTdHJlYW1SZXF1ZXN0GiIubGFyay5jaGF0LnYxLkZpbmlzaFN0cmVhbVJlc3BvbnNlIk'
+        '2a/xoAgtPkkwJDIj4vdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfS9zdHJlYW1z'
+        'L3tzdHJlYW1faWR9OmZpbmlzaDoBKhKTAQoLQWJvcnRTdHJlYW0SIC5sYXJrLmNoYXQudjEuQW'
+        'JvcnRTdHJlYW1SZXF1ZXN0GhQubGFyay5jaGF0LnYxLlN0cmVhbSJMmv8aAILT5JMCQiI9L3Yx'
+        'L2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlvbl9pZH0vc3RyZWFtcy97c3RyZWFtX2lkfTphYm'
+        '9ydDoBKhKLAQoLTGlzdFN0cmVhbXMSIC5sYXJrLmNoYXQudjEuTGlzdFN0cmVhbXNSZXF1ZXN0'
+        'GiEubGFyay5jaGF0LnYxLkxpc3RTdHJlYW1zUmVzcG9uc2UiN5r/GgCC0+STAi0SKy92MS9jb2'
+        '52ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L3N0cmVhbXMShgEKCUdldFN0cmVhbRIeLmxh'
+        'cmsuY2hhdC52MS5HZXRTdHJlYW1SZXF1ZXN0GhQubGFyay5jaGF0LnYxLlN0cmVhbSJDmv8aAI'
+        'LT5JMCORI3L3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlvbl9pZH0vc3RyZWFtcy97c3Ry'
+        'ZWFtX2lkfQ==');

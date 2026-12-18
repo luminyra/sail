@@ -435,5 +435,203 @@ class ChangeNotice extends $pb.GeneratedMessage {
   void clearType() => $_clearField(2);
 }
 
+/// StreamDelta is the payload of COMMAND_STREAM_DELTA, sent to the members'
+/// connected devices, but the appending session, in groups up to
+/// delivery.full_push_limit members. It is not stored: a device that sees
+/// index skip, or that connects mid-stream, reads the stream with GetStream
+/// or ListStreams.
+class StreamDelta extends $pb.GeneratedMessage {
+  factory StreamDelta({
+    $fixnum.Int64? conversationId,
+    $fixnum.Int64? streamId,
+    $core.String? senderId,
+    $core.int? index,
+    $core.String? text,
+    $core.bool? replace,
+    $1.Timestamp? expireTime,
+  }) {
+    final result = StreamDelta._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (streamId != null) result.streamId = streamId;
+    if (senderId != null) result.senderId = senderId;
+    if (index != null) result.index = index;
+    if (text != null) result.text = text;
+    if (replace != null) result.replace = replace;
+    if (expireTime != null) result.expireTime = expireTime;
+    return result;
+  }
+
+  StreamDelta._();
+
+  factory StreamDelta.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      StreamDelta()..mergeFromBuffer(data, registry);
+  factory StreamDelta.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      StreamDelta()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'StreamDelta',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: StreamDelta.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aInt64(2, _omitFieldNames ? '' : 'streamId')
+    ..aOS(3, _omitFieldNames ? '' : 'senderId')
+    ..aI(4, _omitFieldNames ? '' : 'index')
+    ..aOS(5, _omitFieldNames ? '' : 'text')
+    ..aOB(6, _omitFieldNames ? '' : 'replace')
+    ..aOM<$1.Timestamp>(7, _omitFieldNames ? '' : 'expireTime',
+        subBuilder: $1.Timestamp.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  StreamDelta clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  StreamDelta copyWith(void Function(StreamDelta) updates) =>
+      super.copyWith((message) => updates(message as StreamDelta)) as StreamDelta;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use StreamDelta() / StreamDelta.new instead')
+  static StreamDelta create() => StreamDelta._();
+  static $pb.GeneratedMessage $_createMessage() => StreamDelta._();
+  @$core.override
+  StreamDelta createEmptyInstance() => StreamDelta._();
+  @$core.pragma('dart2js:noInline')
+  static StreamDelta getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<StreamDelta>(StreamDelta.$_createMessage);
+  static StreamDelta? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get streamId => $_getI64(1);
+  @$pb.TagNumber(2)
+  set streamId($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasStreamId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearStreamId() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get senderId => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set senderId($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasSenderId() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearSenderId() => $_clearField(3);
+
+  /// The index of the append; the stream's next_index is index + 1.
+  @$pb.TagNumber(4)
+  $core.int get index => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set index($core.int value) => $_setSignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasIndex() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearIndex() => $_clearField(4);
+
+  /// The piece appended, to add to the end of the text the device has, or,
+  /// with replace, the whole text, which the word filter rewrote.
+  @$pb.TagNumber(5)
+  $core.String get text => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set text($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasText() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearText() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.bool get replace => $_getBF(5);
+  @$pb.TagNumber(6)
+  set replace($core.bool value) => $_setBool(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasReplace() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearReplace() => $_clearField(6);
+
+  /// When lark ends the stream unless the sender appends again.
+  @$pb.TagNumber(7)
+  $1.Timestamp get expireTime => $_getN(6);
+  @$pb.TagNumber(7)
+  set expireTime($1.Timestamp value) => $_setField(7, value);
+  @$pb.TagNumber(7)
+  $core.bool hasExpireTime() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearExpireTime() => $_clearField(7);
+  @$pb.TagNumber(7)
+  $1.Timestamp ensureExpireTime() => $_ensure(6);
+}
+
+/// StreamNotice is the payload of COMMAND_STREAM_NOTICE: a stream started,
+/// with state ACTIVE and no text yet, or ended, FINISHED with the seq of
+/// its message, which follows as a MessagePush or ConversationNotice, or
+/// ABORTED, EXPIRED or REJECTED, when the device drops it.
+class StreamNotice extends $pb.GeneratedMessage {
+  factory StreamNotice({
+    $0.Stream? stream,
+  }) {
+    final result = StreamNotice._();
+    if (stream != null) result.stream = stream;
+    return result;
+  }
+
+  StreamNotice._();
+
+  factory StreamNotice.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      StreamNotice()..mergeFromBuffer(data, registry);
+  factory StreamNotice.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      StreamNotice()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'StreamNotice',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: StreamNotice.$_createMessage)
+    ..aOM<$0.Stream>(1, _omitFieldNames ? '' : 'stream', subBuilder: $0.Stream.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  StreamNotice clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  StreamNotice copyWith(void Function(StreamNotice) updates) =>
+      super.copyWith((message) => updates(message as StreamNotice)) as StreamNotice;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use StreamNotice() / StreamNotice.new instead')
+  static StreamNotice create() => StreamNotice._();
+  static $pb.GeneratedMessage $_createMessage() => StreamNotice._();
+  @$core.override
+  StreamNotice createEmptyInstance() => StreamNotice._();
+  @$core.pragma('dart2js:noInline')
+  static StreamNotice getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<StreamNotice>(StreamNotice.$_createMessage);
+  static StreamNotice? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $0.Stream get stream => $_getN(0);
+  @$pb.TagNumber(1)
+  set stream($0.Stream value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasStream() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearStream() => $_clearField(1);
+  @$pb.TagNumber(1)
+  $0.Stream ensureStream() => $_ensure(0);
+}
+
 const $core.bool _omitFieldNames = $core.bool.fromEnvironment('protobuf.omit_field_names');
 const $core.bool _omitMessageNames = $core.bool.fromEnvironment('protobuf.omit_message_names');

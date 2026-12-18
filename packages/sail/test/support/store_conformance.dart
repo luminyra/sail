@@ -45,6 +45,34 @@ void storeConformance(Future<Store> Function() open, {Future<Store> Function(Sto
     expect(await store.conversation(Int64(9)), isNull);
   });
 
+  test('attributes are kept and looked up', () async {
+    await store.putConversation(conv(1, 10)..attributes.addAll({'agent': 'helper', 'topic': 'x'}));
+    await store.putConversation(conv(2, 30)..attributes['agent'] = 'helper');
+    await store.putConversation(conv(3, 20)..attributes['agent'] = 'other');
+    expect((await store.conversation(Int64(1)))!.attributes, {'agent': 'helper', 'topic': 'x'});
+    expect(
+      (await store.conversationsWithAttribute(
+        'agent',
+        'helper',
+      )).map((c) => c.conversationId.toInt()),
+      [2, 1],
+    );
+    // Replacing the conversation replaces its attributes.
+    await store.putConversation(conv(2, 30));
+    expect(
+      (await store.conversationsWithAttribute(
+        'agent',
+        'helper',
+      )).map((c) => c.conversationId.toInt()),
+      [1],
+    );
+    expect(await store.conversationsWithAttribute('topic', 'y'), isEmpty);
+    await store.deleteConversation(Int64(1));
+    expect(await store.conversationsWithAttribute('agent', 'helper'), isEmpty);
+    await store.clear();
+    expect(await store.conversationsWithAttribute('agent', 'other'), isEmpty);
+  });
+
   test('returned objects are copies', () async {
     await store.putConversation(conv(1, 10));
     (await store.conversation(Int64(1)))!.name = 'changed';
@@ -122,7 +150,7 @@ void storeConformance(Future<Store> Function() open, {Future<Store> Function(Sto
   if (reopen != null) {
     test('survives a restart', () async {
       await store.setCursor('c9');
-      await store.putConversation(conv(1, 1));
+      await store.putConversation(conv(1, 1)..attributes['agent'] = 'helper');
       await store.putMessages([msg(1, 1)]);
       await store.setSyncedSeq(Int64(1), Int64(1));
       await store.putPending(
@@ -134,6 +162,7 @@ void storeConformance(Future<Store> Function() open, {Future<Store> Function(Sto
       final again = await reopen(store);
       expect(await again.cursor(), 'c9');
       expect((await again.conversation(Int64(1)))!.name, 'c1');
+      expect((await again.conversationsWithAttribute('agent', 'helper')).single.name, 'c1');
       expect((await again.message(Int64(1), Int64(1)))!.text, 'm1');
       expect(await again.syncedSeq(Int64(1)), Int64(1));
       expect((await again.outbox()).single.request.text, 'queued');

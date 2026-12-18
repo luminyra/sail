@@ -43,11 +43,23 @@ const Command$json = {
     {'1': 'COMMAND_TRANSFER_OWNERSHIP', '2': 65557},
     {'1': 'COMMAND_CREATE_UPLOAD', '2': 65558},
     {'1': 'COMMAND_GET_DOWNLOAD_URL', '2': 65559},
+    {'1': 'COMMAND_SET_MEMBER_SILENCE', '2': 65560},
+    {'1': 'COMMAND_SET_GROUP_SILENCE', '2': 65561},
+    {'1': 'COMMAND_CLEAR_HISTORY', '2': 65562},
+    {'1': 'COMMAND_SET_PINNED', '2': 65563},
+    {'1': 'COMMAND_START_STREAM', '2': 65564},
+    {'1': 'COMMAND_APPEND_STREAM', '2': 65565},
+    {'1': 'COMMAND_FINISH_STREAM', '2': 65566},
+    {'1': 'COMMAND_ABORT_STREAM', '2': 65567},
+    {'1': 'COMMAND_LIST_STREAMS', '2': 65568},
+    {'1': 'COMMAND_GET_STREAM', '2': 65569},
     {'1': 'COMMAND_MESSAGE_PUSH', '2': 98305},
     {'1': 'COMMAND_CONVERSATION_NOTICE', '2': 98306},
     {'1': 'COMMAND_READ_RECEIPT', '2': 98307},
     {'1': 'COMMAND_TYPING_NOTICE', '2': 98308},
     {'1': 'COMMAND_CHANGE_NOTICE', '2': 98309},
+    {'1': 'COMMAND_STREAM_DELTA', '2': 98310},
+    {'1': 'COMMAND_STREAM_NOTICE', '2': 98311},
   ],
 };
 
@@ -65,10 +77,16 @@ final $typed_data.Uint8List commandDescriptor = $convert
         'NPTU1BTkRfQUREX01FTUJFUlMQkYAEEhsKFUNPTU1BTkRfUkVNT1ZFX01FTUJFUhCSgAQSIAoa'
         'Q09NTUFORF9MRUFWRV9DT05WRVJTQVRJT04Qk4AEEh0KF0NPTU1BTkRfU0VUX01FTUJFUl9ST0'
         'xFEJSABBIgChpDT01NQU5EX1RSQU5TRkVSX09XTkVSU0hJUBCVgAQSGwoVQ09NTUFORF9DUkVB'
-        'VEVfVVBMT0FEEJaABBIeChhDT01NQU5EX0dFVF9ET1dOTE9BRF9VUkwQl4AEEhoKFENPTU1BTk'
-        'RfTUVTU0FHRV9QVVNIEIGABhIhChtDT01NQU5EX0NPTlZFUlNBVElPTl9OT1RJQ0UQgoAGEhoK'
-        'FENPTU1BTkRfUkVBRF9SRUNFSVBUEIOABhIbChVDT01NQU5EX1RZUElOR19OT1RJQ0UQhIAGEh'
-        'sKFUNPTU1BTkRfQ0hBTkdFX05PVElDRRCFgAY=');
+        'VEVfVVBMT0FEEJaABBIeChhDT01NQU5EX0dFVF9ET1dOTE9BRF9VUkwQl4AEEiAKGkNPTU1BTk'
+        'RfU0VUX01FTUJFUl9TSUxFTkNFEJiABBIfChlDT01NQU5EX1NFVF9HUk9VUF9TSUxFTkNFEJmA'
+        'BBIbChVDT01NQU5EX0NMRUFSX0hJU1RPUlkQmoAEEhgKEkNPTU1BTkRfU0VUX1BJTk5FRBCbgA'
+        'QSGgoUQ09NTUFORF9TVEFSVF9TVFJFQU0QnIAEEhsKFUNPTU1BTkRfQVBQRU5EX1NUUkVBTRCd'
+        'gAQSGwoVQ09NTUFORF9GSU5JU0hfU1RSRUFNEJ6ABBIaChRDT01NQU5EX0FCT1JUX1NUUkVBTR'
+        'CfgAQSGgoUQ09NTUFORF9MSVNUX1NUUkVBTVMQoIAEEhgKEkNPTU1BTkRfR0VUX1NUUkVBTRCh'
+        'gAQSGgoUQ09NTUFORF9NRVNTQUdFX1BVU0gQgYAGEiEKG0NPTU1BTkRfQ09OVkVSU0FUSU9OX0'
+        '5PVElDRRCCgAYSGgoUQ09NTUFORF9SRUFEX1JFQ0VJUFQQg4AGEhsKFUNPTU1BTkRfVFlQSU5H'
+        'X05PVElDRRCEgAYSGwoVQ09NTUFORF9DSEFOR0VfTk9USUNFEIWABhIaChRDT01NQU5EX1NUUk'
+        'VBTV9ERUxUQRCGgAYSGwoVQ09NTUFORF9TVFJFQU1fTk9USUNFEIeABg==');
 
 @$core.Deprecated('Use messagePushDescriptor instead')
 const MessagePush$json = {
@@ -169,3 +187,45 @@ const ChangeNotice$json = {
 final $typed_data.Uint8List changeNoticeDescriptor = $convert
     .base64Decode('CgxDaGFuZ2VOb3RpY2USJwoPY29udmVyc2F0aW9uX2lkGAEgASgDUg5jb252ZXJzYXRpb25JZB'
         'IsCgR0eXBlGAIgASgOMhgubGFyay5jaGF0LnYxLkNoYW5nZVR5cGVSBHR5cGU=');
+
+@$core.Deprecated('Use streamDeltaDescriptor instead')
+const StreamDelta$json = {
+  '1': 'StreamDelta',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'stream_id', '3': 2, '4': 1, '5': 3, '10': 'streamId'},
+    {'1': 'sender_id', '3': 3, '4': 1, '5': 9, '10': 'senderId'},
+    {'1': 'index', '3': 4, '4': 1, '5': 5, '10': 'index'},
+    {'1': 'text', '3': 5, '4': 1, '5': 9, '10': 'text'},
+    {'1': 'replace', '3': 6, '4': 1, '5': 8, '10': 'replace'},
+    {
+      '1': 'expire_time',
+      '3': 7,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'expireTime'
+    },
+  ],
+};
+
+/// Descriptor for `StreamDelta`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List streamDeltaDescriptor = $convert
+    .base64Decode('CgtTdHJlYW1EZWx0YRInCg9jb252ZXJzYXRpb25faWQYASABKANSDmNvbnZlcnNhdGlvbklkEh'
+        'sKCXN0cmVhbV9pZBgCIAEoA1IIc3RyZWFtSWQSGwoJc2VuZGVyX2lkGAMgASgJUghzZW5kZXJJ'
+        'ZBIUCgVpbmRleBgEIAEoBVIFaW5kZXgSEgoEdGV4dBgFIAEoCVIEdGV4dBIYCgdyZXBsYWNlGA'
+        'YgASgIUgdyZXBsYWNlEjsKC2V4cGlyZV90aW1lGAcgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRp'
+        'bWVzdGFtcFIKZXhwaXJlVGltZQ==');
+
+@$core.Deprecated('Use streamNoticeDescriptor instead')
+const StreamNotice$json = {
+  '1': 'StreamNotice',
+  '2': [
+    {'1': 'stream', '3': 1, '4': 1, '5': 11, '6': '.lark.chat.v1.Stream', '10': 'stream'},
+  ],
+};
+
+/// Descriptor for `StreamNotice`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List streamNoticeDescriptor = $convert
+    .base64Decode('CgxTdHJlYW1Ob3RpY2USLAoGc3RyZWFtGAEgASgLMhQubGFyay5jaGF0LnYxLlN0cmVhbVIGc3'
+        'RyZWFt');

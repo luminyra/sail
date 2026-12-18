@@ -216,4 +216,54 @@ void main() {
     await bob.signOut();
     await cy.signOut();
   });
+
+  test('a stream grows on the other device and its message replaces it', () async {
+    final ada = await signUp('gus$run');
+    final bob = await signUp('hal$run', pier: 'SAIL_E2E_PIER_WS');
+    await ada.start();
+    await bob.start();
+    final conv = await ada.lark.createDirectConversation(bob.userId!);
+    final id = conv.conversationId;
+    await ada.sync.sendText(id, 'question');
+    await eventually(() async => (await texts(bob, id)).contains('question'), 'bob syncs');
+    await bob.sync.openConversation(id);
+
+    final w = await StreamWriter.start(ada.lark, id, clientMsgId: 'stream-$run');
+    await w.append('Hello');
+    await w.append(', bob');
+    await eventually(
+      () async => bob.sync.streams(id).singleOrNull?.text == 'Hello, bob',
+      'bob watches it grow',
+    );
+    expect(bob.sync.streams(id).single.senderId, ada.userId);
+    expect(bob.isMachine(ada.userId!), isFalse);
+
+    // A retried piece lands once.
+    await ada.lark.appendStream(id, w.streamId, 1, ', bob');
+    expect((await ada.lark.getStream(id, w.streamId)).text, 'Hello, bob');
+    await expectLater(
+      ada.lark.appendStream(id, w.streamId, 5, 'skip'),
+      throwsA(isA<SailException>().having((e) => e.code, 'code', StreamErrors.outOfOrder)),
+    );
+
+    final m = await w.finish();
+    expect(m.streamId, w.streamId);
+    await eventually(
+      () async => bob.sync.streams(id).isEmpty && (await texts(bob, id)).last == 'Hello, bob',
+      'the message replaces the stream',
+    );
+    final stored = (await bob.store.messages(id)).last;
+    expect(stored.streamId, w.streamId);
+
+    // An aborted stream leaves nothing behind.
+    final w2 = await StreamWriter.start(ada.lark, id);
+    await w2.append('never mind');
+    await eventually(() async => bob.sync.streams(id).isNotEmpty, 'bob sees the second');
+    await w2.abort();
+    await eventually(() async => bob.sync.streams(id).isEmpty, 'the aborted one goes');
+    expect((await ada.lark.listStreams(id)), isEmpty);
+
+    await ada.signOut();
+    await bob.signOut();
+  });
 }

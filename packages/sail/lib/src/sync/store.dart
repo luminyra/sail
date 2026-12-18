@@ -42,7 +42,7 @@ abstract interface class Store {
   /// Saves the sync cursor; null forgets it.
   Future<void> setCursor(String? cursor);
 
-  /// Adds or replaces a conversation.
+  /// Adds or replaces a conversation, with its attributes.
   Future<void> putConversation(Conversation conversation);
 
   /// Returns a conversation, or null.
@@ -50,6 +50,11 @@ abstract interface class Store {
 
   /// Returns every conversation, the most recently updated first.
   Future<List<Conversation>> conversations();
+
+  /// Returns the conversations whose attribute [key] is [value], the most
+  /// recently updated first: the stored side of ListConversations'
+  /// attribute filter, for lists that work offline.
+  Future<List<Conversation>> conversationsWithAttribute(String key, String value);
 
   /// Removes a conversation with its messages.
   Future<void> deleteConversation(Int64 id);

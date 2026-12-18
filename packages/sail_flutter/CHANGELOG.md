@@ -1,3 +1,7 @@
+## 0.4.0
+
+- `LiveStreamsNotifier`: a conversation's streaming messages as a `ValueListenable`. The example shows them and marks machines.
+
 ## 0.3.0
 
 - Requires sail 0.3.0.

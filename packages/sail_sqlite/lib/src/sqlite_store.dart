@@ -32,6 +32,40 @@ CREATE TABLE IF NOT EXISTS sail_outbox (
 CREATE INDEX IF NOT EXISTS sail_outbox_created ON sail_outbox (created_us, client_msg_id);
 ''';
 
+/// The migrations after [_schema], in order: the schema's version, kept in
+/// `sail_meta` under `schema`, is how many have run.
+const _migrations = <void Function(Database)>[_addAttributes];
+
+/// Version 1: conversations' attributes, indexed for
+/// [SqliteStore.conversationsWithAttribute], filled from the conversations
+/// already stored.
+void _addAttributes(Database db) {
+  db.execute('''
+CREATE TABLE IF NOT EXISTS sail_attributes (
+  conversation_id INTEGER NOT NULL,
+  key TEXT NOT NULL,
+  value TEXT NOT NULL,
+  PRIMARY KEY (conversation_id, key)
+) WITHOUT ROWID;
+CREATE INDEX IF NOT EXISTS sail_attributes_key_value ON sail_attributes (key, value);
+''');
+  for (final r in db.select('SELECT data FROM sail_conversations')) {
+    _putAttributes(db, Conversation.fromBuffer(r['data'] as List<int>));
+  }
+}
+
+void _putAttributes(Database db, Conversation c) {
+  final id = c.conversationId.toInt();
+  db.execute('DELETE FROM sail_attributes WHERE conversation_id = ?', [id]);
+  for (final e in c.attributes.entries) {
+    db.execute('INSERT INTO sail_attributes (conversation_id, key, value) VALUES (?, ?, ?)', [
+      id,
+      e.key,
+      e.value,
+    ]);
+  }
+}
+
 /// A [Store] in a SQLite database: a file on native platforms, as
 /// `SqliteStore.open('chat.db')`, or any [Database] of package:sqlite3,
 /// such as one in memory or, on the web, in IndexedDB through sqlite3's
@@ -39,13 +73,40 @@ CREATE INDEX IF NOT EXISTS sail_outbox_created ON sail_outbox (created_us, clien
 ///
 /// Conversations and messages are kept as their protobuf encoding, keyed by
 /// what sail looks them up by, so that lark's new fields survive without a
-/// schema change. The tables are prefixed `sail_`, so the database can hold
-/// the app's own tables too.
+/// schema change. Their attributes are also kept in a table of their own,
+/// for [conversationsWithAttribute]. The tables are prefixed `sail_`, so
+/// the database can hold the app's own tables too.
+///
+/// Opening a database of an older sail migrates it; the schema's version is
+/// in `sail_meta` under `schema`.
 class SqliteStore implements Store {
-  /// Uses [db], creating sail's tables if missing.
+  /// Uses [db], creating sail's tables if missing and migrating those of an
+  /// older sail.
   SqliteStore(this.db) {
     db.execute('PRAGMA journal_mode = WAL');
     db.execute(_schema);
+    _migrate();
+  }
+
+  /// The schema version this store writes.
+  static int get schemaVersion => _migrations.length;
+
+  void _migrate() {
+    _tx(() {
+      final r = db.select("SELECT value FROM sail_meta WHERE key = 'schema'");
+      final from = r.isEmpty ? 0 : int.parse(r.first['value'] as String);
+      if (from > _migrations.length) {
+        throw StateError('the database has sail schema $from, newer than this sail\'s');
+      }
+      for (var v = from; v < _migrations.length; v++) {
+        _migrations[v](db);
+      }
+      db.execute(
+        "INSERT INTO sail_meta (key, value) VALUES ('schema', ?) "
+        'ON CONFLICT (key) DO UPDATE SET value = excluded.value',
+        ['${_migrations.length}'],
+      );
+    });
   }
 
   /// Opens or creates the database file at [path].
@@ -80,7 +141,7 @@ class SqliteStore implements Store {
   }
 
   @override
-  Future<void> putConversation(Conversation conversation) async {
+  Future<void> putConversation(Conversation conversation) async => _tx(() {
     db.execute(
       'INSERT INTO sail_conversations (id, update_seconds, update_nanos, data) VALUES (?, ?, ?, ?) '
       'ON CONFLICT (id) DO UPDATE SET update_seconds = excluded.update_seconds, '
@@ -92,7 +153,8 @@ class SqliteStore implements Store {
         conversation.writeToBuffer(),
       ],
     );
-  }
+    _putAttributes(db, conversation);
+  });
 
   @override
   Future<Conversation?> conversation(Int64 id) async {
@@ -109,9 +171,21 @@ class SqliteStore implements Store {
   ];
 
   @override
+  Future<List<Conversation>> conversationsWithAttribute(String key, String value) async => [
+    for (final r in db.select(
+      'SELECT c.data FROM sail_conversations c '
+      'JOIN sail_attributes a ON a.conversation_id = c.id AND a.key = ? AND a.value = ? '
+      'ORDER BY c.update_seconds DESC, c.update_nanos DESC, c.id DESC',
+      [key, value],
+    ))
+      Conversation.fromBuffer(r['data'] as List<int>),
+  ];
+
+  @override
   Future<void> deleteConversation(Int64 id) async {
     _tx(() {
       db.execute('DELETE FROM sail_conversations WHERE id = ?', [id.toInt()]);
+      db.execute('DELETE FROM sail_attributes WHERE conversation_id = ?', [id.toInt()]);
       db.execute('DELETE FROM sail_messages WHERE conversation_id = ?', [id.toInt()]);
       db.execute('DELETE FROM sail_synced WHERE conversation_id = ?', [id.toInt()]);
     });
@@ -207,9 +281,10 @@ class SqliteStore implements Store {
   @override
   Future<void> clear() async {
     _tx(() {
+      db.execute("DELETE FROM sail_meta WHERE key <> 'schema'");
       for (final t in [
-        'sail_meta',
         'sail_conversations',
+        'sail_attributes',
         'sail_synced',
         'sail_messages',
         'sail_outbox',

@@ -112,6 +112,46 @@ class Command extends $pb.ProtobufEnum {
   static const Command COMMAND_GET_DOWNLOAD_URL =
       Command._(65559, _omitEnumNames ? '' : 'COMMAND_GET_DOWNLOAD_URL');
 
+  /// SetMemberSilenceRequest, answered with SetMemberSilenceResponse.
+  static const Command COMMAND_SET_MEMBER_SILENCE =
+      Command._(65560, _omitEnumNames ? '' : 'COMMAND_SET_MEMBER_SILENCE');
+
+  /// SetGroupSilenceRequest, answered with Conversation.
+  static const Command COMMAND_SET_GROUP_SILENCE =
+      Command._(65561, _omitEnumNames ? '' : 'COMMAND_SET_GROUP_SILENCE');
+
+  /// ClearHistoryRequest, answered with ClearHistoryResponse.
+  static const Command COMMAND_CLEAR_HISTORY =
+      Command._(65562, _omitEnumNames ? '' : 'COMMAND_CLEAR_HISTORY');
+
+  /// SetPinnedRequest, answered with SetPinnedResponse.
+  static const Command COMMAND_SET_PINNED =
+      Command._(65563, _omitEnumNames ? '' : 'COMMAND_SET_PINNED');
+
+  /// StartStreamRequest, answered with StartStreamResponse.
+  static const Command COMMAND_START_STREAM =
+      Command._(65564, _omitEnumNames ? '' : 'COMMAND_START_STREAM');
+
+  /// AppendStreamRequest, answered with AppendStreamResponse.
+  static const Command COMMAND_APPEND_STREAM =
+      Command._(65565, _omitEnumNames ? '' : 'COMMAND_APPEND_STREAM');
+
+  /// FinishStreamRequest, answered with FinishStreamResponse.
+  static const Command COMMAND_FINISH_STREAM =
+      Command._(65566, _omitEnumNames ? '' : 'COMMAND_FINISH_STREAM');
+
+  /// AbortStreamRequest, answered with Stream.
+  static const Command COMMAND_ABORT_STREAM =
+      Command._(65567, _omitEnumNames ? '' : 'COMMAND_ABORT_STREAM');
+
+  /// ListStreamsRequest, answered with ListStreamsResponse.
+  static const Command COMMAND_LIST_STREAMS =
+      Command._(65568, _omitEnumNames ? '' : 'COMMAND_LIST_STREAMS');
+
+  /// GetStreamRequest, answered with Stream.
+  static const Command COMMAND_GET_STREAM =
+      Command._(65569, _omitEnumNames ? '' : 'COMMAND_GET_STREAM');
+
   /// MessagePush: a message or event of a conversation, with its seq.
   static const Command COMMAND_MESSAGE_PUSH =
       Command._(98305, _omitEnumNames ? '' : 'COMMAND_MESSAGE_PUSH');
@@ -131,6 +171,14 @@ class Command extends $pb.ProtobufEnum {
   /// ChangeNotice: the user's change log grew; call Sync.
   static const Command COMMAND_CHANGE_NOTICE =
       Command._(98309, _omitEnumNames ? '' : 'COMMAND_CHANGE_NOTICE');
+
+  /// StreamDelta: a stream's text grew, or the word filter rewrote it.
+  static const Command COMMAND_STREAM_DELTA =
+      Command._(98310, _omitEnumNames ? '' : 'COMMAND_STREAM_DELTA');
+
+  /// StreamNotice: a stream started or ended.
+  static const Command COMMAND_STREAM_NOTICE =
+      Command._(98311, _omitEnumNames ? '' : 'COMMAND_STREAM_NOTICE');
 
   static const $core.List<Command> values = <Command>[
     COMMAND_UNSPECIFIED,
@@ -157,11 +205,23 @@ class Command extends $pb.ProtobufEnum {
     COMMAND_TRANSFER_OWNERSHIP,
     COMMAND_CREATE_UPLOAD,
     COMMAND_GET_DOWNLOAD_URL,
+    COMMAND_SET_MEMBER_SILENCE,
+    COMMAND_SET_GROUP_SILENCE,
+    COMMAND_CLEAR_HISTORY,
+    COMMAND_SET_PINNED,
+    COMMAND_START_STREAM,
+    COMMAND_APPEND_STREAM,
+    COMMAND_FINISH_STREAM,
+    COMMAND_ABORT_STREAM,
+    COMMAND_LIST_STREAMS,
+    COMMAND_GET_STREAM,
     COMMAND_MESSAGE_PUSH,
     COMMAND_CONVERSATION_NOTICE,
     COMMAND_READ_RECEIPT,
     COMMAND_TYPING_NOTICE,
     COMMAND_CHANGE_NOTICE,
+    COMMAND_STREAM_DELTA,
+    COMMAND_STREAM_NOTICE,
   ];
 
   static final $core.Map<$core.int, Command> _byValue = $pb.ProtobufEnum.initByValue(values);

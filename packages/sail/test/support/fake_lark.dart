@@ -21,6 +21,7 @@ class _Conv {
   final Set<String> members;
   final String name;
   final messages = <Message>[];
+  final attributes = <String, String>{};
   final byClientId = <String, Message>{};
   final readSeq = <String, Int64>{};
   int activity = 0;
@@ -56,6 +57,25 @@ class FakeLark {
 
   /// The uploads lark presigned, by key.
   final uploads = <String, CreateUploadRequest>{};
+
+  /// Streams, by ID.
+  final streams = <Int64, LarkStream>{};
+
+  /// Deltas to leave undelivered, as frames are at most once.
+  int dropDeltas = 0;
+
+  /// Groups with more members get no deltas, as lark's
+  /// delivery.full_push_limit.
+  int fullPushLimit = 100;
+
+  /// Appends that lark applies but whose answer is lost, once each.
+  int loseAppendAnswers = 0;
+
+  /// How many AppendStream calls lark answered or lost.
+  int appends = 0;
+
+  /// The ListStreams calls, by conversation.
+  final listedStreams = <Int64>[];
 
   Int64 createDirect(String a, String b) {
     for (final c in _convs.values) {
@@ -126,9 +146,6 @@ class FakeLark {
     final dup = c.byClientId[key];
     if (dup != null) return SendMessageResponse(message: dup, duplicate: true);
     final m = Message(
-      messageId: _id(),
-      conversationId: id,
-      seq: c.maxSeq + 1,
       senderId: user,
       kind: req.kind,
       clientMsgId: req.clientMsgId,
@@ -138,8 +155,23 @@ class FakeLark {
       replyToSeq: req.replyToSeq,
       createTime: Timestamp.fromDateTime(DateTime.now().toUtc()),
     );
+    return _postNamed(c, m, user: user, key: key, push: push, session: session);
+  }
+
+  SendMessageResponse _postNamed(
+    _Conv c,
+    Message m, {
+    String? user,
+    String? key,
+    bool push = true,
+    String? session,
+  }) {
+    m
+      ..messageId = _id()
+      ..seq = c.maxSeq + 1
+      ..conversationId = c.id;
     c.messages.add(m);
-    c.byClientId[key] = m;
+    if (key != null) c.byClientId[key] = m;
     c.activity = ++_clock;
     c.updated = DateTime.now().toUtc();
     stored++;
@@ -154,6 +186,186 @@ class FakeLark {
       }
     }
     return SendMessageResponse(message: m);
+  }
+
+  /// What AdminService.SetConversationAttributes does: replaces the
+  /// attributes and posts an ATTRIBUTES_CHANGED system message.
+  Message setAttributes(Int64 conv, Map<String, String> attributes, {bool push = true}) {
+    final c = _convs[conv]!;
+    c.attributes
+      ..clear()
+      ..addAll(attributes);
+    return _postNamed(
+      c,
+      Message(
+        kind: MessageKind.MESSAGE_KIND_SYSTEM,
+        system: SystemEvent(
+          type: SystemEventType.SYSTEM_EVENT_TYPE_ATTRIBUTES_CHANGED,
+          attributes: attributes.entries,
+        ),
+        createTime: Timestamp.fromDateTime(DateTime.now().toUtc()),
+      ),
+      push: push,
+    ).message;
+  }
+
+  void _toMembers(_Conv c, int command, GeneratedMessage payload, String user, String? session) {
+    for (final u in c.members) {
+      deliver?.call(u, command, payload.writeToBuffer(), exceptSession: u == user ? session : null);
+    }
+  }
+
+  LarkStream _ownStream(String user, Int64 conv, Int64 id) {
+    _member(user, conv);
+    final s = streams[id];
+    if (s == null || s.conversationId != conv || s.senderId != user) {
+      throw LarkError('LARK_STREAM_NOT_FOUND', 404);
+    }
+    return s;
+  }
+
+  void _notice(_Conv c, LarkStream s, String user, String? session) =>
+      _toMembers(c, 0x00018007, StreamNotice(stream: s.deepCopy()..text = ''), user, session);
+
+  StartStreamResponse startStream(String user, StartStreamRequest req, {String? session}) {
+    final c = _member(user, req.conversationId);
+    for (final s in streams.values) {
+      if (s.senderId == user && s.clientMsgId == req.clientMsgId) {
+        return StartStreamResponse(stream: s.deepCopy(), duplicate: true);
+      }
+    }
+    final s = LarkStream(
+      streamId: _id(),
+      conversationId: c.id,
+      senderId: user,
+      clientMsgId: req.clientMsgId,
+      state: StreamState.STREAM_STATE_ACTIVE,
+      replyToSeq: req.replyToSeq,
+      mentions: req.mentions,
+      createTime: Timestamp.fromDateTime(DateTime.now().toUtc()),
+    );
+    streams[s.streamId] = s;
+    _notice(c, s, user, session);
+    return StartStreamResponse(stream: s.deepCopy());
+  }
+
+  AppendStreamResponse appendStream(String user, AppendStreamRequest req, {String? session}) {
+    appends++;
+    final s = _ownStream(user, req.conversationId, req.streamId);
+    if (s.state != StreamState.STREAM_STATE_ACTIVE) throw LarkError('LARK_STREAM_ENDED');
+    if (req.index < s.nextIndex) {
+      if (loseAppendAnswers > 0) {
+        loseAppendAnswers--;
+        throw LarkError('UNAVAILABLE', 503);
+      }
+      return AppendStreamResponse(nextIndex: s.nextIndex, duplicate: true);
+    }
+    if (req.index > s.nextIndex) throw LarkError('LARK_STREAM_OUT_OF_ORDER', 409);
+    s
+      ..text += req.text
+      ..nextIndex += 1;
+    final c = _convs[s.conversationId]!;
+    if (dropDeltas > 0) {
+      dropDeltas--;
+    } else if (c.members.length <= fullPushLimit) {
+      _toMembers(
+        c,
+        0x00018006,
+        StreamDelta(
+          conversationId: c.id,
+          streamId: s.streamId,
+          senderId: user,
+          index: req.index,
+          text: req.text,
+        ),
+        user,
+        session,
+      );
+    }
+    if (loseAppendAnswers > 0) {
+      loseAppendAnswers--;
+      throw LarkError('UNAVAILABLE', 503);
+    }
+    return AppendStreamResponse(nextIndex: s.nextIndex);
+  }
+
+  FinishStreamResponse finishStream(String user, FinishStreamRequest req, {String? session}) {
+    final s = _ownStream(user, req.conversationId, req.streamId);
+    final c = _convs[s.conversationId]!;
+    if (s.state == StreamState.STREAM_STATE_FINISHED) {
+      return FinishStreamResponse(
+        message: c.messages.firstWhere((m) => m.seq == s.seq),
+        duplicate: true,
+      );
+    }
+    if (s.state != StreamState.STREAM_STATE_ACTIVE) throw LarkError('LARK_STREAM_ENDED');
+    if (req.nextIndex != s.nextIndex) throw LarkError('LARK_STREAM_OUT_OF_ORDER', 409);
+    final m = _postNamed(
+      c,
+      Message(
+        senderId: user,
+        kind: MessageKind.MESSAGE_KIND_TEXT,
+        clientMsgId: s.clientMsgId,
+        text: s.text,
+        mentions: s.mentions,
+        replyToSeq: s.replyToSeq,
+        streamId: s.streamId,
+        createTime: Timestamp.fromDateTime(DateTime.now().toUtc()),
+      ),
+      user: user,
+      key: '$user/${s.clientMsgId}',
+      push: c.members.length <= fullPushLimit,
+      session: session,
+    ).message;
+    if (c.members.length > fullPushLimit) {
+      _toMembers(
+        c,
+        0x00018002,
+        ConversationNotice(conversationId: c.id, maxSeq: m.seq),
+        user,
+        session,
+      );
+    }
+    s
+      ..state = StreamState.STREAM_STATE_FINISHED
+      ..seq = m.seq;
+    _notice(c, s, user, session);
+    return FinishStreamResponse(message: m);
+  }
+
+  LarkStream abortStream(String user, AbortStreamRequest req, {String? session}) {
+    final s = _ownStream(user, req.conversationId, req.streamId);
+    if (s.state != StreamState.STREAM_STATE_ACTIVE) throw LarkError('LARK_STREAM_ENDED');
+    s.state = StreamState.STREAM_STATE_ABORTED;
+    _notice(_convs[s.conversationId]!, s, user, session);
+    return s.deepCopy();
+  }
+
+  /// Ends a stream as lark's sweep does when it idles.
+  void expire(Int64 id) {
+    final s = streams[id]!..state = StreamState.STREAM_STATE_EXPIRED;
+    _notice(_convs[s.conversationId]!, s, s.senderId, null);
+  }
+
+  ListStreamsResponse listStreams(String user, ListStreamsRequest req) {
+    _member(user, req.conversationId);
+    listedStreams.add(req.conversationId);
+    return ListStreamsResponse(
+      streams: [
+        for (final s in streams.values)
+          if (s.conversationId == req.conversationId && s.state == StreamState.STREAM_STATE_ACTIVE)
+            s.deepCopy(),
+      ],
+    );
+  }
+
+  LarkStream getStream(String user, GetStreamRequest req) {
+    _member(user, req.conversationId);
+    final s = streams[req.streamId];
+    if (s == null || s.conversationId != req.conversationId) {
+      throw LarkError('LARK_STREAM_NOT_FOUND', 404);
+    }
+    return s.deepCopy();
   }
 
   _Conv _member(String user, Int64 id) {
@@ -172,6 +384,7 @@ class FakeLark {
       maxSeq: c.maxSeq,
       memberCount: c.members.length,
       updateTime: Timestamp.fromDateTime(c.updated),
+      attributes: c.attributes.entries,
       peerId: c.type == ConversationType.CONVERSATION_TYPE_DIRECT
           ? c.members.firstWhere((m) => m != user, orElse: () => user)
           : '',
@@ -214,6 +427,7 @@ class FakeLark {
             name: c.name,
             memberCount: c.members.length,
             updateTime: Timestamp.fromDateTime(c.updated),
+            attributes: c.attributes.entries,
           ),
     ];
     return SyncResponse(changes: changes, conversations: active, cursor: 'c$_clock');
@@ -243,6 +457,12 @@ class FakeLark {
         ),
         0x0001000a => conversation(user, GetConversationRequest.fromBuffer(payload).conversationId),
         0x00010016 => createUpload(user, CreateUploadRequest.fromBuffer(payload)),
+        0x0001001c => startStream(user, StartStreamRequest.fromBuffer(payload), session: session),
+        0x0001001d => appendStream(user, AppendStreamRequest.fromBuffer(payload), session: session),
+        0x0001001e => finishStream(user, FinishStreamRequest.fromBuffer(payload), session: session),
+        0x0001001f => abortStream(user, AbortStreamRequest.fromBuffer(payload), session: session),
+        0x00010020 => listStreams(user, ListStreamsRequest.fromBuffer(payload)),
+        0x00010021 => getStream(user, GetStreamRequest.fromBuffer(payload)),
         _ => throw LarkError('LARK_UNKNOWN_COMMAND'),
       };
     } on InvalidProtocolBufferException {
@@ -272,9 +492,13 @@ class FakeLark {
       final seg = path.split('/');
       GeneratedMessage out;
       if (r.method == 'GET' && path == '/v1/conversations') {
+        final q = r.url.queryParameters;
+        final key = q['attributeKey'] ?? '', value = q['attributeValue'] ?? '';
+        if (key.isEmpty != value.isEmpty) throw LarkError('INVALID_ARGUMENT');
         final list = [
           for (final c in _convs.values)
-            if (c.members.contains(user)) conversation(user, c.id),
+            if (c.members.contains(user) && (key.isEmpty || c.attributes[key] == value))
+              conversation(user, c.id),
         ];
         out = ListConversationsResponse(conversations: list);
       } else if (r.method == 'POST' && path == '/v1/conversations:direct') {
@@ -310,6 +534,8 @@ class FakeLark {
             ..mergeFromProto3Json(body)
             ..conversationId = Int64.parseInt(seg[3]),
         );
+      } else if (seg.length >= 5 && seg[4] == 'streams') {
+        out = _streamHttp(user, r.method, seg, body);
       } else if (r.method == 'POST' && path == '/v1/sync') {
         out = sync(user, SyncRequest()..mergeFromProto3Json(body));
       } else if (r.method == 'POST' && path.endsWith(':markRead')) {
@@ -327,6 +553,45 @@ class FakeLark {
       return _problem(e);
     }
   });
+
+  GeneratedMessage _streamHttp(
+    String user,
+    String method,
+    List<String> seg,
+    Map<String, Object?> body,
+  ) {
+    final conv = Int64.parseInt(seg[3]);
+    if (seg.length == 5) {
+      return method == 'GET'
+          ? listStreams(user, ListStreamsRequest(conversationId: conv))
+          : startStream(
+              user,
+              StartStreamRequest()
+                ..mergeFromProto3Json(body)
+                ..conversationId = conv,
+            );
+    }
+    final [id, verb] = seg[5].contains(':') ? seg[5].split(':') : [seg[5], ''];
+    final sid = Int64.parseInt(id);
+    return switch (verb) {
+      'append' => appendStream(
+        user,
+        AppendStreamRequest()
+          ..mergeFromProto3Json(body)
+          ..conversationId = conv
+          ..streamId = sid,
+      ),
+      'finish' => finishStream(
+        user,
+        FinishStreamRequest()
+          ..mergeFromProto3Json(body)
+          ..conversationId = conv
+          ..streamId = sid,
+      ),
+      'abort' => abortStream(user, AbortStreamRequest(conversationId: conv, streamId: sid)),
+      _ => getStream(user, GetStreamRequest(conversationId: conv, streamId: sid)),
+    };
+  }
 
   static http.Response _problem(LarkError e) => http.Response(
     jsonEncode({

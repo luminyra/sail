@@ -42,6 +42,30 @@ class Direction extends $pb.ProtobufEnum {
   const Direction._(super.value, super.name);
 }
 
+/// ConversationOrder is the order of ListConversations.
+class ConversationOrder extends $pb.ProtobufEnum {
+  /// The most recently updated first.
+  static const ConversationOrder CONVERSATION_ORDER_UNSPECIFIED =
+      ConversationOrder._(0, _omitEnumNames ? '' : 'CONVERSATION_ORDER_UNSPECIFIED');
+
+  /// The pinned first, the most recently pinned first, then the rest by
+  /// update. Its page tokens start with "p1." and serve this order alone.
+  static const ConversationOrder CONVERSATION_ORDER_PINNED_FIRST =
+      ConversationOrder._(1, _omitEnumNames ? '' : 'CONVERSATION_ORDER_PINNED_FIRST');
+
+  static const $core.List<ConversationOrder> values = <ConversationOrder>[
+    CONVERSATION_ORDER_UNSPECIFIED,
+    CONVERSATION_ORDER_PINNED_FIRST,
+  ];
+
+  static final $core.List<ConversationOrder?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 1);
+  static ConversationOrder? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const ConversationOrder._(super.value, super.name);
+}
+
 /// UploadMethod is how the client uploads.
 class UploadMethod extends $pb.ProtobufEnum {
   /// PUT.

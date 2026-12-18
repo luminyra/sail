@@ -1,3 +1,7 @@
+## 0.4.0
+
+- `conversationsWithAttribute`, on a new `sail_attributes` table. Opening a database of sail 0.3 migrates it; the schema's version is kept in `sail_meta`.
+
 ## 0.3.0
 
 - Requires sail 0.3.0.

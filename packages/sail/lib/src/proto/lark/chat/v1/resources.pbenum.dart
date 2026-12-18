@@ -160,6 +160,17 @@ class SystemEventType extends $pb.ProtobufEnum {
   static const SystemEventType SYSTEM_EVENT_TYPE_ROLE_CHANGED =
       SystemEventType._(7, _omitEnumNames ? '' : 'SYSTEM_EVENT_TYPE_ROLE_CHANGED');
 
+  /// actor_id, the owner, silenced the group, or let everyone speak again,
+  /// as silence_all says.
+  static const SystemEventType SYSTEM_EVENT_TYPE_SILENCE_CHANGED =
+      SystemEventType._(8, _omitEnumNames ? '' : 'SYSTEM_EVENT_TYPE_SILENCE_CHANGED');
+
+  /// The app's backend changed the conversation's attributes, which are
+  /// attributes after it. Sent in direct conversations too; it does not
+  /// count as unread.
+  static const SystemEventType SYSTEM_EVENT_TYPE_ATTRIBUTES_CHANGED =
+      SystemEventType._(9, _omitEnumNames ? '' : 'SYSTEM_EVENT_TYPE_ATTRIBUTES_CHANGED');
+
   static const $core.List<SystemEventType> values = <SystemEventType>[
     SYSTEM_EVENT_TYPE_UNSPECIFIED,
     SYSTEM_EVENT_TYPE_CREATED,
@@ -169,10 +180,12 @@ class SystemEventType extends $pb.ProtobufEnum {
     SYSTEM_EVENT_TYPE_UPDATED,
     SYSTEM_EVENT_TYPE_OWNER_CHANGED,
     SYSTEM_EVENT_TYPE_ROLE_CHANGED,
+    SYSTEM_EVENT_TYPE_SILENCE_CHANGED,
+    SYSTEM_EVENT_TYPE_ATTRIBUTES_CHANGED,
   ];
 
   static final $core.List<SystemEventType?> _byValue =
-      $pb.ProtobufEnum.$_initByValueList(values, 7);
+      $pb.ProtobufEnum.$_initByValueList(values, 9);
   static SystemEventType? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
@@ -217,6 +230,21 @@ class ChangeType extends $pb.ProtobufEnum {
   static const ChangeType CHANGE_TYPE_DISBANDED =
       ChangeType._(8, _omitEnumNames ? '' : 'CHANGE_TYPE_DISBANDED');
 
+  /// user_id was silenced until silence_until, or, with it unset, may speak
+  /// again. The member and the group's owner and admins get it.
+  static const ChangeType CHANGE_TYPE_SILENCED =
+      ChangeType._(9, _omitEnumNames ? '' : 'CHANGE_TYPE_SILENCED');
+
+  /// The user cleared their history of the conversation through
+  /// cleared_through, which also read it up to read_seq.
+  static const ChangeType CHANGE_TYPE_CLEARED =
+      ChangeType._(10, _omitEnumNames ? '' : 'CHANGE_TYPE_CLEARED');
+
+  /// The user pinned the conversation at pin_time, or unpinned it, with
+  /// pinned false.
+  static const ChangeType CHANGE_TYPE_PINNED =
+      ChangeType._(11, _omitEnumNames ? '' : 'CHANGE_TYPE_PINNED');
+
   static const $core.List<ChangeType> values = <ChangeType>[
     CHANGE_TYPE_UNSPECIFIED,
     CHANGE_TYPE_JOINED,
@@ -227,13 +255,58 @@ class ChangeType extends $pb.ProtobufEnum {
     CHANGE_TYPE_READ,
     CHANGE_TYPE_HIDDEN,
     CHANGE_TYPE_DISBANDED,
+    CHANGE_TYPE_SILENCED,
+    CHANGE_TYPE_CLEARED,
+    CHANGE_TYPE_PINNED,
   ];
 
-  static final $core.List<ChangeType?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 8);
+  static final $core.List<ChangeType?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 11);
   static ChangeType? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
   const ChangeType._(super.value, super.name);
+}
+
+/// StreamState says where a stream stands.
+class StreamState extends $pb.ProtobufEnum {
+  static const StreamState STREAM_STATE_UNSPECIFIED =
+      StreamState._(0, _omitEnumNames ? '' : 'STREAM_STATE_UNSPECIFIED');
+
+  /// The sender is still appending to it.
+  static const StreamState STREAM_STATE_ACTIVE =
+      StreamState._(1, _omitEnumNames ? '' : 'STREAM_STATE_ACTIVE');
+
+  /// The sender finished it: the message at seq holds its text.
+  static const StreamState STREAM_STATE_FINISHED =
+      StreamState._(2, _omitEnumNames ? '' : 'STREAM_STATE_FINISHED');
+
+  /// The sender aborted it; no message holds its text.
+  static const StreamState STREAM_STATE_ABORTED =
+      StreamState._(3, _omitEnumNames ? '' : 'STREAM_STATE_ABORTED');
+
+  /// The sender appended nothing for streams.idle_timeout, and lark ended
+  /// it without a message.
+  static const StreamState STREAM_STATE_EXPIRED =
+      StreamState._(4, _omitEnumNames ? '' : 'STREAM_STATE_EXPIRED');
+
+  /// The word filter refused its text, and lark ended it without a message.
+  static const StreamState STREAM_STATE_REJECTED =
+      StreamState._(5, _omitEnumNames ? '' : 'STREAM_STATE_REJECTED');
+
+  static const $core.List<StreamState> values = <StreamState>[
+    STREAM_STATE_UNSPECIFIED,
+    STREAM_STATE_ACTIVE,
+    STREAM_STATE_FINISHED,
+    STREAM_STATE_ABORTED,
+    STREAM_STATE_EXPIRED,
+    STREAM_STATE_REJECTED,
+  ];
+
+  static final $core.List<StreamState?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 5);
+  static StreamState? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const StreamState._(super.value, super.name);
 }
 
 const $core.bool _omitEnumNames = $core.bool.fromEnvironment('protobuf.omit_enum_names');

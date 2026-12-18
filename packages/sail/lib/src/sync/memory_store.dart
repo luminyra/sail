@@ -32,6 +32,16 @@ class MemoryStore implements Store {
   }
 
   @override
+  Future<List<Conversation>> conversationsWithAttribute(String key, String value) async {
+    final list = [
+      for (final c in _conversations.values)
+        if (c.attributes[key] == value) c.deepCopy(),
+    ];
+    list.sort(compareConversations);
+    return list;
+  }
+
+  @override
   Future<void> deleteConversation(Int64 id) async {
     _conversations.remove(id);
     _messages.remove(id);
