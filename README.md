@@ -1,4 +1,4 @@
-<img align="right" src="https://images.luminyra.dev/luminyra/github/sail/logo-v5.webp" alt="A paper sail with a coral pennant." width="96" height="96">
+<img align="right" src="https://images.luminyra.dev/luminyra/github/sail/logo-v5.webp" alt="A paper boat with a coral pennant." width="96" height="96">
 
 # sail
 
@@ -15,7 +15,7 @@ sail is the client SDK of the Luminyra chat platform, for Flutter and every othe
 - **Payments without a payment SDK.** [till](https://github.com/luminyra/till)'s top-ups, prepaid credit and subscriptions for the signed-in user, typed from till's `.proto`. The app pays with Stripe's own SDK or a Checkout page; sail shows the balance, payments and subscriptions live from till's pushes over the same pier connection.
 - **Almost no dependencies.** The core uses only the Dart team's `protobuf`, `http`, `fixnum` and `web` packages. SQLite is a separate package.
 
-<p align="center"><img src="https://images.luminyra.dev/luminyra/github/sail/cover.webp" alt="A paper boat with a coral sail leaves a pier along a dotted route." width="640"></p>
+<p align="center"><img src="https://images.luminyra.dev/luminyra/github/sail/cover.webp" alt="A paper boat with a coral sail rides a blue wave, trailing a dotted line." width="640"></p>
 
 ## Contents
 
@@ -24,7 +24,7 @@ sail is the client SDK of the Luminyra chat platform, for Flutter and every othe
 
 ## Status
 
-v0.3.0. The API may change before 1.0. Tested with ward v0.12, pier v0.5, lark v0.10 and till's API with subscriptions and pushes; streams and attributes need lark's next release (unreleased now).
+v0.4.0. The API may change before 1.0. Conversation attributes and streaming messages need lark v0.13 or later; till's API is supported with subscriptions and pushes. The end-to-end tests (`tool/e2e.sh`) run against the ward, pier and lark of the Luminyra workspace.
 
 ## Packages
 
@@ -36,9 +36,9 @@ v0.3.0. The API may change before 1.0. Tested with ward v0.12, pier v0.5, lark v
 
 ```yaml
 dependencies:
-  sail: ^0.3.0
-  sail_sqlite: ^0.3.0   # to keep chats offline
-  sail_flutter: ^0.3.0  # in a Flutter app
+  sail: ^0.4.0
+  sail_sqlite: ^0.4.0   # to keep chats offline
+  sail_flutter: ^0.4.0  # in a Flutter app
 ```
 
 ## Quick start
