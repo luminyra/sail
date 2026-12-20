@@ -7,6 +7,10 @@ Each package also has its own CHANGELOG for pub.dev.
 
 ## [Unreleased]
 
+### Fixed
+
+- tool/vectors: the vector generator exits with status 1 when writing the JSON fails, instead of leaving a cut `vectors.json` behind with status 0.
+
 ## [0.4.0] - 2026-12-18
 
 Released as `v0.4.0`: `sail`, `sail_sqlite` and `sail_flutter` 0.4.0.
