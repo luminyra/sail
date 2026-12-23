@@ -10,23 +10,23 @@
     "prefer_related_applications": false,
     "icons": [
         {
-            "src": "icons/Icon-192.png",
+            "src": "https://images.luminyra.dev/luminyra/assets/sha256/3dce99077602f70421c1c6b2a240bc9b83d64d86681d45f2154143310c980be3.png",
             "sizes": "192x192",
             "type": "image/png"
         },
         {
-            "src": "icons/Icon-512.png",
+            "src": "https://images.luminyra.dev/luminyra/assets/sha256/baccb205ae45f0b421be1657259b4943ac40c95094ab877f3bcbe12cd544dcbe.png",
             "sizes": "512x512",
             "type": "image/png"
         },
         {
-            "src": "icons/Icon-maskable-192.png",
+            "src": "https://images.luminyra.dev/luminyra/assets/sha256/d2c842e22a9f4ec9d996b23373a905c88d9a203b220c5c151885ad621f974b5c.png",
             "sizes": "192x192",
             "type": "image/png",
             "purpose": "maskable"
         },
         {
-            "src": "icons/Icon-maskable-512.png",
+            "src": "https://images.luminyra.dev/luminyra/assets/sha256/6aee06cdcab6b2aef74b1734c4778f4421d2da100b0ff9e52b21b55240202929.png",
             "sizes": "512x512",
             "type": "image/png",
             "purpose": "maskable"
