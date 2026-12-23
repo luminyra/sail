@@ -9,3 +9,7 @@ flutter run -d chrome \
 ```
 
 Native platforms use `tcp://127.0.0.1:17000` for `PIER`. ward must list the browser's origin in the app's allowed origins for the web build.
+
+Android, iOS, macOS and Windows builds prepare their launcher icons and launch artwork automatically. The first native build needs access to `images.luminyra.dev`. Each download is checked against the pinned SHA-256 and size in `tool/native_icons.json` before it is cached or packaged.
+
+To warm the cache before an offline build, run `flutter pub get` and `dart run tool/native_icons.dart all` from this directory. Subsequent builds reuse the verified files in `.native-icons-cache/`, including after `flutter clean`. Set `SAIL_NATIVE_ICONS_OFFLINE=1` to prevent artwork downloads. A missing or invalid cache entry then fails the build if the generated image also needs to be restored. Web and Linux builds have no native icon download step.

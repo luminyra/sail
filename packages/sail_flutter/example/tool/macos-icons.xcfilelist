@@ -1,0 +1,7 @@
+$(SRCROOT)/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_1024.png
+$(SRCROOT)/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_128.png
+$(SRCROOT)/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_16.png
+$(SRCROOT)/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_256.png
+$(SRCROOT)/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_32.png
+$(SRCROOT)/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_512.png
+$(SRCROOT)/Runner/Assets.xcassets/AppIcon.appiconset/app_icon_64.png

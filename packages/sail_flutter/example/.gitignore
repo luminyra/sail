@@ -46,3 +46,12 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Generated native example artwork and its verified CDN cache.
+/.native-icons-cache/
+**/.native-icon-*/
+/ios/Runner/Assets.xcassets/AppIcon.appiconset/*.png
+/ios/Runner/Assets.xcassets/LaunchImage.imageset/*.png
+/macos/Runner/Assets.xcassets/AppIcon.appiconset/*.png
+/windows/runner/resources/app_icon.ico
+/android/app/src/main/res/mipmap-*/ic_launcher.png
