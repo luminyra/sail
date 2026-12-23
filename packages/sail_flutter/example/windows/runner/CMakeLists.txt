@@ -1,6 +1,17 @@
 cmake_minimum_required(VERSION 3.14)
 project(runner LANGUAGES CXX)
 
+# This is also loaded in the Flutter subdirectory, which has its own scope.
+include("${FLUTTER_MANAGED_DIR}/ephemeral/generated_config.cmake")
+set(NATIVE_ICON "${CMAKE_CURRENT_SOURCE_DIR}/resources/app_icon.ico")
+add_custom_target(prepare_native_icon
+  COMMAND "${FLUTTER_ROOT}/bin/cache/dart-sdk/bin/dart.exe"
+    "${CMAKE_CURRENT_SOURCE_DIR}/../../tool/native_icons.dart" windows
+  BYPRODUCTS "${NATIVE_ICON}"
+  COMMENT "Preparing the verified Sail launcher icon"
+  VERBATIM
+)
+
 # Define the application target. To change its name, change BINARY_NAME in the
 # top-level CMakeLists.txt, not the value here, or `flutter run` will no longer
 # work.
@@ -38,3 +49,4 @@ target_include_directories(${BINARY_NAME} PRIVATE "${CMAKE_SOURCE_DIR}")
 
 # Run the Flutter tool portions of the build. This must not be removed.
 add_dependencies(${BINARY_NAME} flutter_assemble)
+add_dependencies(${BINARY_NAME} prepare_native_icon)
