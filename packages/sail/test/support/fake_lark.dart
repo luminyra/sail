@@ -19,11 +19,19 @@ class _Conv {
   final Int64 id;
   final ConversationType type;
   final Set<String> members;
-  final String name;
+  String name;
   final messages = <Message>[];
   final attributes = <String, String>{};
   final byClientId = <String, Message>{};
   final readSeq = <String, Int64>{};
+  final cleared = <String, Int64>{};
+  final pinned = <String, Timestamp>{};
+  final hidden = <String>{};
+  final marked = <String>{};
+  final silenced = <String, Timestamp>{};
+  final reactions = <Int64, Map<String, Set<String>>>{};
+  String owner = '';
+  bool silenceAll = false;
   int activity = 0;
   DateTime updated = DateTime.now().toUtc();
   Int64 get maxSeq => messages.isEmpty ? Int64.ZERO : messages.last.seq;
@@ -45,6 +53,17 @@ class FakeLark {
 
   /// Cursors older than this counter fail with LARK_CURSOR_EXPIRED.
   int expireCursorsBefore = 0;
+
+  /// Runs after the next Sync was answered, once: what happens between a
+  /// device's Sync and its next call.
+  void Function()? afterNextSync;
+
+  /// Whether lark is one from before MarkUnread, UnhideConversation and
+  /// client_group_id.
+  bool old = false;
+
+  /// The groups made with a client_group_id, by user and ID.
+  final clientGroups = <String, Int64>{};
 
   /// How many PullMessages calls lark answered.
   int pulls = 0;
@@ -95,7 +114,7 @@ class FakeLark {
     final c = _Conv(_id(), ConversationType.CONVERSATION_TYPE_GROUP, {
       owner,
       ...members,
-    }, name: name);
+    }, name: name)..owner = owner;
     _convs[c.id] = c;
     for (final u in c.members) {
       _change(u, Change(type: ChangeType.CHANGE_TYPE_JOINED, conversationId: c.id));
@@ -104,6 +123,15 @@ class FakeLark {
   }
 
   Int64 _id() => _nextId += 1;
+
+  /// Deletes a conversation with its messages.
+  void delete(Int64 conv) => _convs.remove(conv);
+
+  /// Removes a member from a group.
+  void remove(Int64 conv, String user) {
+    _convs[conv]!.members.remove(user);
+    _change(user, Change(type: ChangeType.CHANGE_TYPE_REMOVED, conversationId: conv));
+  }
 
   void _change(String user, Change ch) {
     _clock++;
@@ -174,6 +202,8 @@ class FakeLark {
     if (key != null) c.byClientId[key] = m;
     c.activity = ++_clock;
     c.updated = DateTime.now().toUtc();
+    if (m.kind != MessageKind.MESSAGE_KIND_REACTION && !m.isAttributesChange) c.hidden.clear();
+    if (m.countsAsUnread) c.marked.remove(m.senderId);
     stored++;
     if (push) {
       for (final u in c.members) {
@@ -207,6 +237,266 @@ class FakeLark {
       ),
       push: push,
     ).message;
+  }
+
+  void _own(String user, _Conv c, Change ch, String? session) {
+    _change(user, ch..conversationId = c.id);
+    deliver?.call(
+      user,
+      0x00018005,
+      ChangeNotice(conversationId: c.id, type: ch.type).writeToBuffer(),
+      exceptSession: session,
+    );
+  }
+
+  static Timestamp now() => Timestamp.fromDateTime(DateTime.now().toUtc());
+
+  SetPinnedResponse setPinned(String user, SetPinnedRequest req, {String? session}) {
+    final c = _member(user, req.conversationId);
+    if (req.pinned) {
+      c.pinned.putIfAbsent(user, now);
+    } else {
+      c.pinned.remove(user);
+    }
+    final time = c.pinned[user];
+    _own(
+      user,
+      c,
+      Change(type: ChangeType.CHANGE_TYPE_PINNED, pinned: req.pinned, pinTime: time),
+      session,
+    );
+    return SetPinnedResponse(pinTime: time);
+  }
+
+  MarkUnreadResponse markUnread(String user, MarkUnreadRequest req, {String? session}) {
+    final c = _member(user, req.conversationId);
+    if (c.marked.add(user)) {
+      _own(user, c, Change(type: ChangeType.CHANGE_TYPE_MARKED_UNREAD), session);
+    }
+    return MarkUnreadResponse();
+  }
+
+  HideConversationResponse hide(String user, HideConversationRequest req, {String? session}) {
+    final c = _member(user, req.conversationId);
+    c.hidden.add(user);
+    _own(user, c, Change(type: ChangeType.CHANGE_TYPE_HIDDEN), session);
+    return HideConversationResponse();
+  }
+
+  UnhideConversationResponse unhide(String user, UnhideConversationRequest req, {String? session}) {
+    final c = _member(user, req.conversationId);
+    if (c.hidden.remove(user)) {
+      _own(user, c, Change(type: ChangeType.CHANGE_TYPE_UNHIDDEN), session);
+    }
+    return UnhideConversationResponse();
+  }
+
+  Int64 _unread(_Conv c, String user) {
+    final read = c.readSeq[user] ?? Int64.ZERO;
+    return Int64(
+      c.messages.where((m) => m.seq > read && m.senderId != user && m.countsAsUnread).length,
+    );
+  }
+
+  ClearHistoryResponse clearHistory(String user, ClearHistoryRequest req, {String? session}) {
+    final c = _member(user, req.conversationId);
+    if (req.throughSeq > c.maxSeq) throw LarkError('LARK_INVALID_ARGUMENT');
+    if (req.throughSeq > (c.cleared[user] ?? Int64.ZERO)) c.cleared[user] = req.throughSeq;
+    if (req.throughSeq > (c.readSeq[user] ?? Int64.ZERO)) c.readSeq[user] = req.throughSeq;
+    final res = ClearHistoryResponse(
+      clearedThrough: c.cleared[user],
+      readSeq: c.readSeq[user],
+      unreadCount: _unread(c, user),
+    );
+    _own(
+      user,
+      c,
+      Change(
+        type: ChangeType.CHANGE_TYPE_CLEARED,
+        clearedThrough: res.clearedThrough,
+        readSeq: res.readSeq,
+        unreadCount: res.unreadCount,
+      ),
+      session,
+    );
+    return res;
+  }
+
+  SetMemberSilenceResponse silence(String user, SetMemberSilenceRequest req, {String? session}) {
+    final c = _member(user, req.conversationId);
+    if (req.hasUntil() == req.clear_4) throw LarkError('LARK_INVALID_ARGUMENT');
+    if (req.hasUntil()) {
+      c.silenced[req.userId] = req.until;
+    } else {
+      c.silenced.remove(req.userId);
+    }
+    for (final u in {req.userId, c.owner}) {
+      _own(
+        u,
+        c,
+        Change(
+          type: ChangeType.CHANGE_TYPE_SILENCED,
+          userId: req.userId,
+          silenceUntil: req.hasUntil() ? req.until : null,
+        ),
+        session,
+      );
+    }
+    return SetMemberSilenceResponse();
+  }
+
+  Conversation silenceGroup(String user, SetGroupSilenceRequest req, {String? session}) {
+    final c = _member(user, req.conversationId)..silenceAll = req.silenceAll;
+    _system(
+      c,
+      user,
+      SystemEvent(
+        type: SystemEventType.SYSTEM_EVENT_TYPE_SILENCE_CHANGED,
+        silenceAll: req.silenceAll,
+      ),
+      session,
+    );
+    return conversation(user, c.id);
+  }
+
+  Conversation updateGroup(String user, UpdateGroupRequest req, {String? session}) {
+    final c = _member(user, req.conversationId);
+    if (req.hasName()) c.name = req.name;
+    _system(
+      c,
+      user,
+      SystemEvent(type: SystemEventType.SYSTEM_EVENT_TYPE_UPDATED, name: c.name),
+      session,
+    );
+    return conversation(user, c.id);
+  }
+
+  void _system(_Conv c, String user, SystemEvent e, String? session) => _postNamed(
+    c,
+    Message(
+      senderId: user,
+      kind: MessageKind.MESSAGE_KIND_SYSTEM,
+      system: e..actorId = user,
+      createTime: now(),
+    ),
+    user: user,
+    session: session,
+  );
+
+  /// Posts an event as [user], such as one of a kind of tomorrow.
+  Message event(Int64 conv, String user, Message m, {bool push = true}) => _postNamed(
+    _convs[conv]!,
+    m
+      ..senderId = user
+      ..createTime = now(),
+    push: push,
+  ).message;
+
+  /// Logs a change of [user]'s, such as one of a type of tomorrow.
+  void change(String user, Change ch) => _change(user, ch);
+
+  /// Adds or removes a reaction, and returns its event, or null when it
+  /// changes nothing, with the message's reactions.
+  (Message?, List<ReactionCount>) react(
+    String user,
+    Int64 conv,
+    Int64 seq,
+    String emoji, {
+    bool remove = false,
+    bool push = true,
+    String? session,
+  }) {
+    final c = _member(user, conv);
+    if (!c.messages.any((m) => m.seq == seq && m.countsAsUnread)) {
+      throw LarkError('LARK_NOT_REACTABLE');
+    }
+    final who = (c.reactions[seq] ??= {})[emoji] ??= {};
+    final changed = remove ? who.remove(user) : who.add(user);
+    if (!changed) return (null, _reactions(c, seq, user));
+    final e = _postNamed(
+      c,
+      Message(
+        senderId: user,
+        kind: MessageKind.MESSAGE_KIND_REACTION,
+        targetSeq: seq,
+        reaction: ReactionChange(emoji: emoji, removed: remove, count: who.length),
+        createTime: now(),
+      ),
+      user: user,
+      push: push,
+      session: session,
+    ).message;
+    return (e, _reactions(c, seq, user));
+  }
+
+  List<ReactionCount> _reactions(_Conv c, Int64 seq, String user) => [
+    for (final e in (c.reactions[seq] ?? const <String, Set<String>>{}).entries)
+      if (e.value.isNotEmpty)
+        ReactionCount(emoji: e.key, count: e.value.length, mine: e.value.contains(user)),
+  ];
+
+  AddReactionResponse addReaction(String user, AddReactionRequest r, {String? session}) {
+    final (e, now) = react(user, r.conversationId, r.seq, r.emoji, session: session);
+    return AddReactionResponse(event: e, reactions: now);
+  }
+
+  RemoveReactionResponse removeReaction(String user, RemoveReactionRequest r, {String? session}) {
+    final (e, now) = react(user, r.conversationId, r.seq, r.emoji, remove: true, session: session);
+    return RemoveReactionResponse(event: e, reactions: now);
+  }
+
+  ListReactionsResponse listReactions(String user, ListReactionsRequest r) {
+    final c = _member(user, r.conversationId);
+    final all = [
+      for (final e in (c.reactions[r.seq] ?? const <String, Set<String>>{}).entries)
+        if (r.emoji.isEmpty || r.emoji == e.key)
+          for (final u in e.value) Reaction(userId: u, emoji: e.key),
+    ];
+    final from = int.parse(r.pageToken.isEmpty ? '0' : r.pageToken);
+    // Pages of two, whatever was asked for.
+    return ListReactionsResponse(
+      reactions: all.skip(from).take(2),
+      nextPageToken: all.length > from + 2 ? '${from + 2}' : '',
+    );
+  }
+
+  SearchMessagesResponse search(String user, SearchMessagesRequest r) {
+    final hits = <SearchHit>[
+      for (final c in _convs.values)
+        if (c.members.contains(user) &&
+            (r.conversationId == Int64.ZERO || r.conversationId == c.id))
+          for (final m in c.messages)
+            if (m.text.contains(r.query) &&
+                (r.senderId.isEmpty || m.senderId == r.senderId) &&
+                (r.kinds.isEmpty || r.kinds.contains(m.kind)))
+              SearchHit(
+                message: m,
+                highlights: [
+                  Highlight(
+                    field_1: SearchField.SEARCH_FIELD_TEXT,
+                    start: m.text.indexOf(r.query),
+                    end: m.text.indexOf(r.query) + r.query.length,
+                  ),
+                ],
+              ),
+    ];
+    final from = int.parse(r.pageToken.isEmpty ? '0' : r.pageToken);
+    return SearchMessagesResponse(
+      hits: hits.skip(from).take(r.pageSize == 0 ? 20 : r.pageSize),
+      nextPageToken: r.pageSize > 0 && hits.length > from + r.pageSize
+          ? '${from + r.pageSize}'
+          : '',
+    );
+  }
+
+  Conversation makeGroup(String user, CreateGroupRequest r) {
+    final key = '$user/${r.clientGroupId}';
+    if (!old && r.clientGroupId.isNotEmpty && clientGroups[key] != null) {
+      return conversation(user, clientGroups[key]!);
+    }
+    final id = createGroup(user, r.name, r.memberIds);
+    clientGroups[key] = id;
+    return conversation(user, id);
   }
 
   void _toMembers(_Conv c, int command, GeneratedMessage payload, String user, String? session) {
@@ -370,7 +660,8 @@ class FakeLark {
 
   _Conv _member(String user, Int64 id) {
     final c = _convs[id];
-    if (c == null || !c.members.contains(user)) throw LarkError('NOT_FOUND', 404);
+    if (c == null) throw LarkError('LARK_CONVERSATION_NOT_FOUND', 404);
+    if (!c.members.contains(user)) throw LarkError('LARK_NOT_MEMBER', 403);
     return c;
   }
 
@@ -381,6 +672,8 @@ class FakeLark {
       conversationId: c.id,
       type: c.type,
       name: c.name,
+      ownerId: c.owner,
+      silenceAll: c.silenceAll,
       maxSeq: c.maxSeq,
       memberCount: c.members.length,
       updateTime: Timestamp.fromDateTime(c.updated),
@@ -391,7 +684,12 @@ class FakeLark {
       membership: Membership(
         role: Role.ROLE_MEMBER,
         readSeq: read,
-        unreadCount: Int64(c.messages.where((m) => m.seq > read && m.senderId != user).length),
+        unreadCount: _unread(c, user),
+        clearedThrough: c.cleared[user],
+        pinTime: c.pinned[user],
+        hidden: c.hidden.contains(user),
+        markedUnread: c.marked.contains(user),
+        silenceUntil: c.silenced[user],
       ),
     );
   }
@@ -404,6 +702,11 @@ class FakeLark {
     var list = c.messages
         .where((m) => backward ? m.seq <= req.fromSeq : m.seq >= req.fromSeq)
         .toList();
+    list = [
+      for (final m in list)
+        if (m.seq > (c.cleared[user] ?? Int64.ZERO))
+          m.deepCopy()..reactions.addAll(_reactions(c, m.seq, user)),
+    ];
     if (backward) list = list.reversed.toList();
     final more = list.length > limit;
     return PullMessagesResponse(messages: list.take(limit), maxSeq: c.maxSeq, hasMore: more);
@@ -425,19 +728,33 @@ class FakeLark {
             maxSeq: c.maxSeq,
             type: c.type,
             name: c.name,
+            ownerId: c.owner,
+            silenceAll: c.silenceAll,
             memberCount: c.members.length,
             updateTime: Timestamp.fromDateTime(c.updated),
             attributes: c.attributes.entries,
           ),
     ];
-    return SyncResponse(changes: changes, conversations: active, cursor: 'c$_clock');
+    final res = SyncResponse(changes: changes, conversations: active, cursor: 'c$_clock');
+    final after = afterNextSync;
+    afterNextSync = null;
+    after?.call();
+    return res;
   }
 
-  MarkReadResponse markRead(String user, MarkReadRequest req) {
+  MarkReadResponse markRead(String user, MarkReadRequest req, {String? session}) {
     final c = _member(user, req.conversationId);
     final seq = req.seq == Int64.ZERO ? c.maxSeq : req.seq;
-    c.readSeq[user] = seq;
-    return MarkReadResponse(readSeq: seq, unreadCount: Int64.ZERO);
+    if (seq > (c.readSeq[user] ?? Int64.ZERO)) c.readSeq[user] = seq;
+    c.marked.remove(user);
+    final res = MarkReadResponse(readSeq: c.readSeq[user], unreadCount: _unread(c, user));
+    _own(
+      user,
+      c,
+      Change(type: ChangeType.CHANGE_TYPE_READ, readSeq: res.readSeq, unreadCount: res.unreadCount),
+      session,
+    );
+    return res;
   }
 
   /// Answers a pier command for [user].
@@ -447,13 +764,42 @@ class FakeLark {
     try {
       res = switch (command) {
         0x00010001 => send(user, SendMessageRequest.fromBuffer(payload), session: session),
-        0x00010002 => markRead(user, MarkReadRequest.fromBuffer(payload)),
+        0x00010002 => markRead(user, MarkReadRequest.fromBuffer(payload), session: session),
         0x00010003 => TypingResponse(),
         0x00010004 => sync(user, SyncRequest.fromBuffer(payload)),
         0x00010005 => pull(user, PullMessagesRequest.fromBuffer(payload)),
         0x00010008 => conversation(
           user,
           createDirect(user, CreateDirectConversationRequest.fromBuffer(payload).peerId),
+        ),
+        0x00010009 => makeGroup(user, CreateGroupRequest.fromBuffer(payload)),
+        0x0001000c => updateGroup(user, UpdateGroupRequest.fromBuffer(payload), session: session),
+        0x0001000e => hide(user, HideConversationRequest.fromBuffer(payload), session: session),
+        0x00010018 => silence(user, SetMemberSilenceRequest.fromBuffer(payload), session: session),
+        0x00010019 => silenceGroup(
+          user,
+          SetGroupSilenceRequest.fromBuffer(payload),
+          session: session,
+        ),
+        0x0001001a => clearHistory(user, ClearHistoryRequest.fromBuffer(payload), session: session),
+        0x0001001b => setPinned(user, SetPinnedRequest.fromBuffer(payload), session: session),
+        0x00010022 => search(user, SearchMessagesRequest.fromBuffer(payload)),
+        0x00010023 => addReaction(user, AddReactionRequest.fromBuffer(payload), session: session),
+        0x00010024 => removeReaction(
+          user,
+          RemoveReactionRequest.fromBuffer(payload),
+          session: session,
+        ),
+        0x00010025 => listReactions(user, ListReactionsRequest.fromBuffer(payload)),
+        0x00010026 when !old => markUnread(
+          user,
+          MarkUnreadRequest.fromBuffer(payload),
+          session: session,
+        ),
+        0x00010027 when !old => unhide(
+          user,
+          UnhideConversationRequest.fromBuffer(payload),
+          session: session,
         ),
         0x0001000a => conversation(user, GetConversationRequest.fromBuffer(payload).conversationId),
         0x00010016 => createUpload(user, CreateUploadRequest.fromBuffer(payload)),
@@ -497,15 +843,23 @@ class FakeLark {
         if (key.isEmpty != value.isEmpty) throw LarkError('INVALID_ARGUMENT');
         final list = [
           for (final c in _convs.values)
-            if (c.members.contains(user) && (key.isEmpty || c.attributes[key] == value))
+            if (c.members.contains(user) &&
+                !c.hidden.contains(user) &&
+                (key.isEmpty || c.attributes[key] == value))
               conversation(user, c.id),
         ];
         out = ListConversationsResponse(conversations: list);
       } else if (r.method == 'POST' && path == '/v1/conversations:direct') {
         out = conversation(user, createDirect(user, body['peerId']! as String));
       } else if (r.method == 'POST' && path == '/v1/conversations:group') {
-        final ids = [for (final m in body['memberIds']! as List<Object?>) m! as String];
-        out = conversation(user, createGroup(user, body['name']! as String, ids));
+        out = makeGroup(user, CreateGroupRequest()..mergeFromProto3Json(body));
+      } else if (r.method == 'POST' && path.endsWith('/messages:search') ||
+          path == '/v1/messages:search') {
+        final req = SearchMessagesRequest()..mergeFromProto3Json(body);
+        if (seg.length == 5) req.conversationId = Int64.parseInt(seg[3]);
+        out = search(user, req);
+      } else if (_verb(seg) case final f?) {
+        out = f(user, body);
       } else if (r.method == 'GET' && seg.length == 4) {
         out = conversation(user, Int64.parseInt(seg[3]));
       } else if (r.method == 'GET' && path.endsWith('/messages')) {
@@ -534,6 +888,15 @@ class FakeLark {
             ..mergeFromProto3Json(body)
             ..conversationId = Int64.parseInt(seg[3]),
         );
+      } else if (r.method == 'GET' && path.endsWith('/reactions')) {
+        out = listReactions(
+          user,
+          ListReactionsRequest()..mergeFromProto3Json({
+            ...r.url.queryParameters,
+            'conversationId': seg[3],
+            'seq': seg[5],
+          }),
+        );
       } else if (seg.length >= 5 && seg[4] == 'streams') {
         out = _streamHttp(user, r.method, seg, body);
       } else if (r.method == 'POST' && path == '/v1/sync') {
@@ -546,13 +909,58 @@ class FakeLark {
             ..conversationId = Int64.parseInt(seg[3].split(':').first),
         );
       } else {
-        return _problem(LarkError('NOT_FOUND', 404));
+        // As lark answers for a path it does not serve.
+        return http.Response(
+          '{"title":"Not Found","status":404,"detail":"Not Found","code":"UNIMPLEMENTED"}',
+          404,
+        );
       }
       return http.Response(jsonEncode(out.toProto3Json()), 200);
     } on LarkError catch (e) {
       return _problem(e);
     }
   });
+
+  /// The methods whose path ends with a verb: what comes before it fills the
+  /// request's conversation, message and member.
+  GeneratedMessage Function(String user, Map<String, Object?> body)? _verb(List<String> seg) {
+    final last = seg.last.split(':');
+    if (last.length != 2 || seg.length < 4 || seg[2] != 'conversations') return null;
+    final conv = Int64.parseInt(seg[3].split(':').first).toString();
+    Map<String, Object?> fill(Map<String, Object?> body) => {
+      ...body,
+      'conversationId': conv,
+      if (seg.length > 5 && seg[4] == 'messages') 'seq': last.first,
+      if (seg.length > 5 && seg[4] == 'members') 'userId': Uri.decodeComponent(last.first),
+    };
+    return switch (last.last) {
+      'setPinned' => (u, b) => setPinned(u, SetPinnedRequest()..mergeFromProto3Json(fill(b))),
+      'markUnread' when !old => (u, b) => markUnread(
+        u,
+        MarkUnreadRequest()..mergeFromProto3Json(fill(b)),
+      ),
+      'hide' => (u, b) => hide(u, HideConversationRequest()..mergeFromProto3Json(fill(b))),
+      'unhide' when !old => (u, b) => unhide(
+        u,
+        UnhideConversationRequest()..mergeFromProto3Json(fill(b)),
+      ),
+      'clearHistory' => (u, b) => clearHistory(
+        u,
+        ClearHistoryRequest()..mergeFromProto3Json(fill(b)),
+      ),
+      'silence' => (u, b) => silence(u, SetMemberSilenceRequest()..mergeFromProto3Json(fill(b))),
+      'setSilence' => (u, b) => silenceGroup(
+        u,
+        SetGroupSilenceRequest()..mergeFromProto3Json(fill(b)),
+      ),
+      'addReaction' => (u, b) => addReaction(u, AddReactionRequest()..mergeFromProto3Json(fill(b))),
+      'removeReaction' => (u, b) => removeReaction(
+        u,
+        RemoveReactionRequest()..mergeFromProto3Json(fill(b)),
+      ),
+      _ => null,
+    };
+  }
 
   GeneratedMessage _streamHttp(
     String user,

@@ -6,6 +6,7 @@ import 'package:fixnum/fixnum.dart';
 import '../errors.dart';
 import '../proto/lark/chat/v1/chat.pb.dart';
 import '../proto/lark/chat/v1/resources.pb.dart' hide Stream;
+import '../retry.dart';
 import '../sync/sync_engine.dart' show newClientMsgId;
 import 'lark_client.dart';
 
@@ -200,17 +201,6 @@ class StreamWriter {
       e.code.startsWith('PIER_') ||
       (e.status != null && e.status! >= 500);
 
-  static Future<T> _retrying<T>(int attempts, Duration delay, Future<T> Function() f) async {
-    for (var n = 1; ; n++) {
-      try {
-        return await f();
-      } on SailException catch (e) {
-        if (n >= attempts || !_mayPass(e)) rethrow;
-      } on Exception {
-        // The network failed under the HTTP client.
-        if (n >= attempts) rethrow;
-      }
-      await Future<void>.delayed(delay * (1 << (n - 1)));
-    }
-  }
+  static Future<T> _retrying<T>(int attempts, Duration delay, Future<T> Function() f) =>
+      retrying(f, attempts: attempts, delay: delay, mayPass: _mayPass);
 }

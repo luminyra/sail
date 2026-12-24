@@ -61,6 +61,23 @@ class FakeTill {
       userSelectable: true,
     ),
   ];
+  final packs = <Pack>[
+    Pack(
+      id: 'small',
+      name: 'Small',
+      amount: Int64(600),
+      currency: 'CNY',
+      credit: Int64(1000),
+      creditCurrency: 'USD',
+      userSelectable: true,
+    ),
+  ];
+  final refunds = <String, List<Refund>>{};
+
+  /// What StoreKit sold, by its signed transaction: whose account token it
+  /// carries, and the product.
+  final appStore = <String, ({String token, String product})>{};
+  final _submitted = <String, SubmitAppStoreTransactionResponse>{};
   int _next = 0;
   var _clock = DateTime.utc(2026, 12, 16, 10);
 
@@ -91,7 +108,17 @@ class FakeTill {
       ..status = PaymentStatus.PAYMENT_STATUS_SUCCEEDED
       ..updateTime = _now()
       ..succeedTime = _now();
-    _push(p.customerId, 2, PaymentPush(payment: p.deepCopy()..clearClientSecret()));
+    _push(
+      p.customerId,
+      2,
+      PaymentPush(
+        payment: p.deepCopy()
+          ..clearClientSecret()
+          ..clearOrderString()
+          ..clearJsapi()
+          ..clearWechatApp(),
+      ),
+    );
     if (p.purpose == Purpose.PURPOSE_TOP_UP) {
       final b = balance(p.customerId, p.currency);
       b
@@ -155,6 +182,42 @@ class FakeTill {
         return ListPaymentsResponse(payments: page, nextPageToken: next);
       case ('GET', ['v1', 'payments', final id]):
         return _payment(user, id);
+      case ('GET', ['v1', 'payments', final id, 'refunds']):
+        _payment(user, id);
+        return ListRefundsResponse(refunds: refunds[id]);
+      case ('GET', ['v1', 'app-store', 'account']):
+        final open = subscriptions.values.where(
+          (s) =>
+              s.customerId == user && s.status != SubscriptionStatus.SUBSCRIPTION_STATUS_CANCELED,
+        );
+        return AppStoreAccount(
+          appAccountToken: 'token-$user',
+          products: [
+            AppStoreProduct(
+              productId: 'points.1000',
+              pack: 'small',
+              credit: Int64(1000),
+              creditCurrency: 'USD',
+              name: 'Small',
+            ),
+            AppStoreProduct(productId: 'pro.month', planId: 'pro-monthly', name: 'Pro'),
+          ],
+          openSubscriptionId: open.isEmpty ? null : open.first.id,
+          environment: AppStoreEnvironment.APP_STORE_ENVIRONMENT_SANDBOX,
+        );
+      case ('POST', ['v1', 'app-store', 'transactions']):
+        final signed = body['signedTransaction']! as String;
+        final t = appStore[signed];
+        if (t == null) throw _invalid('not signed by Apple');
+        if (t.token != 'token-$user') {
+          throw TillError('TILL_FORBIDDEN', 403, 'PERMISSION_DENIED', 'Not yours.');
+        }
+        return _submitted[signed] ??= _sold(user, t.product);
+      case ('GET', ['v1', 'packs']):
+        return ListPacksResponse(
+          packs: packs,
+          flows: [Flow.FLOW_CHECKOUT, Flow.FLOW_ALIPAY_APP, Flow.FLOW_WECHAT_APP],
+        );
       case ('POST', ['v1', 'payments', final idCancel]) when idCancel.endsWith(':cancel'):
         final p = _payment(user, idCancel.split(':').first);
         if (p.status == PaymentStatus.PAYMENT_STATUS_SUCCEEDED) {
@@ -239,6 +302,40 @@ class FakeTill {
     return (all.sublist(start, end), end < all.length ? '$end' : '');
   }
 
+  SubmitAppStoreTransactionResponse _sold(String user, String product) {
+    if (product == 'pro.month') {
+      if (subscriptions.values.any((s) => s.customerId == user)) {
+        throw TillError('TILL_SUBSCRIPTION_EXISTS', 400);
+      }
+      final s = subscriptions['sub_${++_next}'] = Subscription(
+        id: 'sub_$_next',
+        customerId: user,
+        planId: 'pro-monthly',
+        status: SubscriptionStatus.SUBSCRIPTION_STATUS_ACTIVE,
+        provider: Provider.PROVIDER_APP_STORE,
+        manageUrl: 'https://apps.apple.com/account/subscriptions',
+        createTime: _now(),
+        updateTime: _now(),
+      );
+      return SubmitAppStoreTransactionResponse(subscription: s);
+    }
+    final p = payments['pay_${++_next}'] = Payment(
+      id: 'pay_$_next',
+      customerId: user,
+      flow: Flow.FLOW_APP_STORE,
+      provider: Provider.PROVIDER_APP_STORE,
+      status: PaymentStatus.PAYMENT_STATUS_SUCCEEDED,
+      pack: 'small',
+      credit: Int64(1000),
+      creditCurrency: 'USD',
+    );
+    final b = balance(user, 'USD')
+      ..balance += p.credit
+      ..available += p.credit;
+    _push(user, 1, BalancePush(balance: b));
+    return SubmitAppStoreTransactionResponse(payment: p);
+  }
+
   Payment _payment(String user, String id) {
     final p = payments[id];
     if (p == null || p.customerId != user) throw TillError('TILL_NOT_FOUND', 404, 'NOT_FOUND');
@@ -262,23 +359,33 @@ class FakeTill {
     final key = '$user/${req.idempotencyKey}';
     if (_keys[key] case final id?) {
       final first = payments[id]!;
-      if (first.amount != req.amount || first.currency != req.currency) {
+      if (req.pack != first.pack ||
+          req.pack.isEmpty && (first.amount != req.amount || first.currency != req.currency)) {
         throw TillError('TILL_IDEMPOTENCY_CONFLICT', 409, 'ALREADY_EXISTS');
       }
       return first;
     }
     final id = 'pay_${++_next}';
+    final pack = req.pack.isEmpty ? null : packs.firstWhere((p) => p.id == req.pack);
     final checkout = req.flow == Flow.FLOW_CHECKOUT;
     final p = Payment(
       id: id,
       customerId: user,
       purpose: req.purpose,
       flow: req.flow,
-      amount: req.amount,
-      currency: req.currency,
+      amount: pack?.amount ?? req.amount,
+      currency: pack?.currency ?? req.currency,
+      pack: req.pack,
+      credit: pack?.credit,
+      creditCurrency: pack?.creditCurrency,
       status: PaymentStatus.PAYMENT_STATUS_REQUIRES_PAYMENT,
       reference: req.reference,
-      clientSecret: checkout ? null : 'pi_${_next}_secret_x',
+      orderString: req.flow == Flow.FLOW_ALIPAY_APP ? 'signed-order-$_next' : null,
+      wechatApp: req.flow == Flow.FLOW_WECHAT_APP ? WeChatAppParams(prepayId: 'wx$_next') : null,
+      jsapi: req.flow == Flow.FLOW_WECHAT_JSAPI
+          ? WeChatJSAPIParams(package: 'prepay_id=$_next/${req.payerOpenid}')
+          : null,
+      clientSecret: req.flow == Flow.FLOW_PAYMENT_INTENT ? 'pi_${_next}_secret_x' : null,
       checkoutUrl: checkout ? 'https://checkout.stripe.test/c/$id' : null,
       createTime: _now(),
       updateTime: _now(),

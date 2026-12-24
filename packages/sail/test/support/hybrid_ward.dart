@@ -25,7 +25,7 @@ Future<void> hybridMain(StreamChannel<Object?> channel) async {
         ..set('Access-Control-Allow-Methods', 'GET, POST')
         ..set(
           'Access-Control-Allow-Headers',
-          'Authorization, Content-Type, X-Ward-App, Accept-Language',
+          'Authorization, Content-Type, X-Ward-App, X-Ward-For-App', // As ward has it.
         );
       res.statusCode = 204;
       await res.close();

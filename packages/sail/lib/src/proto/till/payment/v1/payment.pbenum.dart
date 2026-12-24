@@ -44,7 +44,7 @@ class Purpose extends $pb.ProtobufEnum {
   const Purpose._(super.value, super.name);
 }
 
-/// Flow says how the customer pays.
+/// Flow says how the customer pays, and so with which provider.
 class Flow extends $pb.ProtobufEnum {
   /// A PaymentIntent, confirmed by the client with Stripe.js or a mobile
   /// SDK using client_secret.
@@ -54,17 +54,92 @@ class Flow extends $pb.ProtobufEnum {
   /// A Stripe Checkout page, at checkout_url.
   static const Flow FLOW_CHECKOUT = Flow._(2, _omitEnumNames ? '' : 'FLOW_CHECKOUT');
 
+  /// Alipay's cashier for computers, alipay.trade.page.pay: open
+  /// redirect_url. CNY only.
+  static const Flow FLOW_ALIPAY_PAGE = Flow._(3, _omitEnumNames ? '' : 'FLOW_ALIPAY_PAGE');
+
+  /// Alipay's cashier for phones' browsers, alipay.trade.wap.pay: open
+  /// redirect_url. CNY only.
+  static const Flow FLOW_ALIPAY_WAP = Flow._(4, _omitEnumNames ? '' : 'FLOW_ALIPAY_WAP');
+
+  /// WeChat Pay's Native: show code_url as a QR code for WeChat to scan.
+  /// CNY only.
+  static const Flow FLOW_WECHAT_NATIVE = Flow._(5, _omitEnumNames ? '' : 'FLOW_WECHAT_NATIVE');
+
+  /// WeChat Pay's H5, from a phone's browser outside WeChat: open
+  /// redirect_url. Needs client_ip, which till takes from the gateway for
+  /// users behind one. CNY only.
+  static const Flow FLOW_WECHAT_H5 = Flow._(6, _omitEnumNames ? '' : 'FLOW_WECHAT_H5');
+
+  /// WeChat Pay's JSAPI, inside WeChat: pass jsapi to
+  /// WeixinJSBridge.invoke("getBrandWCPayRequest") or wx.chooseWXPay.
+  /// Needs payer_openid. CNY only.
+  static const Flow FLOW_WECHAT_JSAPI = Flow._(7, _omitEnumNames ? '' : 'FLOW_WECHAT_JSAPI');
+
+  /// Alipay's app payment, alipay.trade.app.pay: pass order_string to
+  /// Alipay's SDK in the app. CNY only.
+  static const Flow FLOW_ALIPAY_APP = Flow._(8, _omitEnumNames ? '' : 'FLOW_ALIPAY_APP');
+
+  /// WeChat Pay in a Mini Program: pass jsapi's fields to
+  /// wx.requestPayment. Needs payer_openid, the payer's openid in the Mini
+  /// Program. CNY only.
+  static const Flow FLOW_WECHAT_MINI_PROGRAM =
+      Flow._(9, _omitEnumNames ? '' : 'FLOW_WECHAT_MINI_PROGRAM');
+
+  /// WeChat Pay in a mobile app: pass wechat_app to WeChat's OpenSDK as a
+  /// PayReq. CNY only.
+  static const Flow FLOW_WECHAT_APP = Flow._(10, _omitEnumNames ? '' : 'FLOW_WECHAT_APP');
+
+  /// A purchase in Apple's App Store, made in the app with StoreKit and
+  /// handed in with SubmitAppStoreTransaction. Nothing is created with it.
+  static const Flow FLOW_APP_STORE = Flow._(11, _omitEnumNames ? '' : 'FLOW_APP_STORE');
+
   static const $core.List<Flow> values = <Flow>[
     FLOW_UNSPECIFIED,
     FLOW_PAYMENT_INTENT,
     FLOW_CHECKOUT,
+    FLOW_ALIPAY_PAGE,
+    FLOW_ALIPAY_WAP,
+    FLOW_WECHAT_NATIVE,
+    FLOW_WECHAT_H5,
+    FLOW_WECHAT_JSAPI,
+    FLOW_ALIPAY_APP,
+    FLOW_WECHAT_MINI_PROGRAM,
+    FLOW_WECHAT_APP,
+    FLOW_APP_STORE,
   ];
 
-  static final $core.List<Flow?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 2);
+  static final $core.List<Flow?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 11);
   static Flow? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
   const Flow._(super.value, super.name);
+}
+
+/// Provider is who takes the money of a payment.
+class Provider extends $pb.ProtobufEnum {
+  static const Provider PROVIDER_UNSPECIFIED =
+      Provider._(0, _omitEnumNames ? '' : 'PROVIDER_UNSPECIFIED');
+  static const Provider PROVIDER_STRIPE = Provider._(1, _omitEnumNames ? '' : 'PROVIDER_STRIPE');
+  static const Provider PROVIDER_ALIPAY = Provider._(2, _omitEnumNames ? '' : 'PROVIDER_ALIPAY');
+  static const Provider PROVIDER_WECHATPAY =
+      Provider._(3, _omitEnumNames ? '' : 'PROVIDER_WECHATPAY');
+  static const Provider PROVIDER_APP_STORE =
+      Provider._(4, _omitEnumNames ? '' : 'PROVIDER_APP_STORE');
+
+  static const $core.List<Provider> values = <Provider>[
+    PROVIDER_UNSPECIFIED,
+    PROVIDER_STRIPE,
+    PROVIDER_ALIPAY,
+    PROVIDER_WECHATPAY,
+    PROVIDER_APP_STORE,
+  ];
+
+  static final $core.List<Provider?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 4);
+  static Provider? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const Provider._(super.value, super.name);
 }
 
 /// PaymentStatus is where a payment stands.
@@ -72,7 +147,7 @@ class PaymentStatus extends $pb.ProtobufEnum {
   static const PaymentStatus PAYMENT_STATUS_UNSPECIFIED =
       PaymentStatus._(0, _omitEnumNames ? '' : 'PAYMENT_STATUS_UNSPECIFIED');
 
-  /// Recorded, but Stripe has not been reached yet; till keeps trying.
+  /// Recorded, but the provider has not been reached yet; till keeps trying.
   static const PaymentStatus PAYMENT_STATUS_PENDING =
       PaymentStatus._(1, _omitEnumNames ? '' : 'PAYMENT_STATUS_PENDING');
 
@@ -84,7 +159,8 @@ class PaymentStatus extends $pb.ProtobufEnum {
   static const PaymentStatus PAYMENT_STATUS_REQUIRES_ACTION =
       PaymentStatus._(3, _omitEnumNames ? '' : 'PAYMENT_STATUS_REQUIRES_ACTION');
 
-  /// Paid, and Stripe is confirming it, as with bank debits.
+  /// Paid, and the provider is confirming it, as with bank debits or a
+  /// WeChat payer entering their password.
   static const PaymentStatus PAYMENT_STATUS_PROCESSING =
       PaymentStatus._(4, _omitEnumNames ? '' : 'PAYMENT_STATUS_PROCESSING');
 
@@ -118,7 +194,7 @@ class RefundStatus extends $pb.ProtobufEnum {
   static const RefundStatus REFUND_STATUS_UNSPECIFIED =
       RefundStatus._(0, _omitEnumNames ? '' : 'REFUND_STATUS_UNSPECIFIED');
 
-  /// Asked of Stripe, not yet confirmed.
+  /// Asked of the provider, not yet confirmed.
   static const RefundStatus REFUND_STATUS_PENDING =
       RefundStatus._(1, _omitEnumNames ? '' : 'REFUND_STATUS_PENDING');
   static const RefundStatus REFUND_STATUS_SUCCEEDED =
@@ -204,12 +280,13 @@ class Interval extends $pb.ProtobufEnum {
   const Interval._(super.value, super.name);
 }
 
-/// SubscriptionStatus is where a subscription stands, as Stripe says.
+/// SubscriptionStatus is where a subscription stands, as Stripe or the App
+/// Store says.
 class SubscriptionStatus extends $pb.ProtobufEnum {
   static const SubscriptionStatus SUBSCRIPTION_STATUS_UNSPECIFIED =
       SubscriptionStatus._(0, _omitEnumNames ? '' : 'SUBSCRIPTION_STATUS_UNSPECIFIED');
 
-  /// Recorded, but Stripe has not been reached yet; till keeps trying.
+  /// Recorded, but the provider has not been reached yet; till keeps trying.
   static const SubscriptionStatus SUBSCRIPTION_STATUS_PENDING =
       SubscriptionStatus._(1, _omitEnumNames ? '' : 'SUBSCRIPTION_STATUS_PENDING');
 
@@ -225,11 +302,13 @@ class SubscriptionStatus extends $pb.ProtobufEnum {
   static const SubscriptionStatus SUBSCRIPTION_STATUS_ACTIVE =
       SubscriptionStatus._(4, _omitEnumNames ? '' : 'SUBSCRIPTION_STATUS_ACTIVE');
 
-  /// An invoice failed and Stripe is retrying it.
+  /// An invoice failed and Stripe is retrying it; or a renewal failed and the
+  /// App Store gives a grace period: keep up the service.
   static const SubscriptionStatus SUBSCRIPTION_STATUS_PAST_DUE =
       SubscriptionStatus._(5, _omitEnumNames ? '' : 'SUBSCRIPTION_STATUS_PAST_DUE');
 
-  /// Stripe gave up retrying; the subscription stays but is not paid.
+  /// Stripe gave up retrying; the subscription stays but is not paid. Or a
+  /// renewal failed and the App Store retries it, without a grace period.
   static const SubscriptionStatus SUBSCRIPTION_STATUS_UNPAID =
       SubscriptionStatus._(6, _omitEnumNames ? '' : 'SUBSCRIPTION_STATUS_UNPAID');
 
@@ -291,6 +370,31 @@ class InvoiceStatus extends $pb.ProtobufEnum {
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
   const InvoiceStatus._(super.value, super.name);
+}
+
+/// AppStoreEnvironment is one of the App Store's two worlds.
+class AppStoreEnvironment extends $pb.ProtobufEnum {
+  static const AppStoreEnvironment APP_STORE_ENVIRONMENT_UNSPECIFIED =
+      AppStoreEnvironment._(0, _omitEnumNames ? '' : 'APP_STORE_ENVIRONMENT_UNSPECIFIED');
+  static const AppStoreEnvironment APP_STORE_ENVIRONMENT_PRODUCTION =
+      AppStoreEnvironment._(1, _omitEnumNames ? '' : 'APP_STORE_ENVIRONMENT_PRODUCTION');
+
+  /// Where TestFlight, App Review and developers buy without paying.
+  static const AppStoreEnvironment APP_STORE_ENVIRONMENT_SANDBOX =
+      AppStoreEnvironment._(2, _omitEnumNames ? '' : 'APP_STORE_ENVIRONMENT_SANDBOX');
+
+  static const $core.List<AppStoreEnvironment> values = <AppStoreEnvironment>[
+    APP_STORE_ENVIRONMENT_UNSPECIFIED,
+    APP_STORE_ENVIRONMENT_PRODUCTION,
+    APP_STORE_ENVIRONMENT_SANDBOX,
+  ];
+
+  static final $core.List<AppStoreEnvironment?> _byValue =
+      $pb.ProtobufEnum.$_initByValueList(values, 2);
+  static AppStoreEnvironment? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const AppStoreEnvironment._(super.value, super.name);
 }
 
 const $core.bool _omitEnumNames = $core.bool.fromEnvironment('protobuf.omit_enum_names');

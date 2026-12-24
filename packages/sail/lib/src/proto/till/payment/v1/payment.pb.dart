@@ -24,6 +24,255 @@ export 'package:protobuf/protobuf.dart' show GeneratedMessageGenericExtensions;
 
 export 'payment.pbenum.dart';
 
+/// WeChatJSAPIParams are the parameters of WeChat Pay's JSAPI and of a Mini
+/// Program's wx.requestPayment, signed by till, named as WeixinJSBridge takes
+/// them. wx.requestPayment takes all but app_id.
+class WeChatJSAPIParams extends $pb.GeneratedMessage {
+  factory WeChatJSAPIParams({
+    $core.String? appId,
+    $core.String? timeStamp,
+    $core.String? nonceStr,
+    $core.String? package,
+    $core.String? signType,
+    $core.String? paySign,
+  }) {
+    final result = WeChatJSAPIParams._();
+    if (appId != null) result.appId = appId;
+    if (timeStamp != null) result.timeStamp = timeStamp;
+    if (nonceStr != null) result.nonceStr = nonceStr;
+    if (package != null) result.package = package;
+    if (signType != null) result.signType = signType;
+    if (paySign != null) result.paySign = paySign;
+    return result;
+  }
+
+  WeChatJSAPIParams._();
+
+  factory WeChatJSAPIParams.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      WeChatJSAPIParams()..mergeFromBuffer(data, registry);
+  factory WeChatJSAPIParams.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      WeChatJSAPIParams()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'WeChatJSAPIParams',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'till.payment.v1'),
+      createEmptyInstance: WeChatJSAPIParams.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'appId')
+    ..aOS(2, _omitFieldNames ? '' : 'timeStamp')
+    ..aOS(3, _omitFieldNames ? '' : 'nonceStr')
+    ..aOS(4, _omitFieldNames ? '' : 'package')
+    ..aOS(5, _omitFieldNames ? '' : 'signType')
+    ..aOS(6, _omitFieldNames ? '' : 'paySign')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  WeChatJSAPIParams clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  WeChatJSAPIParams copyWith(void Function(WeChatJSAPIParams) updates) =>
+      super.copyWith((message) => updates(message as WeChatJSAPIParams)) as WeChatJSAPIParams;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use WeChatJSAPIParams() / WeChatJSAPIParams.new instead')
+  static WeChatJSAPIParams create() => WeChatJSAPIParams._();
+  static $pb.GeneratedMessage $_createMessage() => WeChatJSAPIParams._();
+  @$core.override
+  WeChatJSAPIParams createEmptyInstance() => WeChatJSAPIParams._();
+  @$core.pragma('dart2js:noInline')
+  static WeChatJSAPIParams getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<WeChatJSAPIParams>(WeChatJSAPIParams.$_createMessage);
+  static WeChatJSAPIParams? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get appId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set appId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasAppId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearAppId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get timeStamp => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set timeStamp($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasTimeStamp() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearTimeStamp() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get nonceStr => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set nonceStr($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasNonceStr() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearNonceStr() => $_clearField(3);
+
+  /// package is prepay_id=...
+  @$pb.TagNumber(4)
+  $core.String get package => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set package($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasPackage() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearPackage() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get signType => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set signType($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasSignType() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearSignType() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get paySign => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set paySign($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasPaySign() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearPaySign() => $_clearField(6);
+}
+
+/// WeChatAppParams are the fields of the PayReq that a mobile app sends with
+/// WeChat's OpenSDK, signed by till.
+class WeChatAppParams extends $pb.GeneratedMessage {
+  factory WeChatAppParams({
+    $core.String? appId,
+    $core.String? partnerId,
+    $core.String? prepayId,
+    $core.String? package,
+    $core.String? nonceStr,
+    $core.String? timeStamp,
+    $core.String? sign,
+  }) {
+    final result = WeChatAppParams._();
+    if (appId != null) result.appId = appId;
+    if (partnerId != null) result.partnerId = partnerId;
+    if (prepayId != null) result.prepayId = prepayId;
+    if (package != null) result.package = package;
+    if (nonceStr != null) result.nonceStr = nonceStr;
+    if (timeStamp != null) result.timeStamp = timeStamp;
+    if (sign != null) result.sign = sign;
+    return result;
+  }
+
+  WeChatAppParams._();
+
+  factory WeChatAppParams.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      WeChatAppParams()..mergeFromBuffer(data, registry);
+  factory WeChatAppParams.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      WeChatAppParams()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'WeChatAppParams',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'till.payment.v1'),
+      createEmptyInstance: WeChatAppParams.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'appId')
+    ..aOS(2, _omitFieldNames ? '' : 'partnerId')
+    ..aOS(3, _omitFieldNames ? '' : 'prepayId')
+    ..aOS(4, _omitFieldNames ? '' : 'package')
+    ..aOS(5, _omitFieldNames ? '' : 'nonceStr')
+    ..aOS(6, _omitFieldNames ? '' : 'timeStamp')
+    ..aOS(7, _omitFieldNames ? '' : 'sign')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  WeChatAppParams clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  WeChatAppParams copyWith(void Function(WeChatAppParams) updates) =>
+      super.copyWith((message) => updates(message as WeChatAppParams)) as WeChatAppParams;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use WeChatAppParams() / WeChatAppParams.new instead')
+  static WeChatAppParams create() => WeChatAppParams._();
+  static $pb.GeneratedMessage $_createMessage() => WeChatAppParams._();
+  @$core.override
+  WeChatAppParams createEmptyInstance() => WeChatAppParams._();
+  @$core.pragma('dart2js:noInline')
+  static WeChatAppParams getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<WeChatAppParams>(WeChatAppParams.$_createMessage);
+  static WeChatAppParams? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get appId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set appId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasAppId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearAppId() => $_clearField(1);
+
+  /// partner_id is the merchant's mchid.
+  @$pb.TagNumber(2)
+  $core.String get partnerId => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set partnerId($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasPartnerId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearPartnerId() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get prepayId => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set prepayId($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasPrepayId() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearPrepayId() => $_clearField(3);
+
+  /// package is Sign=WXPay: the PayReq's packageValue on Android and
+  /// HarmonyOS, package on iOS.
+  @$pb.TagNumber(4)
+  $core.String get package => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set package($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasPackage() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearPackage() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get nonceStr => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set nonceStr($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasNonceStr() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearNonceStr() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get timeStamp => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set timeStamp($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasTimeStamp() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearTimeStamp() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $core.String get sign => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set sign($core.String value) => $_setString(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasSign() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearSign() => $_clearField(7);
+}
+
 class Payment extends $pb.GeneratedMessage {
   factory Payment({
     $core.String? id,
@@ -48,6 +297,17 @@ class Payment extends $pb.GeneratedMessage {
     $0.Timestamp? createTime,
     $0.Timestamp? updateTime,
     $0.Timestamp? succeedTime,
+    Provider? provider,
+    $core.String? providerTradeId,
+    $core.String? redirectUrl,
+    $core.String? codeUrl,
+    WeChatJSAPIParams? jsapi,
+    $0.Timestamp? expireTime,
+    $core.String? pack,
+    $fixnum.Int64? credit,
+    $core.String? creditCurrency,
+    $core.String? orderString,
+    WeChatAppParams? wechatApp,
   }) {
     final result = Payment._();
     if (id != null) result.id = id;
@@ -72,6 +332,17 @@ class Payment extends $pb.GeneratedMessage {
     if (createTime != null) result.createTime = createTime;
     if (updateTime != null) result.updateTime = updateTime;
     if (succeedTime != null) result.succeedTime = succeedTime;
+    if (provider != null) result.provider = provider;
+    if (providerTradeId != null) result.providerTradeId = providerTradeId;
+    if (redirectUrl != null) result.redirectUrl = redirectUrl;
+    if (codeUrl != null) result.codeUrl = codeUrl;
+    if (jsapi != null) result.jsapi = jsapi;
+    if (expireTime != null) result.expireTime = expireTime;
+    if (pack != null) result.pack = pack;
+    if (credit != null) result.credit = credit;
+    if (creditCurrency != null) result.creditCurrency = creditCurrency;
+    if (orderString != null) result.orderString = orderString;
+    if (wechatApp != null) result.wechatApp = wechatApp;
     return result;
   }
 
@@ -116,6 +387,20 @@ class Payment extends $pb.GeneratedMessage {
         subBuilder: $0.Timestamp.$_createMessage)
     ..aOM<$0.Timestamp>(22, _omitFieldNames ? '' : 'succeedTime',
         subBuilder: $0.Timestamp.$_createMessage)
+    ..aE<Provider>(23, _omitFieldNames ? '' : 'provider', enumValues: Provider.values)
+    ..aOS(24, _omitFieldNames ? '' : 'providerTradeId')
+    ..aOS(25, _omitFieldNames ? '' : 'redirectUrl')
+    ..aOS(26, _omitFieldNames ? '' : 'codeUrl')
+    ..aOM<WeChatJSAPIParams>(27, _omitFieldNames ? '' : 'jsapi',
+        subBuilder: WeChatJSAPIParams.$_createMessage)
+    ..aOM<$0.Timestamp>(28, _omitFieldNames ? '' : 'expireTime',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..aOS(29, _omitFieldNames ? '' : 'pack')
+    ..aInt64(30, _omitFieldNames ? '' : 'credit')
+    ..aOS(31, _omitFieldNames ? '' : 'creditCurrency')
+    ..aOS(32, _omitFieldNames ? '' : 'orderString')
+    ..aOM<WeChatAppParams>(33, _omitFieldNames ? '' : 'wechatApp',
+        subBuilder: WeChatAppParams.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -275,7 +560,9 @@ class Payment extends $pb.GeneratedMessage {
   @$pb.TagNumber(15)
   void clearAmountRefunded() => $_clearField(15);
 
-  /// fee is Stripe's fee, once its balance transaction is known.
+  /// fee is the provider's fee: Stripe's, once its balance transaction is
+  /// known; Alipay's and WeChat Pay's, once a daily bill told till. It stays
+  /// zero for the App Store, whose commission till does not learn.
   @$pb.TagNumber(16)
   $fixnum.Int64 get fee => $_getI64(15);
   @$pb.TagNumber(16)
@@ -347,6 +634,134 @@ class Payment extends $pb.GeneratedMessage {
   void clearSucceedTime() => $_clearField(22);
   @$pb.TagNumber(22)
   $0.Timestamp ensureSucceedTime() => $_ensure(21);
+
+  /// provider takes the money; the flow decides it.
+  @$pb.TagNumber(23)
+  Provider get provider => $_getN(22);
+  @$pb.TagNumber(23)
+  set provider(Provider value) => $_setField(23, value);
+  @$pb.TagNumber(23)
+  $core.bool hasProvider() => $_has(22);
+  @$pb.TagNumber(23)
+  void clearProvider() => $_clearField(23);
+
+  /// provider_trade_id is the trade of Alipay, trade_no, or WeChat Pay,
+  /// transaction_id, once the customer paid. Their trades' out_trade_no is
+  /// the payment's id. For the App Store it is the transaction's ID.
+  @$pb.TagNumber(24)
+  $core.String get providerTradeId => $_getSZ(23);
+  @$pb.TagNumber(24)
+  set providerTradeId($core.String value) => $_setString(23, value);
+  @$pb.TagNumber(24)
+  $core.bool hasProviderTradeId() => $_has(23);
+  @$pb.TagNumber(24)
+  void clearProviderTradeId() => $_clearField(24);
+
+  /// redirect_url is the page the customer opens: Alipay's cashier, or
+  /// WeChat Pay's H5 page, which lasts five minutes: call CreatePayment
+  /// again with the same idempotency_key for a fresh one.
+  @$pb.TagNumber(25)
+  $core.String get redirectUrl => $_getSZ(24);
+  @$pb.TagNumber(25)
+  set redirectUrl($core.String value) => $_setString(24, value);
+  @$pb.TagNumber(25)
+  $core.bool hasRedirectUrl() => $_has(24);
+  @$pb.TagNumber(25)
+  void clearRedirectUrl() => $_clearField(25);
+
+  /// code_url is WeChat Pay's Native URL, weixin://..., to show as a QR
+  /// code.
+  @$pb.TagNumber(26)
+  $core.String get codeUrl => $_getSZ(25);
+  @$pb.TagNumber(26)
+  set codeUrl($core.String value) => $_setString(25, value);
+  @$pb.TagNumber(26)
+  $core.bool hasCodeUrl() => $_has(25);
+  @$pb.TagNumber(26)
+  void clearCodeUrl() => $_clearField(26);
+
+  /// jsapi are the parameters of WeChat Pay's JSAPI, or of a Mini Program's
+  /// wx.requestPayment. Like client_secret, they are given to the customer
+  /// who pays, and to nobody else.
+  @$pb.TagNumber(27)
+  WeChatJSAPIParams get jsapi => $_getN(26);
+  @$pb.TagNumber(27)
+  set jsapi(WeChatJSAPIParams value) => $_setField(27, value);
+  @$pb.TagNumber(27)
+  $core.bool hasJsapi() => $_has(26);
+  @$pb.TagNumber(27)
+  void clearJsapi() => $_clearField(27);
+  @$pb.TagNumber(27)
+  WeChatJSAPIParams ensureJsapi() => $_ensure(26);
+
+  /// expire_time is when an Alipay or WeChat Pay trade can no longer be
+  /// paid; till closes it then.
+  @$pb.TagNumber(28)
+  $0.Timestamp get expireTime => $_getN(27);
+  @$pb.TagNumber(28)
+  set expireTime($0.Timestamp value) => $_setField(28, value);
+  @$pb.TagNumber(28)
+  $core.bool hasExpireTime() => $_has(27);
+  @$pb.TagNumber(28)
+  void clearExpireTime() => $_clearField(28);
+  @$pb.TagNumber(28)
+  $0.Timestamp ensureExpireTime() => $_ensure(27);
+
+  /// pack is the credit pack the payment buys; empty for other payments.
+  @$pb.TagNumber(29)
+  $core.String get pack => $_getSZ(28);
+  @$pb.TagNumber(29)
+  set pack($core.String value) => $_setString(28, value);
+  @$pb.TagNumber(29)
+  $core.bool hasPack() => $_has(28);
+  @$pb.TagNumber(29)
+  void clearPack() => $_clearField(29);
+
+  /// credit is what the pack credits, in credit_currency, once the payment
+  /// succeeds.
+  @$pb.TagNumber(30)
+  $fixnum.Int64 get credit => $_getI64(29);
+  @$pb.TagNumber(30)
+  set credit($fixnum.Int64 value) => $_setInt64(29, value);
+  @$pb.TagNumber(30)
+  $core.bool hasCredit() => $_has(29);
+  @$pb.TagNumber(30)
+  void clearCredit() => $_clearField(30);
+
+  @$pb.TagNumber(31)
+  $core.String get creditCurrency => $_getSZ(30);
+  @$pb.TagNumber(31)
+  set creditCurrency($core.String value) => $_setString(30, value);
+  @$pb.TagNumber(31)
+  $core.bool hasCreditCurrency() => $_has(30);
+  @$pb.TagNumber(31)
+  void clearCreditCurrency() => $_clearField(31);
+
+  /// order_string is the signed order of Alipay's app payment, which the app
+  /// passes to Alipay's SDK as it is. Like client_secret, it is given to the
+  /// customer who pays, and to nobody else.
+  @$pb.TagNumber(32)
+  $core.String get orderString => $_getSZ(31);
+  @$pb.TagNumber(32)
+  set orderString($core.String value) => $_setString(31, value);
+  @$pb.TagNumber(32)
+  $core.bool hasOrderString() => $_has(31);
+  @$pb.TagNumber(32)
+  void clearOrderString() => $_clearField(32);
+
+  /// wechat_app is what a mobile app pays with through WeChat's OpenSDK,
+  /// given out as jsapi is. The prepay_id lasts two hours; call CreatePayment
+  /// again with the same idempotency_key for a fresh one.
+  @$pb.TagNumber(33)
+  WeChatAppParams get wechatApp => $_getN(32);
+  @$pb.TagNumber(33)
+  set wechatApp(WeChatAppParams value) => $_setField(33, value);
+  @$pb.TagNumber(33)
+  $core.bool hasWechatApp() => $_has(32);
+  @$pb.TagNumber(33)
+  void clearWechatApp() => $_clearField(33);
+  @$pb.TagNumber(33)
+  WeChatAppParams ensureWechatApp() => $_ensure(32);
 }
 
 class CreatePaymentRequest extends $pb.GeneratedMessage {
@@ -363,6 +778,9 @@ class CreatePaymentRequest extends $pb.GeneratedMessage {
     $core.String? successUrl,
     $core.String? cancelUrl,
     $core.String? receiptEmail,
+    $core.String? clientIp,
+    $core.String? payerOpenid,
+    $core.String? pack,
   }) {
     final result = CreatePaymentRequest._();
     if (customerId != null) result.customerId = customerId;
@@ -377,6 +795,9 @@ class CreatePaymentRequest extends $pb.GeneratedMessage {
     if (successUrl != null) result.successUrl = successUrl;
     if (cancelUrl != null) result.cancelUrl = cancelUrl;
     if (receiptEmail != null) result.receiptEmail = receiptEmail;
+    if (clientIp != null) result.clientIp = clientIp;
+    if (payerOpenid != null) result.payerOpenid = payerOpenid;
+    if (pack != null) result.pack = pack;
     return result;
   }
 
@@ -408,6 +829,9 @@ class CreatePaymentRequest extends $pb.GeneratedMessage {
     ..aOS(10, _omitFieldNames ? '' : 'successUrl')
     ..aOS(11, _omitFieldNames ? '' : 'cancelUrl')
     ..aOS(12, _omitFieldNames ? '' : 'receiptEmail')
+    ..aOS(13, _omitFieldNames ? '' : 'clientIp')
+    ..aOS(14, _omitFieldNames ? '' : 'payerOpenid')
+    ..aOS(15, _omitFieldNames ? '' : 'pack')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -510,7 +934,9 @@ class CreatePaymentRequest extends $pb.GeneratedMessage {
   void clearIdempotencyKey() => $_clearField(9);
 
   /// success_url and cancel_url are where Stripe Checkout sends the
-  /// customer back, for the checkout flow.
+  /// customer back, for the checkout flow. For Alipay, success_url is its
+  /// return_url, and cancel_url the quit_url of its cashier for phones;
+  /// empty takes till's configured return_url.
   @$pb.TagNumber(10)
   $core.String get successUrl => $_getSZ(9);
   @$pb.TagNumber(10)
@@ -538,6 +964,272 @@ class CreatePaymentRequest extends $pb.GeneratedMessage {
   $core.bool hasReceiptEmail() => $_has(11);
   @$pb.TagNumber(12)
   void clearReceiptEmail() => $_clearField(12);
+
+  /// client_ip is the payer's IP address, which WeChat Pay's H5 requires.
+  /// Backends name it. For a user who calls through a gateway that signs
+  /// the identity, till takes the address the gateway signed and ignores
+  /// this field.
+  @$pb.TagNumber(13)
+  $core.String get clientIp => $_getSZ(12);
+  @$pb.TagNumber(13)
+  set clientIp($core.String value) => $_setString(12, value);
+  @$pb.TagNumber(13)
+  $core.bool hasClientIp() => $_has(12);
+  @$pb.TagNumber(13)
+  void clearClientIp() => $_clearField(13);
+
+  /// payer_openid is the payer's openid in the official account of
+  /// till's wechatpay.jsapi_app_id, which WeChat Pay's JSAPI requires, or in
+  /// the Mini Program of wechatpay.mini_program_app_id, which the Mini
+  /// Program flow requires.
+  @$pb.TagNumber(14)
+  $core.String get payerOpenid => $_getSZ(13);
+  @$pb.TagNumber(14)
+  set payerOpenid($core.String value) => $_setString(13, value);
+  @$pb.TagNumber(14)
+  $core.bool hasPayerOpenid() => $_has(13);
+  @$pb.TagNumber(14)
+  void clearPayerOpenid() => $_clearField(14);
+
+  /// pack buys one of the app's credit packs: the payment is a top-up of
+  /// the pack's amount and currency, which may be left out, and credits the
+  /// pack's credit in its credit_currency. Users buy the packs they may
+  /// select; purpose may be left unspecified.
+  @$pb.TagNumber(15)
+  $core.String get pack => $_getSZ(14);
+  @$pb.TagNumber(15)
+  set pack($core.String value) => $_setString(14, value);
+  @$pb.TagNumber(15)
+  $core.bool hasPack() => $_has(14);
+  @$pb.TagNumber(15)
+  void clearPack() => $_clearField(15);
+}
+
+/// Pack is a fixed amount of credit an app sells for a fixed price, as
+/// configured in till. Its credit may be in a currency of the app's own,
+/// such as points, that nobody pays in.
+class Pack extends $pb.GeneratedMessage {
+  factory Pack({
+    $core.String? id,
+    $core.String? name,
+    $fixnum.Int64? amount,
+    $core.String? currency,
+    $fixnum.Int64? credit,
+    $core.String? creditCurrency,
+    $core.bool? userSelectable,
+  }) {
+    final result = Pack._();
+    if (id != null) result.id = id;
+    if (name != null) result.name = name;
+    if (amount != null) result.amount = amount;
+    if (currency != null) result.currency = currency;
+    if (credit != null) result.credit = credit;
+    if (creditCurrency != null) result.creditCurrency = creditCurrency;
+    if (userSelectable != null) result.userSelectable = userSelectable;
+    return result;
+  }
+
+  Pack._();
+
+  factory Pack.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Pack()..mergeFromBuffer(data, registry);
+  factory Pack.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Pack()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'Pack',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'till.payment.v1'),
+      createEmptyInstance: Pack.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..aOS(2, _omitFieldNames ? '' : 'name')
+    ..aInt64(3, _omitFieldNames ? '' : 'amount')
+    ..aOS(4, _omitFieldNames ? '' : 'currency')
+    ..aInt64(5, _omitFieldNames ? '' : 'credit')
+    ..aOS(6, _omitFieldNames ? '' : 'creditCurrency')
+    ..aOB(7, _omitFieldNames ? '' : 'userSelectable')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Pack clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Pack copyWith(void Function(Pack) updates) =>
+      super.copyWith((message) => updates(message as Pack)) as Pack;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Pack() / Pack.new instead')
+  static Pack create() => Pack._();
+  static $pb.GeneratedMessage $_createMessage() => Pack._();
+  @$core.override
+  Pack createEmptyInstance() => Pack._();
+  @$core.pragma('dart2js:noInline')
+  static Pack getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Pack>(Pack.$_createMessage);
+  static Pack? _defaultInstance;
+
+  /// id is the app's name for the pack, as configured.
+  @$pb.TagNumber(1)
+  $core.String get id => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set id($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get name => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set name($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasName() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearName() => $_clearField(2);
+
+  /// amount is the price, in currency's smallest unit.
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get amount => $_getI64(2);
+  @$pb.TagNumber(3)
+  set amount($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasAmount() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearAmount() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get currency => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set currency($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasCurrency() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearCurrency() => $_clearField(4);
+
+  /// credit is what the pack credits, in credit_currency.
+  @$pb.TagNumber(5)
+  $fixnum.Int64 get credit => $_getI64(4);
+  @$pb.TagNumber(5)
+  set credit($fixnum.Int64 value) => $_setInt64(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasCredit() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearCredit() => $_clearField(5);
+
+  @$pb.TagNumber(6)
+  $core.String get creditCurrency => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set creditCurrency($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasCreditCurrency() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearCreditCurrency() => $_clearField(6);
+
+  /// user_selectable is true when users may buy it themselves.
+  @$pb.TagNumber(7)
+  $core.bool get userSelectable => $_getBF(6);
+  @$pb.TagNumber(7)
+  set userSelectable($core.bool value) => $_setBool(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasUserSelectable() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearUserSelectable() => $_clearField(7);
+}
+
+class ListPacksRequest extends $pb.GeneratedMessage {
+  factory ListPacksRequest() => ListPacksRequest._();
+
+  ListPacksRequest._();
+
+  factory ListPacksRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListPacksRequest()..mergeFromBuffer(data, registry);
+  factory ListPacksRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListPacksRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ListPacksRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'till.payment.v1'),
+      createEmptyInstance: ListPacksRequest.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListPacksRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListPacksRequest copyWith(void Function(ListPacksRequest) updates) =>
+      super.copyWith((message) => updates(message as ListPacksRequest)) as ListPacksRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ListPacksRequest() / ListPacksRequest.new instead')
+  static ListPacksRequest create() => ListPacksRequest._();
+  static $pb.GeneratedMessage $_createMessage() => ListPacksRequest._();
+  @$core.override
+  ListPacksRequest createEmptyInstance() => ListPacksRequest._();
+  @$core.pragma('dart2js:noInline')
+  static ListPacksRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ListPacksRequest>(ListPacksRequest.$_createMessage);
+  static ListPacksRequest? _defaultInstance;
+}
+
+class ListPacksResponse extends $pb.GeneratedMessage {
+  factory ListPacksResponse({
+    $core.Iterable<Pack>? packs,
+    $core.Iterable<Flow>? flows,
+  }) {
+    final result = ListPacksResponse._();
+    if (packs != null) result.packs.addAll(packs);
+    if (flows != null) result.flows.addAll(flows);
+    return result;
+  }
+
+  ListPacksResponse._();
+
+  factory ListPacksResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListPacksResponse()..mergeFromBuffer(data, registry);
+  factory ListPacksResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListPacksResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ListPacksResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'till.payment.v1'),
+      createEmptyInstance: ListPacksResponse.$_createMessage)
+    ..pPM<Pack>(1, _omitFieldNames ? '' : 'packs', subBuilder: Pack.$_createMessage)
+    ..pc<Flow>(2, _omitFieldNames ? '' : 'flows', $pb.PbFieldType.KE,
+        valueOf: Flow.valueOf, enumValues: Flow.values, defaultEnumValue: Flow.FLOW_UNSPECIFIED)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListPacksResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListPacksResponse copyWith(void Function(ListPacksResponse) updates) =>
+      super.copyWith((message) => updates(message as ListPacksResponse)) as ListPacksResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ListPacksResponse() / ListPacksResponse.new instead')
+  static ListPacksResponse create() => ListPacksResponse._();
+  static $pb.GeneratedMessage $_createMessage() => ListPacksResponse._();
+  @$core.override
+  ListPacksResponse createEmptyInstance() => ListPacksResponse._();
+  @$core.pragma('dart2js:noInline')
+  static ListPacksResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ListPacksResponse>(ListPacksResponse.$_createMessage);
+  static ListPacksResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<Pack> get packs => $_getList(0);
+
+  /// flows are the flows this till takes payments with.
+  @$pb.TagNumber(2)
+  $pb.PbList<Flow> get flows => $_getList(1);
 }
 
 class GetPaymentRequest extends $pb.GeneratedMessage {
@@ -814,6 +1506,8 @@ class Refund extends $pb.GeneratedMessage {
     $core.String? stripeRefundId,
     $0.Timestamp? createTime,
     $0.Timestamp? updateTime,
+    $core.String? providerRefundId,
+    $fixnum.Int64? credit,
   }) {
     final result = Refund._();
     if (id != null) result.id = id;
@@ -826,6 +1520,8 @@ class Refund extends $pb.GeneratedMessage {
     if (stripeRefundId != null) result.stripeRefundId = stripeRefundId;
     if (createTime != null) result.createTime = createTime;
     if (updateTime != null) result.updateTime = updateTime;
+    if (providerRefundId != null) result.providerRefundId = providerRefundId;
+    if (credit != null) result.credit = credit;
     return result;
   }
 
@@ -853,6 +1549,8 @@ class Refund extends $pb.GeneratedMessage {
         subBuilder: $0.Timestamp.$_createMessage)
     ..aOM<$0.Timestamp>(10, _omitFieldNames ? '' : 'updateTime',
         subBuilder: $0.Timestamp.$_createMessage)
+    ..aOS(11, _omitFieldNames ? '' : 'providerRefundId')
+    ..aInt64(12, _omitFieldNames ? '' : 'credit')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -969,6 +1667,30 @@ class Refund extends $pb.GeneratedMessage {
   void clearUpdateTime() => $_clearField(10);
   @$pb.TagNumber(10)
   $0.Timestamp ensureUpdateTime() => $_ensure(9);
+
+  /// provider_refund_id is WeChat Pay's refund_id or Alipay's trade_no,
+  /// once the provider accepted the refund. Their refunds' out_refund_no
+  /// and out_request_no are the refund's id, but for one made in the
+  /// provider's console, which has a number of its own.
+  @$pb.TagNumber(11)
+  $core.String get providerRefundId => $_getSZ(10);
+  @$pb.TagNumber(11)
+  set providerRefundId($core.String value) => $_setString(10, value);
+  @$pb.TagNumber(11)
+  $core.bool hasProviderRefundId() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearProviderRefundId() => $_clearField(11);
+
+  /// credit is what the refund of a pack takes back of the pack's credit,
+  /// in the pack's credit_currency: its share of what the pack credited.
+  @$pb.TagNumber(12)
+  $fixnum.Int64 get credit => $_getI64(11);
+  @$pb.TagNumber(12)
+  set credit($fixnum.Int64 value) => $_setInt64(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasCredit() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearCredit() => $_clearField(12);
 }
 
 class RefundPaymentRequest extends $pb.GeneratedMessage {
@@ -1175,6 +1897,10 @@ class Balance extends $pb.GeneratedMessage {
     $fixnum.Int64? balance,
     $fixnum.Int64? available,
     $fixnum.Int64? held,
+    $fixnum.Int64? granted,
+    $fixnum.Int64? purchased,
+    $fixnum.Int64? expiring,
+    $0.Timestamp? nextExpireTime,
   }) {
     final result = Balance._();
     if (customerId != null) result.customerId = customerId;
@@ -1182,6 +1908,10 @@ class Balance extends $pb.GeneratedMessage {
     if (balance != null) result.balance = balance;
     if (available != null) result.available = available;
     if (held != null) result.held = held;
+    if (granted != null) result.granted = granted;
+    if (purchased != null) result.purchased = purchased;
+    if (expiring != null) result.expiring = expiring;
+    if (nextExpireTime != null) result.nextExpireTime = nextExpireTime;
     return result;
   }
 
@@ -1202,6 +1932,11 @@ class Balance extends $pb.GeneratedMessage {
     ..aInt64(3, _omitFieldNames ? '' : 'balance')
     ..aInt64(4, _omitFieldNames ? '' : 'available')
     ..aInt64(5, _omitFieldNames ? '' : 'held')
+    ..aInt64(6, _omitFieldNames ? '' : 'granted')
+    ..aInt64(7, _omitFieldNames ? '' : 'purchased')
+    ..aInt64(8, _omitFieldNames ? '' : 'expiring')
+    ..aOM<$0.Timestamp>(9, _omitFieldNames ? '' : 'nextExpireTime',
+        subBuilder: $0.Timestamp.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1269,6 +2004,48 @@ class Balance extends $pb.GeneratedMessage {
   $core.bool hasHeld() => $_has(4);
   @$pb.TagNumber(5)
   void clearHeld() => $_clearField(5);
+
+  /// granted and purchased split available: what grants gave, and what
+  /// top-ups, packs and purchased grants bought.
+  @$pb.TagNumber(6)
+  $fixnum.Int64 get granted => $_getI64(5);
+  @$pb.TagNumber(6)
+  set granted($fixnum.Int64 value) => $_setInt64(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasGranted() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearGranted() => $_clearField(6);
+
+  @$pb.TagNumber(7)
+  $fixnum.Int64 get purchased => $_getI64(6);
+  @$pb.TagNumber(7)
+  set purchased($fixnum.Int64 value) => $_setInt64(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasPurchased() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearPurchased() => $_clearField(7);
+
+  /// expiring is what of available expires first, at next_expire_time;
+  /// zero when nothing expires.
+  @$pb.TagNumber(8)
+  $fixnum.Int64 get expiring => $_getI64(7);
+  @$pb.TagNumber(8)
+  set expiring($fixnum.Int64 value) => $_setInt64(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasExpiring() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearExpiring() => $_clearField(8);
+
+  @$pb.TagNumber(9)
+  $0.Timestamp get nextExpireTime => $_getN(8);
+  @$pb.TagNumber(9)
+  set nextExpireTime($0.Timestamp value) => $_setField(9, value);
+  @$pb.TagNumber(9)
+  $core.bool hasNextExpireTime() => $_has(8);
+  @$pb.TagNumber(9)
+  void clearNextExpireTime() => $_clearField(9);
+  @$pb.TagNumber(9)
+  $0.Timestamp ensureNextExpireTime() => $_ensure(8);
 }
 
 class GetBalanceRequest extends $pb.GeneratedMessage {
@@ -1346,6 +2123,7 @@ class Entry extends $pb.GeneratedMessage {
     $fixnum.Int64? balance,
     $core.String? reference,
     $0.Timestamp? createTime,
+    $core.String? description,
   }) {
     final result = Entry._();
     if (seq != null) result.seq = seq;
@@ -1354,6 +2132,7 @@ class Entry extends $pb.GeneratedMessage {
     if (balance != null) result.balance = balance;
     if (reference != null) result.reference = reference;
     if (createTime != null) result.createTime = createTime;
+    if (description != null) result.description = description;
     return result;
   }
 
@@ -1376,6 +2155,7 @@ class Entry extends $pb.GeneratedMessage {
     ..aOS(5, _omitFieldNames ? '' : 'reference')
     ..aOM<$0.Timestamp>(6, _omitFieldNames ? '' : 'createTime',
         subBuilder: $0.Timestamp.$_createMessage)
+    ..aOS(7, _omitFieldNames ? '' : 'description')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1407,7 +2187,7 @@ class Entry extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearSeq() => $_clearField(1);
 
-  /// kind is top_up, refund, grant or spend.
+  /// kind is top_up, refund, grant, spend or expiry.
   @$pb.TagNumber(2)
   $core.String get kind => $_getSZ(1);
   @$pb.TagNumber(2)
@@ -1437,7 +2217,8 @@ class Entry extends $pb.GeneratedMessage {
   @$pb.TagNumber(4)
   void clearBalance() => $_clearField(4);
 
-  /// reference is the payment, refund, grant or spend that made it.
+  /// reference is the payment, refund, grant or spend that made it; for an
+  /// expiry, the grant that expired.
   @$pb.TagNumber(5)
   $core.String get reference => $_getSZ(4);
   @$pb.TagNumber(5)
@@ -1457,6 +2238,17 @@ class Entry extends $pb.GeneratedMessage {
   void clearCreateTime() => $_clearField(6);
   @$pb.TagNumber(6)
   $0.Timestamp ensureCreateTime() => $_ensure(5);
+
+  /// description is the spend's description, the grant's reason or the
+  /// pack's name.
+  @$pb.TagNumber(7)
+  $core.String get description => $_getSZ(6);
+  @$pb.TagNumber(7)
+  set description($core.String value) => $_setString(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasDescription() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearDescription() => $_clearField(7);
 }
 
 class ListEntriesRequest extends $pb.GeneratedMessage {
@@ -1617,6 +2409,8 @@ class GrantCreditRequest extends $pb.GeneratedMessage {
     $fixnum.Int64? amount,
     $core.String? idempotencyKey,
     $core.String? reason,
+    $0.Timestamp? expireTime,
+    $core.bool? purchased,
   }) {
     final result = GrantCreditRequest._();
     if (customerId != null) result.customerId = customerId;
@@ -1624,6 +2418,8 @@ class GrantCreditRequest extends $pb.GeneratedMessage {
     if (amount != null) result.amount = amount;
     if (idempotencyKey != null) result.idempotencyKey = idempotencyKey;
     if (reason != null) result.reason = reason;
+    if (expireTime != null) result.expireTime = expireTime;
+    if (purchased != null) result.purchased = purchased;
     return result;
   }
 
@@ -1644,6 +2440,9 @@ class GrantCreditRequest extends $pb.GeneratedMessage {
     ..aInt64(3, _omitFieldNames ? '' : 'amount')
     ..aOS(4, _omitFieldNames ? '' : 'idempotencyKey')
     ..aOS(5, _omitFieldNames ? '' : 'reason')
+    ..aOM<$0.Timestamp>(6, _omitFieldNames ? '' : 'expireTime',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..aOB(7, _omitFieldNames ? '' : 'purchased')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1711,6 +2510,32 @@ class GrantCreditRequest extends $pb.GeneratedMessage {
   $core.bool hasReason() => $_has(4);
   @$pb.TagNumber(5)
   void clearReason() => $_clearField(5);
+
+  /// expire_time, when set, is when what is left of the grant expires. It
+  /// is in the future, within ten years.
+  @$pb.TagNumber(6)
+  $0.Timestamp get expireTime => $_getN(5);
+  @$pb.TagNumber(6)
+  set expireTime($0.Timestamp value) => $_setField(6, value);
+  @$pb.TagNumber(6)
+  $core.bool hasExpireTime() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearExpireTime() => $_clearField(6);
+  @$pb.TagNumber(6)
+  $0.Timestamp ensureExpireTime() => $_ensure(5);
+
+  /// purchased marks credit the customer paid for outside till, such as an
+  /// opening balance moved from another system: it is used after granted
+  /// credit, counts as purchased and never expires. It is posted from the
+  /// opening account instead of promotions.
+  @$pb.TagNumber(7)
+  $core.bool get purchased => $_getBF(6);
+  @$pb.TagNumber(7)
+  set purchased($core.bool value) => $_setBool(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasPurchased() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearPurchased() => $_clearField(7);
 }
 
 class Spend extends $pb.GeneratedMessage {
@@ -2442,6 +3267,9 @@ class Subscription extends $pb.GeneratedMessage {
     $core.String? stripeSubscriptionId,
     $0.Timestamp? createTime,
     $0.Timestamp? updateTime,
+    Provider? provider,
+    $core.String? manageUrl,
+    $core.String? appStoreOriginalTransactionId,
   }) {
     final result = Subscription._();
     if (id != null) result.id = id;
@@ -2461,6 +3289,10 @@ class Subscription extends $pb.GeneratedMessage {
     if (stripeSubscriptionId != null) result.stripeSubscriptionId = stripeSubscriptionId;
     if (createTime != null) result.createTime = createTime;
     if (updateTime != null) result.updateTime = updateTime;
+    if (provider != null) result.provider = provider;
+    if (manageUrl != null) result.manageUrl = manageUrl;
+    if (appStoreOriginalTransactionId != null)
+      result.appStoreOriginalTransactionId = appStoreOriginalTransactionId;
     return result;
   }
 
@@ -2504,6 +3336,9 @@ class Subscription extends $pb.GeneratedMessage {
         subBuilder: $0.Timestamp.$_createMessage)
     ..aOM<$0.Timestamp>(17, _omitFieldNames ? '' : 'updateTime',
         subBuilder: $0.Timestamp.$_createMessage)
+    ..aE<Provider>(18, _omitFieldNames ? '' : 'provider', enumValues: Provider.values)
+    ..aOS(19, _omitFieldNames ? '' : 'manageUrl')
+    ..aOS(20, _omitFieldNames ? '' : 'appStoreOriginalTransactionId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -2693,6 +3528,38 @@ class Subscription extends $pb.GeneratedMessage {
   void clearUpdateTime() => $_clearField(17);
   @$pb.TagNumber(17)
   $0.Timestamp ensureUpdateTime() => $_ensure(16);
+
+  /// provider bills it: Stripe, or the App Store.
+  @$pb.TagNumber(18)
+  Provider get provider => $_getN(17);
+  @$pb.TagNumber(18)
+  set provider(Provider value) => $_setField(18, value);
+  @$pb.TagNumber(18)
+  $core.bool hasProvider() => $_has(17);
+  @$pb.TagNumber(18)
+  void clearProvider() => $_clearField(18);
+
+  /// manage_url, when set, is the page where the customer cancels, resumes or
+  /// changes it, which till cannot do: Apple's, for the App Store.
+  @$pb.TagNumber(19)
+  $core.String get manageUrl => $_getSZ(18);
+  @$pb.TagNumber(19)
+  set manageUrl($core.String value) => $_setString(18, value);
+  @$pb.TagNumber(19)
+  $core.bool hasManageUrl() => $_has(18);
+  @$pb.TagNumber(19)
+  void clearManageUrl() => $_clearField(19);
+
+  /// app_store_original_transaction_id is Apple's ID of a subscription made
+  /// in the App Store.
+  @$pb.TagNumber(20)
+  $core.String get appStoreOriginalTransactionId => $_getSZ(19);
+  @$pb.TagNumber(20)
+  set appStoreOriginalTransactionId($core.String value) => $_setString(19, value);
+  @$pb.TagNumber(20)
+  $core.bool hasAppStoreOriginalTransactionId() => $_has(19);
+  @$pb.TagNumber(20)
+  void clearAppStoreOriginalTransactionId() => $_clearField(20);
 }
 
 class CreateSubscriptionRequest extends $pb.GeneratedMessage {
@@ -3301,6 +4168,7 @@ class Invoice extends $pb.GeneratedMessage {
     $core.String? stripeInvoiceId,
     $0.Timestamp? createTime,
     $0.Timestamp? paidTime,
+    $core.String? appStoreTransactionId,
   }) {
     final result = Invoice._();
     if (id != null) result.id = id;
@@ -3318,6 +4186,7 @@ class Invoice extends $pb.GeneratedMessage {
     if (stripeInvoiceId != null) result.stripeInvoiceId = stripeInvoiceId;
     if (createTime != null) result.createTime = createTime;
     if (paidTime != null) result.paidTime = paidTime;
+    if (appStoreTransactionId != null) result.appStoreTransactionId = appStoreTransactionId;
     return result;
   }
 
@@ -3353,6 +4222,7 @@ class Invoice extends $pb.GeneratedMessage {
         subBuilder: $0.Timestamp.$_createMessage)
     ..aOM<$0.Timestamp>(15, _omitFieldNames ? '' : 'paidTime',
         subBuilder: $0.Timestamp.$_createMessage)
+    ..aOS(16, _omitFieldNames ? '' : 'appStoreTransactionId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -3523,6 +4393,17 @@ class Invoice extends $pb.GeneratedMessage {
   void clearPaidTime() => $_clearField(15);
   @$pb.TagNumber(15)
   $0.Timestamp ensurePaidTime() => $_ensure(14);
+
+  /// app_store_transaction_id is the transaction with which the App Store
+  /// charged the period, for a subscription made there.
+  @$pb.TagNumber(16)
+  $core.String get appStoreTransactionId => $_getSZ(15);
+  @$pb.TagNumber(16)
+  set appStoreTransactionId($core.String value) => $_setString(15, value);
+  @$pb.TagNumber(16)
+  $core.bool hasAppStoreTransactionId() => $_has(15);
+  @$pb.TagNumber(16)
+  void clearAppStoreTransactionId() => $_clearField(16);
 }
 
 class ListInvoicesRequest extends $pb.GeneratedMessage {
@@ -3662,6 +4543,436 @@ class ListInvoicesResponse extends $pb.GeneratedMessage {
   $core.bool hasNextPageToken() => $_has(1);
   @$pb.TagNumber(2)
   void clearNextPageToken() => $_clearField(2);
+}
+
+class GetAppStoreAccountRequest extends $pb.GeneratedMessage {
+  factory GetAppStoreAccountRequest({
+    $core.String? customerId,
+  }) {
+    final result = GetAppStoreAccountRequest._();
+    if (customerId != null) result.customerId = customerId;
+    return result;
+  }
+
+  GetAppStoreAccountRequest._();
+
+  factory GetAppStoreAccountRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      GetAppStoreAccountRequest()..mergeFromBuffer(data, registry);
+  factory GetAppStoreAccountRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      GetAppStoreAccountRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'GetAppStoreAccountRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'till.payment.v1'),
+      createEmptyInstance: GetAppStoreAccountRequest.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'customerId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetAppStoreAccountRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  GetAppStoreAccountRequest copyWith(void Function(GetAppStoreAccountRequest) updates) =>
+      super.copyWith((message) => updates(message as GetAppStoreAccountRequest))
+          as GetAppStoreAccountRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use GetAppStoreAccountRequest() / GetAppStoreAccountRequest.new instead')
+  static GetAppStoreAccountRequest create() => GetAppStoreAccountRequest._();
+  static $pb.GeneratedMessage $_createMessage() => GetAppStoreAccountRequest._();
+  @$core.override
+  GetAppStoreAccountRequest createEmptyInstance() => GetAppStoreAccountRequest._();
+  @$core.pragma('dart2js:noInline')
+  static GetAppStoreAccountRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<GetAppStoreAccountRequest>(
+          GetAppStoreAccountRequest.$_createMessage);
+  static GetAppStoreAccountRequest? _defaultInstance;
+
+  /// customer_id is the customer who buys. A user leaves it empty.
+  @$pb.TagNumber(1)
+  $core.String get customerId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set customerId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCustomerId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCustomerId() => $_clearField(1);
+}
+
+class AppStoreAccount extends $pb.GeneratedMessage {
+  factory AppStoreAccount({
+    $core.String? appAccountToken,
+    $core.Iterable<AppStoreProduct>? products,
+    $core.String? openSubscriptionId,
+    AppStoreEnvironment? environment,
+  }) {
+    final result = AppStoreAccount._();
+    if (appAccountToken != null) result.appAccountToken = appAccountToken;
+    if (products != null) result.products.addAll(products);
+    if (openSubscriptionId != null) result.openSubscriptionId = openSubscriptionId;
+    if (environment != null) result.environment = environment;
+    return result;
+  }
+
+  AppStoreAccount._();
+
+  factory AppStoreAccount.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AppStoreAccount()..mergeFromBuffer(data, registry);
+  factory AppStoreAccount.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AppStoreAccount()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'AppStoreAccount',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'till.payment.v1'),
+      createEmptyInstance: AppStoreAccount.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'appAccountToken')
+    ..pPM<AppStoreProduct>(2, _omitFieldNames ? '' : 'products',
+        subBuilder: AppStoreProduct.$_createMessage)
+    ..aOS(3, _omitFieldNames ? '' : 'openSubscriptionId')
+    ..aE<AppStoreEnvironment>(4, _omitFieldNames ? '' : 'environment',
+        enumValues: AppStoreEnvironment.values)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AppStoreAccount clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AppStoreAccount copyWith(void Function(AppStoreAccount) updates) =>
+      super.copyWith((message) => updates(message as AppStoreAccount)) as AppStoreAccount;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use AppStoreAccount() / AppStoreAccount.new instead')
+  static AppStoreAccount create() => AppStoreAccount._();
+  static $pb.GeneratedMessage $_createMessage() => AppStoreAccount._();
+  @$core.override
+  AppStoreAccount createEmptyInstance() => AppStoreAccount._();
+  @$core.pragma('dart2js:noInline')
+  static AppStoreAccount getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<AppStoreAccount>(AppStoreAccount.$_createMessage);
+  static AppStoreAccount? _defaultInstance;
+
+  /// app_account_token is the UUID to give every purchase of the customer:
+  /// Product.PurchaseOption.appAccountToken. till knows whose a transaction is
+  /// by it, and refuses one without.
+  @$pb.TagNumber(1)
+  $core.String get appAccountToken => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set appAccountToken($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasAppAccountToken() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearAppAccountToken() => $_clearField(1);
+
+  /// products are those the app sells through till, to ask StoreKit for:
+  /// StoreKit has their prices in the customer's storefront.
+  @$pb.TagNumber(2)
+  $pb.PbList<AppStoreProduct> get products => $_getList(1);
+
+  /// open_subscription_id is the customer's subscription that has not ended,
+  /// whoever bills it. While it is set, sell no subscription, unless it is the
+  /// App Store's own, which StoreKit changes: till would refuse a second one
+  /// that the customer has paid.
+  @$pb.TagNumber(3)
+  $core.String get openSubscriptionId => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set openSubscriptionId($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasOpenSubscriptionId() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearOpenSubscriptionId() => $_clearField(3);
+
+  /// environment is the one till takes purchases of. Do not sell when the
+  /// app's AppTransaction is of the other.
+  @$pb.TagNumber(4)
+  AppStoreEnvironment get environment => $_getN(3);
+  @$pb.TagNumber(4)
+  set environment(AppStoreEnvironment value) => $_setField(4, value);
+  @$pb.TagNumber(4)
+  $core.bool hasEnvironment() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearEnvironment() => $_clearField(4);
+}
+
+/// AppStoreProduct is a product in App Store Connect that sells a credit pack
+/// or a plan.
+class AppStoreProduct extends $pb.GeneratedMessage {
+  factory AppStoreProduct({
+    $core.String? productId,
+    $core.String? pack,
+    $fixnum.Int64? credit,
+    $core.String? creditCurrency,
+    $core.String? planId,
+    $core.String? name,
+  }) {
+    final result = AppStoreProduct._();
+    if (productId != null) result.productId = productId;
+    if (pack != null) result.pack = pack;
+    if (credit != null) result.credit = credit;
+    if (creditCurrency != null) result.creditCurrency = creditCurrency;
+    if (planId != null) result.planId = planId;
+    if (name != null) result.name = name;
+    return result;
+  }
+
+  AppStoreProduct._();
+
+  factory AppStoreProduct.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AppStoreProduct()..mergeFromBuffer(data, registry);
+  factory AppStoreProduct.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AppStoreProduct()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'AppStoreProduct',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'till.payment.v1'),
+      createEmptyInstance: AppStoreProduct.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'productId')
+    ..aOS(2, _omitFieldNames ? '' : 'pack')
+    ..aInt64(3, _omitFieldNames ? '' : 'credit')
+    ..aOS(4, _omitFieldNames ? '' : 'creditCurrency')
+    ..aOS(5, _omitFieldNames ? '' : 'planId')
+    ..aOS(6, _omitFieldNames ? '' : 'name')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AppStoreProduct clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AppStoreProduct copyWith(void Function(AppStoreProduct) updates) =>
+      super.copyWith((message) => updates(message as AppStoreProduct)) as AppStoreProduct;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use AppStoreProduct() / AppStoreProduct.new instead')
+  static AppStoreProduct create() => AppStoreProduct._();
+  static $pb.GeneratedMessage $_createMessage() => AppStoreProduct._();
+  @$core.override
+  AppStoreProduct createEmptyInstance() => AppStoreProduct._();
+  @$core.pragma('dart2js:noInline')
+  static AppStoreProduct getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<AppStoreProduct>(AppStoreProduct.$_createMessage);
+  static AppStoreProduct? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get productId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set productId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasProductId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearProductId() => $_clearField(1);
+
+  /// pack is the credit pack it sells, which credits credit in
+  /// credit_currency for each one bought.
+  @$pb.TagNumber(2)
+  $core.String get pack => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set pack($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasPack() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearPack() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $fixnum.Int64 get credit => $_getI64(2);
+  @$pb.TagNumber(3)
+  set credit($fixnum.Int64 value) => $_setInt64(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasCredit() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearCredit() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get creditCurrency => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set creditCurrency($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasCreditCurrency() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearCreditCurrency() => $_clearField(4);
+
+  /// plan_id is the plan it sells, for a subscription.
+  @$pb.TagNumber(5)
+  $core.String get planId => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set planId($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasPlanId() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearPlanId() => $_clearField(5);
+
+  /// name is the pack's or the plan's.
+  @$pb.TagNumber(6)
+  $core.String get name => $_getSZ(5);
+  @$pb.TagNumber(6)
+  set name($core.String value) => $_setString(5, value);
+  @$pb.TagNumber(6)
+  $core.bool hasName() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearName() => $_clearField(6);
+}
+
+class SubmitAppStoreTransactionRequest extends $pb.GeneratedMessage {
+  factory SubmitAppStoreTransactionRequest({
+    $core.String? customerId,
+    $core.String? signedTransaction,
+  }) {
+    final result = SubmitAppStoreTransactionRequest._();
+    if (customerId != null) result.customerId = customerId;
+    if (signedTransaction != null) result.signedTransaction = signedTransaction;
+    return result;
+  }
+
+  SubmitAppStoreTransactionRequest._();
+
+  factory SubmitAppStoreTransactionRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SubmitAppStoreTransactionRequest()..mergeFromBuffer(data, registry);
+  factory SubmitAppStoreTransactionRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SubmitAppStoreTransactionRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SubmitAppStoreTransactionRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'till.payment.v1'),
+      createEmptyInstance: SubmitAppStoreTransactionRequest.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'customerId')
+    ..aOS(2, _omitFieldNames ? '' : 'signedTransaction')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SubmitAppStoreTransactionRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SubmitAppStoreTransactionRequest copyWith(
+          void Function(SubmitAppStoreTransactionRequest) updates) =>
+      super.copyWith((message) => updates(message as SubmitAppStoreTransactionRequest))
+          as SubmitAppStoreTransactionRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use SubmitAppStoreTransactionRequest() / SubmitAppStoreTransactionRequest.new instead')
+  static SubmitAppStoreTransactionRequest create() => SubmitAppStoreTransactionRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SubmitAppStoreTransactionRequest._();
+  @$core.override
+  SubmitAppStoreTransactionRequest createEmptyInstance() => SubmitAppStoreTransactionRequest._();
+  @$core.pragma('dart2js:noInline')
+  static SubmitAppStoreTransactionRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SubmitAppStoreTransactionRequest>(
+          SubmitAppStoreTransactionRequest.$_createMessage);
+  static SubmitAppStoreTransactionRequest? _defaultInstance;
+
+  /// customer_id is the customer who bought. A user leaves it empty.
+  @$pb.TagNumber(1)
+  $core.String get customerId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set customerId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasCustomerId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearCustomerId() => $_clearField(1);
+
+  /// signed_transaction is the jwsRepresentation of the StoreKit
+  /// VerificationResult<Transaction>.
+  @$pb.TagNumber(2)
+  $core.String get signedTransaction => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set signedTransaction($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSignedTransaction() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearSignedTransaction() => $_clearField(2);
+}
+
+/// SubmitAppStoreTransactionResponse has what the transaction bought. Finish
+/// the transaction once it is here.
+class SubmitAppStoreTransactionResponse extends $pb.GeneratedMessage {
+  factory SubmitAppStoreTransactionResponse({
+    Payment? payment,
+    Subscription? subscription,
+  }) {
+    final result = SubmitAppStoreTransactionResponse._();
+    if (payment != null) result.payment = payment;
+    if (subscription != null) result.subscription = subscription;
+    return result;
+  }
+
+  SubmitAppStoreTransactionResponse._();
+
+  factory SubmitAppStoreTransactionResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SubmitAppStoreTransactionResponse()..mergeFromBuffer(data, registry);
+  factory SubmitAppStoreTransactionResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SubmitAppStoreTransactionResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SubmitAppStoreTransactionResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'till.payment.v1'),
+      createEmptyInstance: SubmitAppStoreTransactionResponse.$_createMessage)
+    ..aOM<Payment>(1, _omitFieldNames ? '' : 'payment', subBuilder: Payment.$_createMessage)
+    ..aOM<Subscription>(2, _omitFieldNames ? '' : 'subscription',
+        subBuilder: Subscription.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SubmitAppStoreTransactionResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SubmitAppStoreTransactionResponse copyWith(
+          void Function(SubmitAppStoreTransactionResponse) updates) =>
+      super.copyWith((message) => updates(message as SubmitAppStoreTransactionResponse))
+          as SubmitAppStoreTransactionResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated(
+      'Use SubmitAppStoreTransactionResponse() / SubmitAppStoreTransactionResponse.new instead')
+  static SubmitAppStoreTransactionResponse create() => SubmitAppStoreTransactionResponse._();
+  static $pb.GeneratedMessage $_createMessage() => SubmitAppStoreTransactionResponse._();
+  @$core.override
+  SubmitAppStoreTransactionResponse createEmptyInstance() => SubmitAppStoreTransactionResponse._();
+  @$core.pragma('dart2js:noInline')
+  static SubmitAppStoreTransactionResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SubmitAppStoreTransactionResponse>(
+          SubmitAppStoreTransactionResponse.$_createMessage);
+  static SubmitAppStoreTransactionResponse? _defaultInstance;
+
+  /// payment is set for a credit pack. Its amount_refunded says what Apple
+  /// gave back since.
+  @$pb.TagNumber(1)
+  Payment get payment => $_getN(0);
+  @$pb.TagNumber(1)
+  set payment(Payment value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPayment() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPayment() => $_clearField(1);
+  @$pb.TagNumber(1)
+  Payment ensurePayment() => $_ensure(0);
+
+  /// subscription is set for a subscription, as it stands now.
+  @$pb.TagNumber(2)
+  Subscription get subscription => $_getN(1);
+  @$pb.TagNumber(2)
+  set subscription(Subscription value) => $_setField(2, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSubscription() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearSubscription() => $_clearField(2);
+  @$pb.TagNumber(2)
+  Subscription ensureSubscription() => $_ensure(1);
 }
 
 /// BalancePush tells that a customer's credit changed.
@@ -3854,7 +5165,10 @@ class SubscriptionPush extends $pb.GeneratedMessage {
   Subscription ensureSubscription() => $_ensure(0);
 }
 
-/// PaymentService takes payments through Stripe for the apps till serves.
+/// PaymentService takes payments through Stripe, Alipay and WeChat Pay for
+/// the apps till serves. Which providers a till takes depends on its
+/// configuration: a flow of a provider it is not configured with fails with
+/// TILL_UNSUPPORTED.
 ///
 /// An app's backend calls it with one of the app's till keys, as
 /// Authorization: Bearer <key>, and acts for any customer of the app. A
@@ -3868,9 +5182,12 @@ class PaymentServiceApi {
   PaymentServiceApi(this._client);
 
   /// CreatePayment starts a payment and returns what the client needs to
-  /// pay: a PaymentIntent's client_secret for Stripe Elements, or the URL
-  /// of a Stripe Checkout page. Creating a payment again with the same
-  /// idempotency_key returns the first one.
+  /// pay: a PaymentIntent's client_secret for Stripe Elements, the URL of a
+  /// Stripe Checkout page, the redirect_url of Alipay's cashier or WeChat
+  /// Pay's H5 page, the code_url of WeChat Pay's Native QR code, or the
+  /// jsapi parameters of WeChat Pay's JSAPI. Creating a payment again with
+  /// the same idempotency_key returns the first one, with what to pay with
+  /// made afresh when the provider's lasts a short time.
   $async.Future<Payment> createPayment($pb.ClientContext? ctx, CreatePaymentRequest request) =>
       _client.invoke<Payment>(ctx, 'PaymentService', 'CreatePayment', request, Payment());
 
@@ -3900,6 +5217,12 @@ class PaymentServiceApi {
           $pb.ClientContext? ctx, ListRefundsRequest request) =>
       _client.invoke<ListRefundsResponse>(
           ctx, 'PaymentService', 'ListRefunds', request, ListRefundsResponse());
+
+  /// ListPacks lists the credit packs of the caller's app, and the flows
+  /// this till takes. Users see the packs they may buy themselves.
+  $async.Future<ListPacksResponse> listPacks($pb.ClientContext? ctx, ListPacksRequest request) =>
+      _client.invoke<ListPacksResponse>(
+          ctx, 'PaymentService', 'ListPacks', request, ListPacksResponse());
 }
 
 /// CreditService keeps customers' prepaid credit, in a double-entry ledger.
@@ -3922,14 +5245,18 @@ class CreditServiceApi {
           ctx, 'CreditService', 'ListEntries', request, ListEntriesResponse());
 
   /// GrantCredit adds credit that nobody paid for, such as a promotion or a
-  /// goodwill gesture. Only an app's backend grants.
+  /// goodwill gesture, which may expire; or, with purchased, credit the
+  /// customer paid for outside till, such as a balance carried over from
+  /// another system. Only an app's backend grants.
   $async.Future<Balance> grantCredit($pb.ClientContext? ctx, GrantCreditRequest request) =>
       _client.invoke<Balance>(ctx, 'CreditService', 'GrantCredit', request, Balance());
 
   /// SpendCredit takes credit, at once or, with hold, by reserving it until
   /// CaptureSpend or ReleaseSpend. It fails with TILL_INSUFFICIENT_CREDIT
   /// when less is available. Only an app's backend spends. Spending again
-  /// with the same id returns the first spend.
+  /// with the same id returns the first spend. Credit is used in a fixed
+  /// order: what expires first, then granted credit, then purchased
+  /// credit, each oldest first.
   $async.Future<Spend> spendCredit($pb.ClientContext? ctx, SpendCreditRequest request) =>
       _client.invoke<Spend>(ctx, 'CreditService', 'SpendCredit', request, Spend());
 
@@ -3952,6 +5279,11 @@ class CreditServiceApi {
 /// themselves to the plans the app lets users choose, and reads, changes,
 /// cancels and resumes their own subscriptions. Every paid invoice is a
 /// payment of purpose SUBSCRIPTION, refunded and reconciled as others are.
+/// A till without Stripe fails every call that needs it with
+/// TILL_UNSUPPORTED. Subscriptions that customers make in Apple's App Store,
+/// with AppStoreService, are listed here with the others; only the customer
+/// changes, cancels and resumes them, at their manage_url, and the calls that
+/// would fail with TILL_APP_STORE_MANAGED.
 class SubscriptionServiceApi {
   final $pb.RpcClient _client;
 
@@ -4011,6 +5343,36 @@ class SubscriptionServiceApi {
           $pb.ClientContext? ctx, ListInvoicesRequest request) =>
       _client.invoke<ListInvoicesResponse>(
           ctx, 'SubscriptionService', 'ListInvoices', request, ListInvoicesResponse());
+}
+
+/// AppStoreService takes the purchases that customers make with StoreKit in
+/// an iOS or macOS app: credit packs and subscriptions. Apple takes the money.
+/// Before it buys, the app reads the customer's account token and gives it to
+/// StoreKit; after, it hands the signed transaction to till, which reads it
+/// from Apple, credits the pack or records the subscription, once, and then
+/// finishes the transaction. An app that did not get to it is no loss: Apple
+/// also notifies till. A till or an app without the App Store fails every call
+/// with TILL_UNSUPPORTED.
+class AppStoreServiceApi {
+  final $pb.RpcClient _client;
+
+  AppStoreServiceApi(this._client);
+
+  /// GetAppStoreAccount returns the app account token of a customer, which is
+  /// theirs for good, and the products that they may buy.
+  $async.Future<AppStoreAccount> getAppStoreAccount(
+          $pb.ClientContext? ctx, GetAppStoreAccountRequest request) =>
+      _client.invoke<AppStoreAccount>(
+          ctx, 'AppStoreService', 'GetAppStoreAccount', request, AppStoreAccount());
+
+  /// SubmitAppStoreTransaction hands in a transaction that StoreKit gave the
+  /// app. Handing one in again, or after Apple told till of it, returns the
+  /// same payment or subscription. One bought with another customer's token
+  /// fails with TILL_FORBIDDEN: do not finish it, it is theirs.
+  $async.Future<SubmitAppStoreTransactionResponse> submitAppStoreTransaction(
+          $pb.ClientContext? ctx, SubmitAppStoreTransactionRequest request) =>
+      _client.invoke<SubmitAppStoreTransactionResponse>(ctx, 'AppStoreService',
+          'SubmitAppStoreTransaction', request, SubmitAppStoreTransactionResponse());
 }
 
 const $core.bool _omitFieldNames = $core.bool.fromEnvironment('protobuf.omit_field_names');

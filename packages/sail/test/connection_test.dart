@@ -62,7 +62,7 @@ void main() {
     await conn.open();
     await expectLater(
       conn.request(0x00010005, PullMessagesRequest(conversationId: Int64(1)).writeToBuffer()),
-      throwsA(isA<SailException>().having((e) => e.code, 'code', 'NOT_FOUND')),
+      throwsA(isA<SailException>().having((e) => e.code, 'code', 'LARK_CONVERSATION_NOT_FOUND')),
     );
     await expectLater(
       conn.request(0x00020001, Uint8List(0)),

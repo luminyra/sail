@@ -4,6 +4,7 @@ library;
 import 'package:sail/sail.dart';
 import 'package:test/test.dart';
 
+import 'support/fake_gateway.dart';
 import 'support/fake_lark.dart';
 import 'support/fake_pier.dart';
 
@@ -45,6 +46,36 @@ void main() {
   test('over WebSocket', () async {
     final server = await pier.listenWs();
     await roundTrip(Uri.parse('ws://127.0.0.1:${server.port}/'));
+    await server.close(force: true);
+  });
+
+  test('a refused handshake has its status', () async {
+    final server = await fakeGateway(pier);
+    final old = Uri.parse('ws://127.0.0.1:${server.port}/pier?client_version=1.0.0');
+    await expectLater(
+      connectTransport(old),
+      throwsA(isA<HandshakeRefused>().having((e) => e.status, 'status', 426)),
+    );
+    await server.close(force: true);
+  });
+
+  test('through a gateway that knows versions', () async {
+    final server = await fakeGateway(pier);
+    PierConnection at(String version, Upgrades upgrades) => PierConnection(
+      uri: Uri.parse('ws://127.0.0.1:${server.port}/pier'),
+      token: () async => AccessToken('tok', DateTime.now().add(const Duration(minutes: 15))),
+      client: ClientInfo(platform: 'macos', version: version),
+      upgrades: upgrades,
+    );
+    final upgrades = Upgrades();
+    final old = at('1.9.0', upgrades);
+    await expectLater(old.open(), throwsA(isA<UpgradeRequiredException>()));
+    expect((old.state as Outdated).upgrade.minimumVersion, '2.0.0');
+    final notice = upgrades.notices.first;
+    final aging = at('2.1.0', upgrades);
+    await aging.open();
+    expect(await notice, isA<UpgradeRecommended>());
+    await aging.close();
     await server.close(force: true);
   });
 

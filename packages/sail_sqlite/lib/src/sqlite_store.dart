@@ -34,7 +34,7 @@ CREATE INDEX IF NOT EXISTS sail_outbox_created ON sail_outbox (created_us, clien
 
 /// The migrations after [_schema], in order: the schema's version, kept in
 /// `sail_meta` under `schema`, is how many have run.
-const _migrations = <void Function(Database)>[_addAttributes];
+const _migrations = <void Function(Database)>[_addAttributes, _addChatList];
 
 /// Version 1: conversations' attributes, indexed for
 /// [SqliteStore.conversationsWithAttribute], filled from the conversations
@@ -66,6 +66,50 @@ void _putAttributes(Database db, Conversation c) {
   }
 }
 
+/// Version 2: what [SqliteStore.chatList] orders and leaves out by.
+///
+/// A sail before it passed over what it did not know: that the user pinned,
+/// marked or cleared a conversation, and reactions to messages. So the sync
+/// starts over, which reads every conversation again, and the messages of
+/// conversations with reactions go, to be read again from lark.
+void _addChatList(Database db) {
+  db.execute('''
+ALTER TABLE sail_conversations ADD COLUMN pin_us INTEGER NOT NULL DEFAULT 0;
+ALTER TABLE sail_conversations ADD COLUMN hidden INTEGER NOT NULL DEFAULT 0;
+CREATE INDEX sail_conversations_list ON sail_conversations
+  (hidden, pin_us DESC, update_seconds DESC, update_nanos DESC, id DESC);
+''');
+  for (final r in db.select('SELECT data FROM sail_conversations')) {
+    final c = Conversation.fromBuffer(r['data'] as List<int>);
+    db.execute('UPDATE sail_conversations SET pin_us = ?, hidden = ? WHERE id = ?', [
+      _pinned(c),
+      _hidden(c),
+      c.conversationId.toInt(),
+    ]);
+  }
+  final stale = <int>{};
+  final st = db.prepare('SELECT conversation_id, data FROM sail_messages');
+  final rows = st.selectCursor();
+  while (rows.moveNext()) {
+    final id = rows.current['conversation_id'] as int;
+    if (stale.contains(id)) continue;
+    final m = Message.fromBuffer(rows.current['data'] as List<int>);
+    if (m.kind == MessageKind.MESSAGE_KIND_REACTION) stale.add(id);
+  }
+  st.close();
+  for (final id in stale) {
+    db.execute('DELETE FROM sail_messages WHERE conversation_id = ?', [id]);
+    db.execute('DELETE FROM sail_synced WHERE conversation_id = ?', [id]);
+  }
+  db.execute("DELETE FROM sail_meta WHERE key = 'cursor'");
+}
+
+/// When a conversation was pinned, in microseconds, 0 for not.
+int _pinned(Conversation c) =>
+    c.membership.hasPinTime() ? c.membership.pinTime.toDateTime().microsecondsSinceEpoch : 0;
+
+int _hidden(Conversation c) => c.membership.hidden ? 1 : 0;
+
 /// A [Store] in a SQLite database: a file on native platforms, as
 /// `SqliteStore.open('chat.db')`, or any [Database] of package:sqlite3,
 /// such as one in memory or, on the web, in IndexedDB through sqlite3's
@@ -73,8 +117,9 @@ void _putAttributes(Database db, Conversation c) {
 ///
 /// Conversations and messages are kept as their protobuf encoding, keyed by
 /// what sail looks them up by, so that lark's new fields survive without a
-/// schema change. Their attributes are also kept in a table of their own,
-/// for [conversationsWithAttribute]. The tables are prefixed `sail_`, so
+/// schema change. What lists are made by is also kept beside it: attributes
+/// in a table of their own, for [conversationsWithAttribute], and pins for
+/// [chatList]. The tables are prefixed `sail_`, so
 /// the database can hold the app's own tables too.
 ///
 /// Opening a database of an older sail migrates it; the schema's version is
@@ -143,13 +188,17 @@ class SqliteStore implements Store {
   @override
   Future<void> putConversation(Conversation conversation) async => _tx(() {
     db.execute(
-      'INSERT INTO sail_conversations (id, update_seconds, update_nanos, data) VALUES (?, ?, ?, ?) '
+      'INSERT INTO sail_conversations (id, update_seconds, update_nanos, pin_us, hidden, data) '
+      'VALUES (?, ?, ?, ?, ?, ?) '
       'ON CONFLICT (id) DO UPDATE SET update_seconds = excluded.update_seconds, '
-      'update_nanos = excluded.update_nanos, data = excluded.data',
+      'update_nanos = excluded.update_nanos, pin_us = excluded.pin_us, '
+      'hidden = excluded.hidden, data = excluded.data',
       [
         conversation.conversationId.toInt(),
         conversation.updateTime.seconds.toInt(),
         conversation.updateTime.nanos,
+        _pinned(conversation),
+        _hidden(conversation),
         conversation.writeToBuffer(),
       ],
     );
@@ -180,6 +229,23 @@ class SqliteStore implements Store {
     ))
       Conversation.fromBuffer(r['data'] as List<int>),
   ];
+
+  @override
+  Future<List<Conversation>> chatList({bool includeHidden = false}) async => [
+    for (final r in db.select(
+      'SELECT data FROM sail_conversations ${includeHidden ? '' : 'WHERE hidden = 0 '}'
+      'ORDER BY pin_us DESC, update_seconds DESC, update_nanos DESC, id DESC',
+    ))
+      Conversation.fromBuffer(r['data'] as List<int>),
+  ];
+
+  @override
+  Future<void> deleteMessages(Int64 conversationId, Int64 throughSeq) async {
+    db.execute('DELETE FROM sail_messages WHERE conversation_id = ? AND seq <= ?', [
+      conversationId.toInt(),
+      throughSeq.toInt(),
+    ]);
+  }
 
   @override
   Future<void> deleteConversation(Int64 id) async {

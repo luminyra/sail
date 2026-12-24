@@ -221,6 +221,10 @@ class CloseReason {
   /// The operator disabled the account.
   static const userDisabled = CloseReason(502);
 
+  /// The gateway in front of pier refuses this version of the app. sail's
+  /// own: no code on the wire is this large.
+  static const upgradeRequired = CloseReason(0x10000);
+
   /// The reason's code on the wire.
   final int code;
 
@@ -253,6 +257,7 @@ class CloseReason {
     500 => 'session-ended',
     501 => 'user-deleted',
     502 => 'user-disabled',
+    0x10000 => 'upgrade-required',
     _ => 'reason($code)',
   };
 

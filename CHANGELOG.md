@@ -7,8 +7,43 @@ Each package also has its own CHANGELOG for pub.dev.
 
 ## [Unreleased]
 
+### Added
+
+- `sail`: services behind one gateway. `SailConfig.gateway(address, ward: …, appId: …)` puts lark, till, bell, mast, crate, murmur and pier (`wss://`) behind default prefixes, each of which can be another prefix or address; ward has an address of its own. `SailConfig.pier` and `lark` are optional, and clients are made when first used.
+- `sail`: `SailException.kind`, an `ErrorKind` by status or code, with `domain`, `metadata` and `retryAfter`, so that a gateway's 401, 403, 429 and 503 without a reason are told apart as a service's errors are. The outbox, sync, watches and the connection wait as long as `Retry-After` says and back off otherwise.
+- `sail`: client versions, for a quay with client policies, **which is not released yet (after v0.17.0)**. `SailConfig.client` names the app's platform and version in `X-Client-Platform` and `X-Client-Version`, and in the query of pier's WebSocket handshake; `clientHeaders` picks the services that hear of it, in a browser neither ward nor mast by default, whose CORS does not allow the headers yet. `Sail.upgrades` tells `UpgradeRequired` and `UpgradeRecommended` once each; refused calls throw `UpgradeRequiredException`, and a connection stops as `Outdated`.
+- `sail`: `AccountClient`, `Sail.account`: profile, username, password, email, phone, second factor, passkeys, providers, sessions, security events, organizations, machines and deletion. `WardClient` gains passkey sign-in and the calls behind mailed links; `Session.switchOrganization`.
+- `sail`: `BellClient`, `Sail.bell`: the inbox, unread count, read marks and preferences, with `watchUnreadCount` and `watchInbox`, which ask, since bell does not push to devices. `package:sail/bell.dart` has every bell type.
+- `sail`: `MastClient`, `Sail.mast`: flag snapshots with `ETag`, `watchFlags`, events in batches with IDs of their own, and exposures.
+- `sail`: the rest of lark's `ChatService`: `searchMessages`, `search`, `clearHistory`, `addReaction`, `removeReaction`, `listReactions`, `reactions`, `setPinned`, `setMemberSilence`, `setGroupSilence`, `members`, and `pinnedFirst` and `includeSummary` of `listConversations`. `markUnread`, `unhideConversation` and `createGroup`'s `clientGroupId` need a lark **that is not released yet (after v0.16.0)**; an older one fails the first two with `SAIL_UNSUPPORTED` and ignores the third.
+- `sail`: `SyncEngine` keeps pins, marks of unread, silence, cleared history and reactions in step on all of the user's devices, and has the calls that change them, such as `setPinned`, `markUnread`, `hideConversation`, `unhideConversation`, `clearHistory`, `addReaction` and `createGroup`. `HistoryCleared` and `MemberSilenced` events, `Message.isUnknownKind` and `countsAsUnread`.
+- `sail`, `sail_sqlite`: `Store.chatList`, the user's list with the pinned first and without hidden conversations, and `Store.deleteMessages`.
+- `sail`: `TillClient.listPacks`, `buyPack` and `listRefunds`, and Alipay's and WeChat Pay's flows in `PaymentFlow`, with `payerOpenid`.
+- `sail`: `CrateClient`, `Sail.crate`, for crate, **which is not released yet**: `upload` sends a file of any size straight to the storage, a few parts at a time, read a range at a time from an `UploadSource`, with progress, canceling, retries of single parts and renewed addresses; `getDownloadUrls`, `files`, `deleteFile` and the calls that `upload` is made of. `package:sail/crate.dart` has every crate type.
+- `sail`: `MurmurClient`, `Sail.murmur`, for murmur, **which is not released yet**: posts, reactions, comments, subscriptions and people, with paging streams, and request IDs by which a retry posts once. `package:sail/murmur.dart` has every murmur type.
+- `sail`: `TillClient.getAppStoreAccount` and `submitAppStoreTransaction`, and `PaymentFlow.appStore`, for what an app sells with StoreKit. They need a till **that is not released yet (after v0.12.0)**.
+- `sail_flutter`: `SailLifecycle` takes `bell` and `mast`.
+- `tool/e2e.sh`: every request goes through a real quay, and till with its fakes of Stripe and the App Store, bell, mast, crate and murmur are covered. Unreleased services are left out unless `E2E_GOWORK` builds them. `E2E_LOCAL=1` runs without Docker, `E2E_WEB=1` adds a page in Chrome.
+
+### Changed
+
+- `sail`: **Breaking** for stores of your own: `Store` gains `chatList` and `deleteMessages`.
+- `sail`: **Breaking**: `SailConfig.pier` and `SailConfig.lark` are nullable. A switch over `PaymentFlow` or `SyncEvent` has new cases.
+- `sail`: `Message.isShown` is false for reactions, and for messages of kinds sail does not know unless they have something to show.
+- `sail_sqlite`: schema version 2. Opening a database of sail 0.4 adds the columns of `chatList`, drops the sync cursor, and reads the messages of conversations with reactions again. The outbox stays.
+- `sail`: lark's and bell's calls refresh the token once after a 401, as till's did.
+- `sail`: the Dart bindings are generated from the newest `.proto` files of lark, till, bell, crate and murmur.
+
 ### Fixed
 
+- `sail`: `WardClient` and `LarkClient` keep the path of their address, as `TillClient` did: `https://api.example.com/lark` lost its `/lark`.
+- `sail`: sessions outside a browser refresh. ward's HTTP API hands the refresh token over in a cookie, which sail did not read, so a native session ended with its first access token.
+- `sail`: a conversation that was disbanded or left while a sync ran no longer stops the sync, over pier.
+- `sail`: a message that lark refused with `LARK_RATE_LIMITED` over pier waits and is sent again, instead of failing for good.
+- `sail`: a sync that failed for a reason that may pass is tried again without waiting for the next connect.
+- `sail`: unread counts include the messages that a sync brought, and count a message pushed twice once.
+- `sail`: `LarkClient.upload` reads its stream as the network takes it, instead of holding the whole file in memory while it uploads.
+- `sail`: a push that does not decode no longer reaches the zone as an uncaught error.
 - tool/vectors: the vector generator exits with status 1 when writing the JSON fails, instead of leaving a cut `vectors.json` behind with status 0.
 
 ## [0.4.0] - 2026-12-18

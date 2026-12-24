@@ -1,3 +1,7 @@
+## Unreleased
+
+- `SailLifecycle` takes `bell` and `mast`: their watches ask again when the app returns, and mast's events are sent when it goes.
+
 ## 0.4.0
 
 - `LiveStreamsNotifier`: a conversation's streaming messages as a `ValueListenable`. The example shows them and marks machines.

@@ -590,4 +590,141 @@ void main() {
       await c.stopWatching();
     });
   });
+
+  group('packs', () {
+    test('are listed with the flows of the app\'s till', () async {
+      final c = newClient();
+      final r = await c.listPacks();
+      final p = r.packs.single;
+      expect(
+        (p.id, p.amount, p.credit, p.userSelectable),
+        ('small', Int64(600), Int64(1000), true),
+      );
+      expect(r.flows.map(PaymentFlow.of), [
+        PaymentFlow.checkout,
+        PaymentFlow.alipayApp,
+        PaymentFlow.wechatApp,
+      ]);
+      expect(PaymentFlow.of(till.Flow.FLOW_UNSPECIFIED), isNull);
+      await c.close();
+    });
+
+    test('are bought once per key, with what the flow pays with', () async {
+      final c = newClient();
+      final a = await c.buyPack('small', flow: PaymentFlow.alipayApp, idempotencyKey: 'k');
+      final again = await c.buyPack('small', flow: PaymentFlow.alipayApp, idempotencyKey: 'k');
+      expect(again.id, a.id);
+      expect(
+        (a.orderString, a.amount, a.currency, a.credit),
+        ('signed-order-1', Int64(600), 'CNY', Int64(1000)),
+      );
+      expect(jsonDecode(fake.requests.first.body), {
+        'purpose': 'PURPOSE_TOP_UP',
+        'flow': 'FLOW_ALIPAY_APP',
+        'pack': 'small',
+        'idempotencyKey': 'k',
+      });
+      final w = await c.buyPack('small', flow: PaymentFlow.wechatApp);
+      expect(w.wechatApp.prepayId, isNotEmpty);
+      final j = await c.buyPack('small', flow: PaymentFlow.wechatJsapi, payerOpenid: 'o1');
+      expect(j.jsapi.package, endsWith('/o1'));
+      await c.close();
+    });
+
+    test('a watched payment keeps what it is paid with', () async {
+      final c = newClient(connection: null);
+      final p = await c.buyPack('small', flow: PaymentFlow.alipayApp);
+      final states = <Payment>[];
+      final done = c.watchPayment(p.id).forEach(states.add);
+      await Future<void>.delayed(const Duration(milliseconds: 20));
+      fake.payments[p.id] = fake.payments[p.id]!.deepCopy()..clearOrderString();
+      fake.succeed(p.id);
+      c.refetch();
+      await done;
+      expect(states.map((s) => s.orderString).toSet(), {p.orderString});
+      await c.close();
+    });
+  });
+
+  test('refunds of a payment', () async {
+    final c = newClient();
+    final p = await c.topUp(amount: 500, currency: 'USD');
+    fake.refunds[p.id] = [Refund(id: 're_1', paymentId: p.id, amount: Int64(200))];
+    expect((await c.listRefunds(p.id)).single.amount, Int64(200));
+    await expectLater(c.listRefunds('pay_other'), throwsA(isA<SailException>()));
+    await c.close();
+  });
+
+  group('the App Store', () {
+    test('says what to sell, to whom, and what is open', () async {
+      final c = newClient();
+      final a = await c.getAppStoreAccount();
+      expect((a.appAccountToken, a.openSubscriptionId), ('token-ada', ''));
+      expect(a.environment, AppStoreEnvironment.APP_STORE_ENVIRONMENT_SANDBOX);
+      expect(a.products.map((p) => (p.productId, p.pack, p.planId)), [
+        ('points.1000', 'small', ''),
+        ('pro.month', '', 'pro-monthly'),
+      ]);
+      final s = await c.subscribe('pro-monthly');
+      expect((await c.getAppStoreAccount()).openSubscriptionId, s.id);
+      await c.close();
+    });
+
+    test('a pack handed in credits once, live, however often', () async {
+      await conn.open();
+      final credit = <int>[];
+      final sub = client.watchBalance('USD').listen((b) => credit.add(b.available.toInt()));
+      await eventually(() => credit.isNotEmpty);
+      fake.appStore['jws-1'] = (token: 'token-ada', product: 'points.1000');
+      fake.failNext.add(TillError('TILL_PROVIDER_UNAVAILABLE', 503, 'UNAVAILABLE'));
+      await expectLater(
+        client.submitAppStoreTransaction('jws-1'),
+        throwsA(isA<SailException>().having((e) => e.isTransient, 'isTransient', isTrue)),
+      );
+      final first = await client.submitAppStoreTransaction('jws-1');
+      final again = await client.submitAppStoreTransaction('jws-1');
+      expect(jsonDecode(fake.requests.last.body), {'signedTransaction': 'jws-1'});
+      expect((first.hasPayment(), first.hasSubscription()), (true, false));
+      expect(again.payment.id, first.payment.id);
+      expect(PaymentFlow.of(first.payment.flow), PaymentFlow.appStore);
+      await eventually(() => credit.last == 1000);
+      await sub.cancel();
+    });
+
+    test('a subscription, one of another user, and one too many', () async {
+      final c = newClient();
+      fake.appStore.addAll({
+        'jws-sub': (token: 'token-ada', product: 'pro.month'),
+        'jws-bob': (token: 'token-bob', product: 'points.1000'),
+        'jws-two': (token: 'token-ada', product: 'pro.month'),
+      });
+      final s = (await c.submitAppStoreTransaction('jws-sub')).subscription;
+      expect(s.provider, PaymentProvider.PROVIDER_APP_STORE);
+      expect(s.manageUrl, startsWith('https://apps.apple.com/'));
+      for (final (jws, code) in [
+        ('jws-bob', 'TILL_FORBIDDEN'),
+        ('jws-two', 'TILL_SUBSCRIPTION_EXISTS'),
+      ]) {
+        await expectLater(
+          c.submitAppStoreTransaction(jws),
+          throwsA(
+            isA<SailException>()
+                .having((e) => e.code, 'code', code)
+                .having((e) => e.isTransient, 'isTransient', isFalse),
+          ),
+        );
+      }
+      await c.close();
+    });
+
+    test('starts no payment at till', () async {
+      final c = newClient();
+      const flow = PaymentFlow.appStore;
+      expect(() => c.topUp(amount: 1, currency: 'USD', flow: flow), throwsArgumentError);
+      expect(() => c.buyPack('small', flow: flow), throwsArgumentError);
+      expect(() => c.subscribe('pro-monthly', flow: flow), throwsArgumentError);
+      expect(fake.requests, isEmpty);
+      await c.close();
+    });
+  });
 }

@@ -42,6 +42,16 @@ class MemoryStore implements Store {
   }
 
   @override
+  Future<List<Conversation>> chatList({bool includeHidden = false}) async => [
+    for (final c in _conversations.values)
+      if (includeHidden || !c.membership.hidden) c.deepCopy(),
+  ]..sort(compareChatList);
+
+  @override
+  Future<void> deleteMessages(Int64 conversationId, Int64 throughSeq) async =>
+      _messages[conversationId]?.removeWhere((seq, _) => seq <= throughSeq);
+
+  @override
   Future<void> deleteConversation(Int64 id) async {
     _conversations.remove(id);
     _messages.remove(id);
@@ -92,13 +102,4 @@ class MemoryStore implements Store {
     _synced.clear();
     _outbox.clear();
   }
-}
-
-/// Orders conversations the most recently updated first, then by ID.
-int compareConversations(Conversation a, Conversation b) {
-  final t = b.updateTime.seconds.compareTo(a.updateTime.seconds);
-  if (t != 0) return t;
-  final n = b.updateTime.nanos.compareTo(a.updateTime.nanos);
-  if (n != 0) return n;
-  return b.conversationId.compareTo(a.conversationId);
 }

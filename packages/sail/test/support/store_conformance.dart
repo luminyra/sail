@@ -73,6 +73,36 @@ void storeConformance(Future<Store> Function() open, {Future<Store> Function(Sto
     expect(await store.conversationsWithAttribute('agent', 'other'), isEmpty);
   });
 
+  test('the chat list has the pinned first and leaves out the hidden', () async {
+    await store.putConversation(conv(1, 10)..membership.pinTime = Timestamp(seconds: Int64(5)));
+    await store.putConversation(
+      conv(2, 30)..membership.pinTime = Timestamp(seconds: Int64(5), nanos: 1000),
+    );
+    await store.putConversation(conv(3, 20));
+    await store.putConversation(conv(4, 40)..membership.hidden = true);
+    await store.putConversation(conv(5, 50));
+    Future<List<int>> ids({bool hidden = false}) async => [
+      for (final c in await store.chatList(includeHidden: hidden)) c.conversationId.toInt(),
+    ];
+    expect(await ids(), [2, 1, 5, 3]);
+    expect(await ids(hidden: true), [2, 1, 5, 4, 3]);
+    // Unpinned and shown again.
+    await store.putConversation(conv(2, 30));
+    await store.putConversation(conv(4, 40));
+    expect(await ids(), [1, 5, 4, 2, 3]);
+  });
+
+  test('messages go up to a seq, of one conversation', () async {
+    await store.putMessages([for (var i = 1; i <= 5; i++) msg(1, i)]);
+    await store.putMessages([msg(2, 1)]);
+    await store.setSyncedSeq(Int64(1), Int64(5));
+    await store.deleteMessages(Int64(1), Int64(3));
+    await store.deleteMessages(Int64(9), Int64(3));
+    expect((await store.messages(Int64(1))).map((m) => m.seq.toInt()), [4, 5]);
+    expect((await store.messages(Int64(2))).length, 1);
+    expect(await store.syncedSeq(Int64(1)), Int64(5));
+  });
+
   test('returned objects are copies', () async {
     await store.putConversation(conv(1, 10));
     (await store.conversation(Int64(1)))!.name = 'changed';

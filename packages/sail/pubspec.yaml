@@ -1,8 +1,8 @@
 name: sail
 description: >-
   Client SDK for Luminyra's platform: sign in with ward, stay connected to
-  pier, keep lark conversations in sync and take till payments, on every
-  Dart platform.
+  pier, keep lark conversations in sync, take till payments, upload
+  files, and read inbox, feed and flags, on every Dart platform.
 version: 0.4.0
 homepage: https://luminyra.dev/docs/sail
 repository: https://github.com/luminyra/sail/tree/main/packages/sail

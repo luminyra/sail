@@ -1,4 +1,4 @@
 platforms: [vm]
 tags:
   e2e:
-    skip: "Needs ward, pier and lark; run tool/e2e.sh"
+    skip: "Needs quay and the services; run tool/e2e.sh"

@@ -206,16 +206,19 @@ class FakePier {
   /// Listens for WebSockets, as pier's listen.ws.
   Future<HttpServer> listenWs() async {
     final server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
-    server.listen((req) async {
-      final ws = await WebSocketTransformer.upgrade(req);
-      connects++;
-      final s = PierSession(this, (f) => ws.add(f.encode()), () => ws.close(4000));
-      ws.listen(
-        (Object? m) => s.receive(Frame.parse(m! as Uint8List)),
-        onDone: () => unawaited(s.drop()),
-      );
-    });
+    server.listen(serveWs);
     return server;
+  }
+
+  /// Serves one WebSocket handshake.
+  Future<void> serveWs(HttpRequest req) async {
+    final ws = await WebSocketTransformer.upgrade(req);
+    connects++;
+    final s = PierSession(this, (f) => ws.add(f.encode()), () => ws.close(4000));
+    ws.listen(
+      (Object? m) => s.receive(Frame.parse(m! as Uint8List)),
+      onDone: () => unawaited(s.drop()),
+    );
   }
 }
 

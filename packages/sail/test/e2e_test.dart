@@ -11,27 +11,30 @@ import 'package:http/http.dart' as http;
 import 'package:sail/sail.dart';
 import 'package:test/test.dart';
 
-/// Runs against real ward, pier and lark; see tool/e2e.sh.
+/// Runs against real ward, pier and lark behind a real quay; see
+/// tool/e2e.sh.
 void main() {
   final env = Platform.environment;
   String need(String k) => env[k] ?? (throw StateError('$k is not set; run tool/e2e.sh'));
   final run = Random().nextInt(1 << 30).toRadixString(36);
   const password = 'correct horse battery staple';
 
-  Sail client(String user, {String pier = 'SAIL_E2E_PIER_TCP', Store? store, Uri? lark}) => Sail(
-    SailConfig(
+  // Over TCP, or as a WebSocket through the gateway.
+  Sail client(String user, {bool ws = false, Store? store, Uri? lark}) => Sail(
+    SailConfig.gateway(
+      Uri.parse(need('SAIL_E2E_GATEWAY')),
       ward: Uri.parse(need('SAIL_E2E_WARD')),
       appId: need('SAIL_E2E_APP'),
-      pier: Uri.parse(need(pier)),
-      lark: lark ?? Uri.parse(need('SAIL_E2E_LARK')),
-      device: Device(deviceId: '$user-${pier.hashCode}', platform: 'macos', name: 'e2e'),
+      pier: ws ? null : Uri.parse(need('SAIL_E2E_PIER_TCP')),
+      lark: lark,
+      device: Device(deviceId: '$user-$ws', platform: 'macos', name: 'e2e'),
     ),
     store: store,
     backoff: const Backoff(initial: Duration(milliseconds: 100), max: Duration(milliseconds: 500)),
   );
 
-  Future<Sail> signUp(String name, {String pier = 'SAIL_E2E_PIER_TCP', Uri? lark}) async {
-    final s = client(name, pier: pier, lark: lark);
+  Future<Sail> signUp(String name, {bool ws = false, Uri? lark}) async {
+    final s = client(name, ws: ws, lark: lark);
     await s.ward.register(username: name, password: password);
     await s.signIn(name, password);
     return s;
@@ -52,7 +55,7 @@ void main() {
 
   test('two users chat, one goes offline, comes back and catches up', () async {
     final ada = await signUp('ada$run');
-    final bob = await signUp('bob$run', pier: 'SAIL_E2E_PIER_WS');
+    final bob = await signUp('bob$run', ws: true);
     await ada.start();
     await bob.start();
     expect(ada.connection.state, isA<Connected>());
@@ -171,7 +174,7 @@ void main() {
     // lark's HTTP address leads nowhere: only pier can answer.
     final nowhere = Uri.parse('http://127.0.0.1:9');
     final ada = await signUp('dora$run', lark: nowhere);
-    final bob = await signUp('eli$run', pier: 'SAIL_E2E_PIER_WS', lark: nowhere);
+    final bob = await signUp('eli$run', ws: true, lark: nowhere);
     final cy = await signUp('fay$run');
     await ada.start();
     await bob.start();
@@ -219,7 +222,7 @@ void main() {
 
   test('a stream grows on the other device and its message replaces it', () async {
     final ada = await signUp('gus$run');
-    final bob = await signUp('hal$run', pier: 'SAIL_E2E_PIER_WS');
+    final bob = await signUp('hal$run', ws: true);
     await ada.start();
     await bob.start();
     final conv = await ada.lark.createDirectConversation(bob.userId!);

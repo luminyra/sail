@@ -152,6 +152,30 @@ class Command extends $pb.ProtobufEnum {
   static const Command COMMAND_GET_STREAM =
       Command._(65569, _omitEnumNames ? '' : 'COMMAND_GET_STREAM');
 
+  /// SearchMessagesRequest, answered with SearchMessagesResponse.
+  static const Command COMMAND_SEARCH_MESSAGES =
+      Command._(65570, _omitEnumNames ? '' : 'COMMAND_SEARCH_MESSAGES');
+
+  /// AddReactionRequest, answered with AddReactionResponse.
+  static const Command COMMAND_ADD_REACTION =
+      Command._(65571, _omitEnumNames ? '' : 'COMMAND_ADD_REACTION');
+
+  /// RemoveReactionRequest, answered with RemoveReactionResponse.
+  static const Command COMMAND_REMOVE_REACTION =
+      Command._(65572, _omitEnumNames ? '' : 'COMMAND_REMOVE_REACTION');
+
+  /// ListReactionsRequest, answered with ListReactionsResponse.
+  static const Command COMMAND_LIST_REACTIONS =
+      Command._(65573, _omitEnumNames ? '' : 'COMMAND_LIST_REACTIONS');
+
+  /// MarkUnreadRequest, answered with MarkUnreadResponse.
+  static const Command COMMAND_MARK_UNREAD =
+      Command._(65574, _omitEnumNames ? '' : 'COMMAND_MARK_UNREAD');
+
+  /// UnhideConversationRequest, answered with UnhideConversationResponse.
+  static const Command COMMAND_UNHIDE_CONVERSATION =
+      Command._(65575, _omitEnumNames ? '' : 'COMMAND_UNHIDE_CONVERSATION');
+
   /// MessagePush: a message or event of a conversation, with its seq.
   static const Command COMMAND_MESSAGE_PUSH =
       Command._(98305, _omitEnumNames ? '' : 'COMMAND_MESSAGE_PUSH');
@@ -215,6 +239,12 @@ class Command extends $pb.ProtobufEnum {
     COMMAND_ABORT_STREAM,
     COMMAND_LIST_STREAMS,
     COMMAND_GET_STREAM,
+    COMMAND_SEARCH_MESSAGES,
+    COMMAND_ADD_REACTION,
+    COMMAND_REMOVE_REACTION,
+    COMMAND_LIST_REACTIONS,
+    COMMAND_MARK_UNREAD,
+    COMMAND_UNHIDE_CONVERSATION,
     COMMAND_MESSAGE_PUSH,
     COMMAND_CONVERSATION_NOTICE,
     COMMAND_READ_RECEIPT,

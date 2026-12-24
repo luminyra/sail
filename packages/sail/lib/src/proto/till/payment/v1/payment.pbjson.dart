@@ -41,13 +41,43 @@ const Flow$json = {
     {'1': 'FLOW_UNSPECIFIED', '2': 0},
     {'1': 'FLOW_PAYMENT_INTENT', '2': 1},
     {'1': 'FLOW_CHECKOUT', '2': 2},
+    {'1': 'FLOW_ALIPAY_PAGE', '2': 3},
+    {'1': 'FLOW_ALIPAY_WAP', '2': 4},
+    {'1': 'FLOW_WECHAT_NATIVE', '2': 5},
+    {'1': 'FLOW_WECHAT_H5', '2': 6},
+    {'1': 'FLOW_WECHAT_JSAPI', '2': 7},
+    {'1': 'FLOW_ALIPAY_APP', '2': 8},
+    {'1': 'FLOW_WECHAT_MINI_PROGRAM', '2': 9},
+    {'1': 'FLOW_WECHAT_APP', '2': 10},
+    {'1': 'FLOW_APP_STORE', '2': 11},
   ],
 };
 
 /// Descriptor for `Flow`. Decode as a `google.protobuf.EnumDescriptorProto`.
 final $typed_data.Uint8List flowDescriptor = $convert
     .base64Decode('CgRGbG93EhQKEEZMT1dfVU5TUEVDSUZJRUQQABIXChNGTE9XX1BBWU1FTlRfSU5URU5UEAESEQ'
-        'oNRkxPV19DSEVDS09VVBAC');
+        'oNRkxPV19DSEVDS09VVBACEhQKEEZMT1dfQUxJUEFZX1BBR0UQAxITCg9GTE9XX0FMSVBBWV9X'
+        'QVAQBBIWChJGTE9XX1dFQ0hBVF9OQVRJVkUQBRISCg5GTE9XX1dFQ0hBVF9INRAGEhUKEUZMT1'
+        'dfV0VDSEFUX0pTQVBJEAcSEwoPRkxPV19BTElQQVlfQVBQEAgSHAoYRkxPV19XRUNIQVRfTUlO'
+        'SV9QUk9HUkFNEAkSEwoPRkxPV19XRUNIQVRfQVBQEAoSEgoORkxPV19BUFBfU1RPUkUQCw==');
+
+@$core.Deprecated('Use providerDescriptor instead')
+const Provider$json = {
+  '1': 'Provider',
+  '2': [
+    {'1': 'PROVIDER_UNSPECIFIED', '2': 0},
+    {'1': 'PROVIDER_STRIPE', '2': 1},
+    {'1': 'PROVIDER_ALIPAY', '2': 2},
+    {'1': 'PROVIDER_WECHATPAY', '2': 3},
+    {'1': 'PROVIDER_APP_STORE', '2': 4},
+  ],
+};
+
+/// Descriptor for `Provider`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List providerDescriptor = $convert
+    .base64Decode('CghQcm92aWRlchIYChRQUk9WSURFUl9VTlNQRUNJRklFRBAAEhMKD1BST1ZJREVSX1NUUklQRR'
+        'ABEhMKD1BST1ZJREVSX0FMSVBBWRACEhYKElBST1ZJREVSX1dFQ0hBVFBBWRADEhYKElBST1ZJ'
+        'REVSX0FQUF9TVE9SRRAE');
 
 @$core.Deprecated('Use paymentStatusDescriptor instead')
 const PaymentStatus$json = {
@@ -171,6 +201,63 @@ final $typed_data.Uint8List invoiceStatusDescriptor = $convert
         'lDRV9TVEFUVVNfT1BFThABEhcKE0lOVk9JQ0VfU1RBVFVTX1BBSUQQAhIXChNJTlZPSUNFX1NU'
         'QVRVU19WT0lEEAMSIAocSU5WT0lDRV9TVEFUVVNfVU5DT0xMRUNUSUJMRRAE');
 
+@$core.Deprecated('Use appStoreEnvironmentDescriptor instead')
+const AppStoreEnvironment$json = {
+  '1': 'AppStoreEnvironment',
+  '2': [
+    {'1': 'APP_STORE_ENVIRONMENT_UNSPECIFIED', '2': 0},
+    {'1': 'APP_STORE_ENVIRONMENT_PRODUCTION', '2': 1},
+    {'1': 'APP_STORE_ENVIRONMENT_SANDBOX', '2': 2},
+  ],
+};
+
+/// Descriptor for `AppStoreEnvironment`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List appStoreEnvironmentDescriptor = $convert
+    .base64Decode('ChNBcHBTdG9yZUVudmlyb25tZW50EiUKIUFQUF9TVE9SRV9FTlZJUk9OTUVOVF9VTlNQRUNJRk'
+        'lFRBAAEiQKIEFQUF9TVE9SRV9FTlZJUk9OTUVOVF9QUk9EVUNUSU9OEAESIQodQVBQX1NUT1JF'
+        'X0VOVklST05NRU5UX1NBTkRCT1gQAg==');
+
+@$core.Deprecated('Use weChatJSAPIParamsDescriptor instead')
+const WeChatJSAPIParams$json = {
+  '1': 'WeChatJSAPIParams',
+  '2': [
+    {'1': 'app_id', '3': 1, '4': 1, '5': 9, '10': 'appId'},
+    {'1': 'time_stamp', '3': 2, '4': 1, '5': 9, '10': 'timeStamp'},
+    {'1': 'nonce_str', '3': 3, '4': 1, '5': 9, '10': 'nonceStr'},
+    {'1': 'package', '3': 4, '4': 1, '5': 9, '10': 'package'},
+    {'1': 'sign_type', '3': 5, '4': 1, '5': 9, '10': 'signType'},
+    {'1': 'pay_sign', '3': 6, '4': 1, '5': 9, '10': 'paySign'},
+  ],
+};
+
+/// Descriptor for `WeChatJSAPIParams`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List weChatJSAPIParamsDescriptor = $convert
+    .base64Decode('ChFXZUNoYXRKU0FQSVBhcmFtcxIVCgZhcHBfaWQYASABKAlSBWFwcElkEh0KCnRpbWVfc3RhbX'
+        'AYAiABKAlSCXRpbWVTdGFtcBIbCglub25jZV9zdHIYAyABKAlSCG5vbmNlU3RyEhgKB3BhY2th'
+        'Z2UYBCABKAlSB3BhY2thZ2USGwoJc2lnbl90eXBlGAUgASgJUghzaWduVHlwZRIZCghwYXlfc2'
+        'lnbhgGIAEoCVIHcGF5U2lnbg==');
+
+@$core.Deprecated('Use weChatAppParamsDescriptor instead')
+const WeChatAppParams$json = {
+  '1': 'WeChatAppParams',
+  '2': [
+    {'1': 'app_id', '3': 1, '4': 1, '5': 9, '10': 'appId'},
+    {'1': 'partner_id', '3': 2, '4': 1, '5': 9, '10': 'partnerId'},
+    {'1': 'prepay_id', '3': 3, '4': 1, '5': 9, '10': 'prepayId'},
+    {'1': 'package', '3': 4, '4': 1, '5': 9, '10': 'package'},
+    {'1': 'nonce_str', '3': 5, '4': 1, '5': 9, '10': 'nonceStr'},
+    {'1': 'time_stamp', '3': 6, '4': 1, '5': 9, '10': 'timeStamp'},
+    {'1': 'sign', '3': 7, '4': 1, '5': 9, '10': 'sign'},
+  ],
+};
+
+/// Descriptor for `WeChatAppParams`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List weChatAppParamsDescriptor = $convert
+    .base64Decode('Cg9XZUNoYXRBcHBQYXJhbXMSFQoGYXBwX2lkGAEgASgJUgVhcHBJZBIdCgpwYXJ0bmVyX2lkGA'
+        'IgASgJUglwYXJ0bmVySWQSGwoJcHJlcGF5X2lkGAMgASgJUghwcmVwYXlJZBIYCgdwYWNrYWdl'
+        'GAQgASgJUgdwYWNrYWdlEhsKCW5vbmNlX3N0chgFIAEoCVIIbm9uY2VTdHISHQoKdGltZV9zdG'
+        'FtcBgGIAEoCVIJdGltZVN0YW1wEhIKBHNpZ24YByABKAlSBHNpZ24=');
+
 @$core.Deprecated('Use paymentDescriptor instead')
 const Payment$json = {
   '1': 'Payment',
@@ -225,6 +312,38 @@ const Payment$json = {
       '6': '.google.protobuf.Timestamp',
       '10': 'succeedTime'
     },
+    {'1': 'provider', '3': 23, '4': 1, '5': 14, '6': '.till.payment.v1.Provider', '10': 'provider'},
+    {'1': 'provider_trade_id', '3': 24, '4': 1, '5': 9, '10': 'providerTradeId'},
+    {'1': 'redirect_url', '3': 25, '4': 1, '5': 9, '10': 'redirectUrl'},
+    {'1': 'code_url', '3': 26, '4': 1, '5': 9, '10': 'codeUrl'},
+    {
+      '1': 'jsapi',
+      '3': 27,
+      '4': 1,
+      '5': 11,
+      '6': '.till.payment.v1.WeChatJSAPIParams',
+      '10': 'jsapi'
+    },
+    {
+      '1': 'expire_time',
+      '3': 28,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'expireTime'
+    },
+    {'1': 'pack', '3': 29, '4': 1, '5': 9, '10': 'pack'},
+    {'1': 'credit', '3': 30, '4': 1, '5': 3, '10': 'credit'},
+    {'1': 'credit_currency', '3': 31, '4': 1, '5': 9, '10': 'creditCurrency'},
+    {'1': 'order_string', '3': 32, '4': 1, '5': 9, '10': 'orderString'},
+    {
+      '1': 'wechat_app',
+      '3': 33,
+      '4': 1,
+      '5': 11,
+      '6': '.till.payment.v1.WeChatAppParams',
+      '10': 'wechatApp'
+    },
   ],
   '3': [Payment_MetadataEntry$json],
 };
@@ -257,8 +376,17 @@ final $typed_data.Uint8List paymentDescriptor = $convert
         'hkaXNwdXRlZBgTIAEoCFIIZGlzcHV0ZWQSOwoLY3JlYXRlX3RpbWUYFCABKAsyGi5nb29nbGUu'
         'cHJvdG9idWYuVGltZXN0YW1wUgpjcmVhdGVUaW1lEjsKC3VwZGF0ZV90aW1lGBUgASgLMhouZ2'
         '9vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIKdXBkYXRlVGltZRI9CgxzdWNjZWVkX3RpbWUYFiAB'
-        'KAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgtzdWNjZWVkVGltZRo7Cg1NZXRhZGF0YU'
-        'VudHJ5EhAKA2tleRgBIAEoCVIDa2V5EhQKBXZhbHVlGAIgASgJUgV2YWx1ZToCOAE=');
+        'KAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgtzdWNjZWVkVGltZRI1Cghwcm92aWRlch'
+        'gXIAEoDjIZLnRpbGwucGF5bWVudC52MS5Qcm92aWRlclIIcHJvdmlkZXISKgoRcHJvdmlkZXJf'
+        'dHJhZGVfaWQYGCABKAlSD3Byb3ZpZGVyVHJhZGVJZBIhCgxyZWRpcmVjdF91cmwYGSABKAlSC3'
+        'JlZGlyZWN0VXJsEhkKCGNvZGVfdXJsGBogASgJUgdjb2RlVXJsEjgKBWpzYXBpGBsgASgLMiIu'
+        'dGlsbC5wYXltZW50LnYxLldlQ2hhdEpTQVBJUGFyYW1zUgVqc2FwaRI7CgtleHBpcmVfdGltZR'
+        'gcIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCmV4cGlyZVRpbWUSEgoEcGFjaxgd'
+        'IAEoCVIEcGFjaxIWCgZjcmVkaXQYHiABKANSBmNyZWRpdBInCg9jcmVkaXRfY3VycmVuY3kYHy'
+        'ABKAlSDmNyZWRpdEN1cnJlbmN5EiEKDG9yZGVyX3N0cmluZxggIAEoCVILb3JkZXJTdHJpbmcS'
+        'PwoKd2VjaGF0X2FwcBghIAEoCzIgLnRpbGwucGF5bWVudC52MS5XZUNoYXRBcHBQYXJhbXNSCX'
+        'dlY2hhdEFwcBo7Cg1NZXRhZGF0YUVudHJ5EhAKA2tleRgBIAEoCVIDa2V5EhQKBXZhbHVlGAIg'
+        'ASgJUgV2YWx1ZToCOAE=');
 
 @$core.Deprecated('Use createPaymentRequestDescriptor instead')
 const CreatePaymentRequest$json = {
@@ -283,6 +411,9 @@ const CreatePaymentRequest$json = {
     {'1': 'success_url', '3': 10, '4': 1, '5': 9, '10': 'successUrl'},
     {'1': 'cancel_url', '3': 11, '4': 1, '5': 9, '10': 'cancelUrl'},
     {'1': 'receipt_email', '3': 12, '4': 1, '5': 9, '10': 'receiptEmail'},
+    {'1': 'client_ip', '3': 13, '4': 1, '5': 9, '10': 'clientIp'},
+    {'1': 'payer_openid', '3': 14, '4': 1, '5': 9, '10': 'payerOpenid'},
+    {'1': 'pack', '3': 15, '4': 1, '5': 9, '10': 'pack'},
   ],
   '3': [CreatePaymentRequest_MetadataEntry$json],
 };
@@ -307,8 +438,54 @@ final $typed_data.Uint8List createPaymentRequestDescriptor = $convert
         'EYCCADKAsyMy50aWxsLnBheW1lbnQudjEuQ3JlYXRlUGF5bWVudFJlcXVlc3QuTWV0YWRhdGFF'
         'bnRyeVIIbWV0YWRhdGESJwoPaWRlbXBvdGVuY3lfa2V5GAkgASgJUg5pZGVtcG90ZW5jeUtleR'
         'IfCgtzdWNjZXNzX3VybBgKIAEoCVIKc3VjY2Vzc1VybBIdCgpjYW5jZWxfdXJsGAsgASgJUglj'
-        'YW5jZWxVcmwSIwoNcmVjZWlwdF9lbWFpbBgMIAEoCVIMcmVjZWlwdEVtYWlsGjsKDU1ldGFkYX'
-        'RhRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSFAoFdmFsdWUYAiABKAlSBXZhbHVlOgI4AQ==');
+        'YW5jZWxVcmwSIwoNcmVjZWlwdF9lbWFpbBgMIAEoCVIMcmVjZWlwdEVtYWlsEhsKCWNsaWVudF'
+        '9pcBgNIAEoCVIIY2xpZW50SXASIQoMcGF5ZXJfb3BlbmlkGA4gASgJUgtwYXllck9wZW5pZBIS'
+        'CgRwYWNrGA8gASgJUgRwYWNrGjsKDU1ldGFkYXRhRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSFA'
+        'oFdmFsdWUYAiABKAlSBXZhbHVlOgI4AQ==');
+
+@$core.Deprecated('Use packDescriptor instead')
+const Pack$json = {
+  '1': 'Pack',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'name', '3': 2, '4': 1, '5': 9, '10': 'name'},
+    {'1': 'amount', '3': 3, '4': 1, '5': 3, '10': 'amount'},
+    {'1': 'currency', '3': 4, '4': 1, '5': 9, '10': 'currency'},
+    {'1': 'credit', '3': 5, '4': 1, '5': 3, '10': 'credit'},
+    {'1': 'credit_currency', '3': 6, '4': 1, '5': 9, '10': 'creditCurrency'},
+    {'1': 'user_selectable', '3': 7, '4': 1, '5': 8, '10': 'userSelectable'},
+  ],
+};
+
+/// Descriptor for `Pack`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List packDescriptor = $convert
+    .base64Decode('CgRQYWNrEg4KAmlkGAEgASgJUgJpZBISCgRuYW1lGAIgASgJUgRuYW1lEhYKBmFtb3VudBgDIA'
+        'EoA1IGYW1vdW50EhoKCGN1cnJlbmN5GAQgASgJUghjdXJyZW5jeRIWCgZjcmVkaXQYBSABKANS'
+        'BmNyZWRpdBInCg9jcmVkaXRfY3VycmVuY3kYBiABKAlSDmNyZWRpdEN1cnJlbmN5EicKD3VzZX'
+        'Jfc2VsZWN0YWJsZRgHIAEoCFIOdXNlclNlbGVjdGFibGU=');
+
+@$core.Deprecated('Use listPacksRequestDescriptor instead')
+const ListPacksRequest$json = {
+  '1': 'ListPacksRequest',
+};
+
+/// Descriptor for `ListPacksRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listPacksRequestDescriptor =
+    $convert.base64Decode('ChBMaXN0UGFja3NSZXF1ZXN0');
+
+@$core.Deprecated('Use listPacksResponseDescriptor instead')
+const ListPacksResponse$json = {
+  '1': 'ListPacksResponse',
+  '2': [
+    {'1': 'packs', '3': 1, '4': 3, '5': 11, '6': '.till.payment.v1.Pack', '10': 'packs'},
+    {'1': 'flows', '3': 2, '4': 3, '5': 14, '6': '.till.payment.v1.Flow', '10': 'flows'},
+  ],
+};
+
+/// Descriptor for `ListPacksResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listPacksResponseDescriptor = $convert
+    .base64Decode('ChFMaXN0UGFja3NSZXNwb25zZRIrCgVwYWNrcxgBIAMoCzIVLnRpbGwucGF5bWVudC52MS5QYW'
+        'NrUgVwYWNrcxIrCgVmbG93cxgCIAMoDjIVLnRpbGwucGF5bWVudC52MS5GbG93UgVmbG93cw==');
 
 @$core.Deprecated('Use getPaymentRequestDescriptor instead')
 const GetPaymentRequest$json = {
@@ -395,6 +572,8 @@ const Refund$json = {
       '6': '.google.protobuf.Timestamp',
       '10': 'updateTime'
     },
+    {'1': 'provider_refund_id', '3': 11, '4': 1, '5': 9, '10': 'providerRefundId'},
+    {'1': 'credit', '3': 12, '4': 1, '5': 3, '10': 'credit'},
   ],
 };
 
@@ -407,7 +586,8 @@ final $typed_data.Uint8List refundDescriptor = $convert
         'c29uEigKEHN0cmlwZV9yZWZ1bmRfaWQYCCABKAlSDnN0cmlwZVJlZnVuZElkEjsKC2NyZWF0ZV'
         '90aW1lGAkgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIKY3JlYXRlVGltZRI7Cgt1'
         'cGRhdGVfdGltZRgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCnVwZGF0ZVRpbW'
-        'U=');
+        'USLAoScHJvdmlkZXJfcmVmdW5kX2lkGAsgASgJUhBwcm92aWRlclJlZnVuZElkEhYKBmNyZWRp'
+        'dBgMIAEoA1IGY3JlZGl0');
 
 @$core.Deprecated('Use refundPaymentRequestDescriptor instead')
 const RefundPaymentRequest$json = {
@@ -460,6 +640,17 @@ const Balance$json = {
     {'1': 'balance', '3': 3, '4': 1, '5': 3, '10': 'balance'},
     {'1': 'available', '3': 4, '4': 1, '5': 3, '10': 'available'},
     {'1': 'held', '3': 5, '4': 1, '5': 3, '10': 'held'},
+    {'1': 'granted', '3': 6, '4': 1, '5': 3, '10': 'granted'},
+    {'1': 'purchased', '3': 7, '4': 1, '5': 3, '10': 'purchased'},
+    {'1': 'expiring', '3': 8, '4': 1, '5': 3, '10': 'expiring'},
+    {
+      '1': 'next_expire_time',
+      '3': 9,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'nextExpireTime'
+    },
   ],
 };
 
@@ -467,7 +658,10 @@ const Balance$json = {
 final $typed_data.Uint8List balanceDescriptor = $convert
     .base64Decode('CgdCYWxhbmNlEh8KC2N1c3RvbWVyX2lkGAEgASgJUgpjdXN0b21lcklkEhoKCGN1cnJlbmN5GA'
         'IgASgJUghjdXJyZW5jeRIYCgdiYWxhbmNlGAMgASgDUgdiYWxhbmNlEhwKCWF2YWlsYWJsZRgE'
-        'IAEoA1IJYXZhaWxhYmxlEhIKBGhlbGQYBSABKANSBGhlbGQ=');
+        'IAEoA1IJYXZhaWxhYmxlEhIKBGhlbGQYBSABKANSBGhlbGQSGAoHZ3JhbnRlZBgGIAEoA1IHZ3'
+        'JhbnRlZBIcCglwdXJjaGFzZWQYByABKANSCXB1cmNoYXNlZBIaCghleHBpcmluZxgIIAEoA1II'
+        'ZXhwaXJpbmcSRAoQbmV4dF9leHBpcmVfdGltZRgJIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW'
+        '1lc3RhbXBSDm5leHRFeHBpcmVUaW1l');
 
 @$core.Deprecated('Use getBalanceRequestDescriptor instead')
 const GetBalanceRequest$json = {
@@ -500,6 +694,7 @@ const Entry$json = {
       '6': '.google.protobuf.Timestamp',
       '10': 'createTime'
     },
+    {'1': 'description', '3': 7, '4': 1, '5': 9, '10': 'description'},
   ],
 };
 
@@ -508,7 +703,7 @@ final $typed_data.Uint8List entryDescriptor = $convert
     .base64Decode('CgVFbnRyeRIQCgNzZXEYASABKANSA3NlcRISCgRraW5kGAIgASgJUgRraW5kEhYKBmFtb3VudB'
         'gDIAEoA1IGYW1vdW50EhgKB2JhbGFuY2UYBCABKANSB2JhbGFuY2USHAoJcmVmZXJlbmNlGAUg'
         'ASgJUglyZWZlcmVuY2USOwoLY3JlYXRlX3RpbWUYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVG'
-        'ltZXN0YW1wUgpjcmVhdGVUaW1l');
+        'ltZXN0YW1wUgpjcmVhdGVUaW1lEiAKC2Rlc2NyaXB0aW9uGAcgASgJUgtkZXNjcmlwdGlvbg==');
 
 @$core.Deprecated('Use listEntriesRequestDescriptor instead')
 const ListEntriesRequest$json = {
@@ -550,6 +745,15 @@ const GrantCreditRequest$json = {
     {'1': 'amount', '3': 3, '4': 1, '5': 3, '10': 'amount'},
     {'1': 'idempotency_key', '3': 4, '4': 1, '5': 9, '10': 'idempotencyKey'},
     {'1': 'reason', '3': 5, '4': 1, '5': 9, '10': 'reason'},
+    {
+      '1': 'expire_time',
+      '3': 6,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'expireTime'
+    },
+    {'1': 'purchased', '3': 7, '4': 1, '5': 8, '10': 'purchased'},
   ],
 };
 
@@ -558,7 +762,8 @@ final $typed_data.Uint8List grantCreditRequestDescriptor = $convert
     .base64Decode('ChJHcmFudENyZWRpdFJlcXVlc3QSHwoLY3VzdG9tZXJfaWQYASABKAlSCmN1c3RvbWVySWQSGg'
         'oIY3VycmVuY3kYAiABKAlSCGN1cnJlbmN5EhYKBmFtb3VudBgDIAEoA1IGYW1vdW50EicKD2lk'
         'ZW1wb3RlbmN5X2tleRgEIAEoCVIOaWRlbXBvdGVuY3lLZXkSFgoGcmVhc29uGAUgASgJUgZyZW'
-        'Fzb24=');
+        'Fzb24SOwoLZXhwaXJlX3RpbWUYBiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgpl'
+        'eHBpcmVUaW1lEhwKCXB1cmNoYXNlZBgHIAEoCFIJcHVyY2hhc2Vk');
 
 @$core.Deprecated('Use spendDescriptor instead')
 const Spend$json = {
@@ -791,6 +996,15 @@ const Subscription$json = {
       '6': '.google.protobuf.Timestamp',
       '10': 'updateTime'
     },
+    {'1': 'provider', '3': 18, '4': 1, '5': 14, '6': '.till.payment.v1.Provider', '10': 'provider'},
+    {'1': 'manage_url', '3': 19, '4': 1, '5': 9, '10': 'manageUrl'},
+    {
+      '1': 'app_store_original_transaction_id',
+      '3': 20,
+      '4': 1,
+      '5': 9,
+      '10': 'appStoreOriginalTransactionId'
+    },
   ],
   '3': [Subscription_MetadataEntry$json],
 };
@@ -822,8 +1036,11 @@ final $typed_data.Uint8List subscriptionDescriptor = $convert
         'IAEoCVIPbGF0ZXN0SW52b2ljZUlkEjQKFnN0cmlwZV9zdWJzY3JpcHRpb25faWQYDyABKAlSFH'
         'N0cmlwZVN1YnNjcmlwdGlvbklkEjsKC2NyZWF0ZV90aW1lGBAgASgLMhouZ29vZ2xlLnByb3Rv'
         'YnVmLlRpbWVzdGFtcFIKY3JlYXRlVGltZRI7Cgt1cGRhdGVfdGltZRgRIAEoCzIaLmdvb2dsZS'
-        '5wcm90b2J1Zi5UaW1lc3RhbXBSCnVwZGF0ZVRpbWUaOwoNTWV0YWRhdGFFbnRyeRIQCgNrZXkY'
-        'ASABKAlSA2tleRIUCgV2YWx1ZRgCIAEoCVIFdmFsdWU6AjgB');
+        '5wcm90b2J1Zi5UaW1lc3RhbXBSCnVwZGF0ZVRpbWUSNQoIcHJvdmlkZXIYEiABKA4yGS50aWxs'
+        'LnBheW1lbnQudjEuUHJvdmlkZXJSCHByb3ZpZGVyEh0KCm1hbmFnZV91cmwYEyABKAlSCW1hbm'
+        'FnZVVybBJICiFhcHBfc3RvcmVfb3JpZ2luYWxfdHJhbnNhY3Rpb25faWQYFCABKAlSHWFwcFN0'
+        'b3JlT3JpZ2luYWxUcmFuc2FjdGlvbklkGjsKDU1ldGFkYXRhRW50cnkSEAoDa2V5GAEgASgJUg'
+        'NrZXkSFAoFdmFsdWUYAiABKAlSBXZhbHVlOgI4AQ==');
 
 @$core.Deprecated('Use createSubscriptionRequestDescriptor instead')
 const CreateSubscriptionRequest$json = {
@@ -1024,6 +1241,7 @@ const Invoice$json = {
       '6': '.google.protobuf.Timestamp',
       '10': 'paidTime'
     },
+    {'1': 'app_store_transaction_id', '3': 16, '4': 1, '5': 9, '10': 'appStoreTransactionId'},
   ],
 };
 
@@ -1041,7 +1259,8 @@ final $typed_data.Uint8List invoiceDescriptor = $convert
         'VzdGFtcFIPbmV4dEF0dGVtcHRUaW1lEioKEXN0cmlwZV9pbnZvaWNlX2lkGA0gASgJUg9zdHJp'
         'cGVJbnZvaWNlSWQSOwoLY3JlYXRlX3RpbWUYDiABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZX'
         'N0YW1wUgpjcmVhdGVUaW1lEjcKCXBhaWRfdGltZRgPIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5U'
-        'aW1lc3RhbXBSCHBhaWRUaW1l');
+        'aW1lc3RhbXBSCHBhaWRUaW1lEjcKGGFwcF9zdG9yZV90cmFuc2FjdGlvbl9pZBgQIAEoCVIVYX'
+        'BwU3RvcmVUcmFuc2FjdGlvbklk');
 
 @$core.Deprecated('Use listInvoicesRequestDescriptor instead')
 const ListInvoicesRequest$json = {
@@ -1073,6 +1292,109 @@ final $typed_data.Uint8List listInvoicesResponseDescriptor = $convert
     .base64Decode('ChRMaXN0SW52b2ljZXNSZXNwb25zZRI0CghpbnZvaWNlcxgBIAMoCzIYLnRpbGwucGF5bWVudC'
         '52MS5JbnZvaWNlUghpbnZvaWNlcxImCg9uZXh0X3BhZ2VfdG9rZW4YAiABKAlSDW5leHRQYWdl'
         'VG9rZW4=');
+
+@$core.Deprecated('Use getAppStoreAccountRequestDescriptor instead')
+const GetAppStoreAccountRequest$json = {
+  '1': 'GetAppStoreAccountRequest',
+  '2': [
+    {'1': 'customer_id', '3': 1, '4': 1, '5': 9, '10': 'customerId'},
+  ],
+};
+
+/// Descriptor for `GetAppStoreAccountRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List getAppStoreAccountRequestDescriptor = $convert
+    .base64Decode('ChlHZXRBcHBTdG9yZUFjY291bnRSZXF1ZXN0Eh8KC2N1c3RvbWVyX2lkGAEgASgJUgpjdXN0b2'
+        '1lcklk');
+
+@$core.Deprecated('Use appStoreAccountDescriptor instead')
+const AppStoreAccount$json = {
+  '1': 'AppStoreAccount',
+  '2': [
+    {'1': 'app_account_token', '3': 1, '4': 1, '5': 9, '10': 'appAccountToken'},
+    {
+      '1': 'products',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.till.payment.v1.AppStoreProduct',
+      '10': 'products'
+    },
+    {'1': 'open_subscription_id', '3': 3, '4': 1, '5': 9, '10': 'openSubscriptionId'},
+    {
+      '1': 'environment',
+      '3': 4,
+      '4': 1,
+      '5': 14,
+      '6': '.till.payment.v1.AppStoreEnvironment',
+      '10': 'environment'
+    },
+  ],
+};
+
+/// Descriptor for `AppStoreAccount`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List appStoreAccountDescriptor = $convert
+    .base64Decode('Cg9BcHBTdG9yZUFjY291bnQSKgoRYXBwX2FjY291bnRfdG9rZW4YASABKAlSD2FwcEFjY291bn'
+        'RUb2tlbhI8Cghwcm9kdWN0cxgCIAMoCzIgLnRpbGwucGF5bWVudC52MS5BcHBTdG9yZVByb2R1'
+        'Y3RSCHByb2R1Y3RzEjAKFG9wZW5fc3Vic2NyaXB0aW9uX2lkGAMgASgJUhJvcGVuU3Vic2NyaX'
+        'B0aW9uSWQSRgoLZW52aXJvbm1lbnQYBCABKA4yJC50aWxsLnBheW1lbnQudjEuQXBwU3RvcmVF'
+        'bnZpcm9ubWVudFILZW52aXJvbm1lbnQ=');
+
+@$core.Deprecated('Use appStoreProductDescriptor instead')
+const AppStoreProduct$json = {
+  '1': 'AppStoreProduct',
+  '2': [
+    {'1': 'product_id', '3': 1, '4': 1, '5': 9, '10': 'productId'},
+    {'1': 'pack', '3': 2, '4': 1, '5': 9, '10': 'pack'},
+    {'1': 'credit', '3': 3, '4': 1, '5': 3, '10': 'credit'},
+    {'1': 'credit_currency', '3': 4, '4': 1, '5': 9, '10': 'creditCurrency'},
+    {'1': 'plan_id', '3': 5, '4': 1, '5': 9, '10': 'planId'},
+    {'1': 'name', '3': 6, '4': 1, '5': 9, '10': 'name'},
+  ],
+};
+
+/// Descriptor for `AppStoreProduct`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List appStoreProductDescriptor = $convert
+    .base64Decode('Cg9BcHBTdG9yZVByb2R1Y3QSHQoKcHJvZHVjdF9pZBgBIAEoCVIJcHJvZHVjdElkEhIKBHBhY2'
+        'sYAiABKAlSBHBhY2sSFgoGY3JlZGl0GAMgASgDUgZjcmVkaXQSJwoPY3JlZGl0X2N1cnJlbmN5'
+        'GAQgASgJUg5jcmVkaXRDdXJyZW5jeRIXCgdwbGFuX2lkGAUgASgJUgZwbGFuSWQSEgoEbmFtZR'
+        'gGIAEoCVIEbmFtZQ==');
+
+@$core.Deprecated('Use submitAppStoreTransactionRequestDescriptor instead')
+const SubmitAppStoreTransactionRequest$json = {
+  '1': 'SubmitAppStoreTransactionRequest',
+  '2': [
+    {'1': 'customer_id', '3': 1, '4': 1, '5': 9, '10': 'customerId'},
+    {'1': 'signed_transaction', '3': 2, '4': 1, '5': 9, '10': 'signedTransaction'},
+  ],
+};
+
+/// Descriptor for `SubmitAppStoreTransactionRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List submitAppStoreTransactionRequestDescriptor = $convert
+    .base64Decode('CiBTdWJtaXRBcHBTdG9yZVRyYW5zYWN0aW9uUmVxdWVzdBIfCgtjdXN0b21lcl9pZBgBIAEoCV'
+        'IKY3VzdG9tZXJJZBItChJzaWduZWRfdHJhbnNhY3Rpb24YAiABKAlSEXNpZ25lZFRyYW5zYWN0'
+        'aW9u');
+
+@$core.Deprecated('Use submitAppStoreTransactionResponseDescriptor instead')
+const SubmitAppStoreTransactionResponse$json = {
+  '1': 'SubmitAppStoreTransactionResponse',
+  '2': [
+    {'1': 'payment', '3': 1, '4': 1, '5': 11, '6': '.till.payment.v1.Payment', '10': 'payment'},
+    {
+      '1': 'subscription',
+      '3': 2,
+      '4': 1,
+      '5': 11,
+      '6': '.till.payment.v1.Subscription',
+      '10': 'subscription'
+    },
+  ],
+};
+
+/// Descriptor for `SubmitAppStoreTransactionResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List submitAppStoreTransactionResponseDescriptor = $convert
+    .base64Decode('CiFTdWJtaXRBcHBTdG9yZVRyYW5zYWN0aW9uUmVzcG9uc2USMgoHcGF5bWVudBgBIAEoCzIYLn'
+        'RpbGwucGF5bWVudC52MS5QYXltZW50UgdwYXltZW50EkEKDHN1YnNjcmlwdGlvbhgCIAEoCzId'
+        'LnRpbGwucGF5bWVudC52MS5TdWJzY3JpcHRpb25SDHN1YnNjcmlwdGlvbg==');
 
 @$core.Deprecated('Use balancePushDescriptor instead')
 const BalancePush$json = {
@@ -1160,6 +1482,12 @@ const $core.Map<$core.String, $core.dynamic> PaymentServiceBase$json = {
       '3': '.till.payment.v1.ListRefundsResponse',
       '4': {}
     },
+    {
+      '1': 'ListPacks',
+      '2': '.till.payment.v1.ListPacksRequest',
+      '3': '.till.payment.v1.ListPacksResponse',
+      '4': {}
+    },
   ],
 };
 
@@ -1171,6 +1499,8 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
   '.till.payment.v1.Payment': Payment$json,
   '.till.payment.v1.Payment.MetadataEntry': Payment_MetadataEntry$json,
   '.google.protobuf.Timestamp': $0.Timestamp$json,
+  '.till.payment.v1.WeChatJSAPIParams': WeChatJSAPIParams$json,
+  '.till.payment.v1.WeChatAppParams': WeChatAppParams$json,
   '.till.payment.v1.GetPaymentRequest': GetPaymentRequest$json,
   '.till.payment.v1.ListPaymentsRequest': ListPaymentsRequest$json,
   '.till.payment.v1.ListPaymentsResponse': ListPaymentsResponse$json,
@@ -1179,6 +1509,9 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
   '.till.payment.v1.Refund': Refund$json,
   '.till.payment.v1.ListRefundsRequest': ListRefundsRequest$json,
   '.till.payment.v1.ListRefundsResponse': ListRefundsResponse$json,
+  '.till.payment.v1.ListPacksRequest': ListPacksRequest$json,
+  '.till.payment.v1.ListPacksResponse': ListPacksResponse$json,
+  '.till.payment.v1.Pack': Pack$json,
 };
 
 /// Descriptor for `PaymentService`. Decode as a `google.protobuf.ServiceDescriptorProto`.
@@ -1196,7 +1529,9 @@ final $typed_data.Uint8List paymentServiceDescriptor = $convert
         'dW5kIjCa/xoAgtPkkwImIiEvdjEvcGF5bWVudHMve3BheW1lbnRfaWR9L3JlZnVuZHM6ASoShw'
         'EKC0xpc3RSZWZ1bmRzEiMudGlsbC5wYXltZW50LnYxLkxpc3RSZWZ1bmRzUmVxdWVzdBokLnRp'
         'bGwucGF5bWVudC52MS5MaXN0UmVmdW5kc1Jlc3BvbnNlIi2a/xoAgtPkkwIjEiEvdjEvcGF5bW'
-        'VudHMve3BheW1lbnRfaWR9L3JlZnVuZHM=');
+        'VudHMve3BheW1lbnRfaWR9L3JlZnVuZHMSaQoJTGlzdFBhY2tzEiEudGlsbC5wYXltZW50LnYx'
+        'Lkxpc3RQYWNrc1JlcXVlc3QaIi50aWxsLnBheW1lbnQudjEuTGlzdFBhY2tzUmVzcG9uc2UiFZ'
+        'r/GgCC0+STAgsSCS92MS9wYWNrcw==');
 
 const $core.Map<$core.String, $core.dynamic> CreditServiceBase$json = {
   '1': 'CreditService',
@@ -1251,10 +1586,10 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
     CreditServiceBase$messageJson = {
   '.till.payment.v1.GetBalanceRequest': GetBalanceRequest$json,
   '.till.payment.v1.Balance': Balance$json,
+  '.google.protobuf.Timestamp': $0.Timestamp$json,
   '.till.payment.v1.ListEntriesRequest': ListEntriesRequest$json,
   '.till.payment.v1.ListEntriesResponse': ListEntriesResponse$json,
   '.till.payment.v1.Entry': Entry$json,
-  '.google.protobuf.Timestamp': $0.Timestamp$json,
   '.till.payment.v1.GrantCreditRequest': GrantCreditRequest$json,
   '.till.payment.v1.SpendCreditRequest': SpendCreditRequest$json,
   '.google.protobuf.Duration': $1.Duration$json,
@@ -1385,3 +1720,47 @@ final $typed_data.Uint8List subscriptionServiceDescriptor = $convert
         'SW52b2ljZXNSZXF1ZXN0GiUudGlsbC5wYXltZW50LnYxLkxpc3RJbnZvaWNlc1Jlc3BvbnNlIj'
         'ia/xoAgtPkkwIuEiwvdjEvc3Vic2NyaXB0aW9ucy97c3Vic2NyaXB0aW9uX2lkfS9pbnZvaWNl'
         'cw==');
+
+const $core.Map<$core.String, $core.dynamic> AppStoreServiceBase$json = {
+  '1': 'AppStoreService',
+  '2': [
+    {
+      '1': 'GetAppStoreAccount',
+      '2': '.till.payment.v1.GetAppStoreAccountRequest',
+      '3': '.till.payment.v1.AppStoreAccount',
+      '4': {}
+    },
+    {
+      '1': 'SubmitAppStoreTransaction',
+      '2': '.till.payment.v1.SubmitAppStoreTransactionRequest',
+      '3': '.till.payment.v1.SubmitAppStoreTransactionResponse',
+      '4': {}
+    },
+  ],
+};
+
+@$core.Deprecated('Use appStoreServiceDescriptor instead')
+const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
+    AppStoreServiceBase$messageJson = {
+  '.till.payment.v1.GetAppStoreAccountRequest': GetAppStoreAccountRequest$json,
+  '.till.payment.v1.AppStoreAccount': AppStoreAccount$json,
+  '.till.payment.v1.AppStoreProduct': AppStoreProduct$json,
+  '.till.payment.v1.SubmitAppStoreTransactionRequest': SubmitAppStoreTransactionRequest$json,
+  '.till.payment.v1.SubmitAppStoreTransactionResponse': SubmitAppStoreTransactionResponse$json,
+  '.till.payment.v1.Payment': Payment$json,
+  '.till.payment.v1.Payment.MetadataEntry': Payment_MetadataEntry$json,
+  '.google.protobuf.Timestamp': $0.Timestamp$json,
+  '.till.payment.v1.WeChatJSAPIParams': WeChatJSAPIParams$json,
+  '.till.payment.v1.WeChatAppParams': WeChatAppParams$json,
+  '.till.payment.v1.Subscription': Subscription$json,
+  '.till.payment.v1.Subscription.MetadataEntry': Subscription_MetadataEntry$json,
+};
+
+/// Descriptor for `AppStoreService`. Decode as a `google.protobuf.ServiceDescriptorProto`.
+final $typed_data.Uint8List appStoreServiceDescriptor = $convert
+    .base64Decode('Cg9BcHBTdG9yZVNlcnZpY2UShQEKEkdldEFwcFN0b3JlQWNjb3VudBIqLnRpbGwucGF5bWVudC'
+        '52MS5HZXRBcHBTdG9yZUFjY291bnRSZXF1ZXN0GiAudGlsbC5wYXltZW50LnYxLkFwcFN0b3Jl'
+        'QWNjb3VudCIhmv8aAILT5JMCFxIVL3YxL2FwcC1zdG9yZS9hY2NvdW50Eq0BChlTdWJtaXRBcH'
+        'BTdG9yZVRyYW5zYWN0aW9uEjEudGlsbC5wYXltZW50LnYxLlN1Ym1pdEFwcFN0b3JlVHJhbnNh'
+        'Y3Rpb25SZXF1ZXN0GjIudGlsbC5wYXltZW50LnYxLlN1Ym1pdEFwcFN0b3JlVHJhbnNhY3Rpb2'
+        '5SZXNwb25zZSIpmv8aAILT5JMCHyIaL3YxL2FwcC1zdG9yZS90cmFuc2FjdGlvbnM6ASo=');

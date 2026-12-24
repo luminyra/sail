@@ -1,5 +1,6 @@
 import 'package:stream_channel/stream_channel.dart';
 
+import 'fake_gateway.dart';
 import 'fake_lark.dart';
 import 'fake_pier.dart';
 
@@ -10,7 +11,8 @@ Future<void> hybridMain(StreamChannel<Object?> channel) async {
   final pier = FakePier(lark)..tokens['tok'] = 'ada';
   final server = await pier.listenWs();
   final conv = lark.createDirect('ada', 'bob');
-  channel.sink.add({'port': server.port, 'conv': conv.toString()});
+  final gateway = await fakeGateway(pier);
+  channel.sink.add({'port': server.port, 'conv': conv.toString(), 'gateway': gateway.port});
   channel.stream.listen((m) {
     if (m == 'push') lark.post(conv, 'bob', 'from the VM', push: true);
   });

@@ -1,3 +1,7 @@
+## Unreleased
+
+- `chatList` and `deleteMessages`; schema version 2, to which a database of sail 0.4 is migrated.
+
 ## 0.4.0
 
 - `conversationsWithAttribute`, on a new `sail_attributes` table. Opening a database of sail 0.3 migrates it; the schema's version is kept in `sail_meta`.

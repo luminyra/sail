@@ -40,6 +40,29 @@ class RecordingTill extends TillClient {
   void refetch() => refetches++;
 }
 
+class RecordingBell extends BellClient {
+  RecordingBell()
+    : super(
+        baseUrl: Uri.parse('https://bell.test'),
+        token: () async => AccessToken('t', DateTime.now()),
+      );
+  int refetches = 0;
+  @override
+  void refetch() => refetches++;
+}
+
+class RecordingMast extends MastClient {
+  RecordingMast() : super(baseUrl: Uri.parse('https://mast.test'), appId: 'app-1');
+  final calls = <String>[];
+  @override
+  void refetch() => calls.add('refetch');
+  @override
+  Future<IngestResult> flush() async {
+    calls.add('flush');
+    throw const SailException('UNAVAILABLE');
+  }
+}
+
 class PushingLark extends LarkClient {
   PushingLark()
     : super(
@@ -167,5 +190,31 @@ void main() {
     streams.dispose();
     await sync.stop();
     lark.close();
+  });
+
+  testWidgets('bell and mast ask again on return, and events leave with the app', (tester) async {
+    final bell = RecordingBell();
+    final mast = RecordingMast();
+    final life = SailLifecycle(RecordingConnection(), bell: bell, mast: mast);
+    tester.binding.handleAppLifecycleStateChanged(AppLifecycleState.inactive);
+    mast.calls.clear();
+    bell.refetches = 0;
+    for (final s in [AppLifecycleState.hidden, AppLifecycleState.paused]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pump();
+    expect(mast.calls, ['flush']);
+    expect(bell.refetches, 0);
+    for (final s in [
+      AppLifecycleState.hidden,
+      AppLifecycleState.inactive,
+      AppLifecycleState.resumed,
+    ]) {
+      tester.binding.handleAppLifecycleStateChanged(s);
+    }
+    await tester.pump();
+    expect(mast.calls, ['flush', 'refetch']);
+    expect(bell.refetches, 1);
+    life.dispose();
   });
 }

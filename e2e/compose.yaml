@@ -1,5 +1,5 @@
-# Infrastructure for sail's end-to-end tests; tool/e2e.sh runs ward, pier
-# and lark on the host against it.
+# Infrastructure for sail's end-to-end tests; tool/e2e.sh runs quay and the
+# services on the host against it.
 name: sail-e2e
 
 services:
@@ -13,7 +13,7 @@ services:
       - ./initdb.sql:/docker-entrypoint-initdb.d/initdb.sql:ro
     ports: ["127.0.0.1:15432:5432"]
     healthcheck:
-      test: ["CMD", "pg_isready", "-U", "sail", "-d", "lark"]
+      test: ["CMD", "pg_isready", "-U", "sail", "-d", "murmur"]
       interval: 1s
       retries: 60
 

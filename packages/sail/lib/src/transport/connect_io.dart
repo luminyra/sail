@@ -23,9 +23,13 @@ Future<Transport> connect(Uri uri) async {
       return _SocketTransport(s);
     case 'ws':
     case 'wss':
-      // ignore: close_sinks
-      final ws = await WebSocket.connect(uri.toString()).timeout(const Duration(seconds: 15));
-      return _WebSocketTransport(ws);
+      try {
+        // ignore: close_sinks
+        final ws = await WebSocket.connect(uri.toString()).timeout(const Duration(seconds: 15));
+        return _WebSocketTransport(ws);
+      } on WebSocketException catch (e) {
+        throw HandshakeRefused(uri, e.httpStatusCode);
+      }
   }
   throw ArgumentError.value(uri, 'uri', 'scheme must be tcp, tls, ws or wss');
 }

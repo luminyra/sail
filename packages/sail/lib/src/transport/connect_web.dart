@@ -20,14 +20,14 @@ Future<Transport> connect(Uri uri) {
   }).toJS;
   ws.onerror = ((web.Event _) {
     if (!opened.isCompleted) {
-      opened.completeError(StateError('WebSocket to $uri failed'));
+      opened.completeError(HandshakeRefused(uri));
     } else {
       t._frames.addError(StateError('WebSocket to $uri failed'));
     }
   }).toJS;
   ws.onclose = ((web.CloseEvent _) {
     if (!opened.isCompleted) {
-      opened.completeError(StateError('WebSocket to $uri closed'));
+      opened.completeError(HandshakeRefused(uri));
     }
     if (!t._frames.isClosed) unawaited(t._frames.close());
   }).toJS;

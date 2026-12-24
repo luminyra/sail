@@ -61,6 +61,7 @@ const MessageKind$json = {
     {'1': 'MESSAGE_KIND_SYSTEM', '2': 7},
     {'1': 'MESSAGE_KIND_RECALL', '2': 8},
     {'1': 'MESSAGE_KIND_EDIT', '2': 9},
+    {'1': 'MESSAGE_KIND_REACTION', '2': 10},
   ],
 };
 
@@ -70,7 +71,8 @@ final $typed_data.Uint8List messageKindDescriptor = $convert
         'tJTkRfVEVYVBABEhYKEk1FU1NBR0VfS0lORF9JTUFHRRACEhUKEU1FU1NBR0VfS0lORF9GSUxF'
         'EAMSFgoSTUVTU0FHRV9LSU5EX0FVRElPEAQSFgoSTUVTU0FHRV9LSU5EX1ZJREVPEAUSFwoTTU'
         'VTU0FHRV9LSU5EX0NVU1RPTRAGEhcKE01FU1NBR0VfS0lORF9TWVNURU0QBxIXChNNRVNTQUdF'
-        'X0tJTkRfUkVDQUxMEAgSFQoRTUVTU0FHRV9LSU5EX0VESVQQCQ==');
+        'X0tJTkRfUkVDQUxMEAgSFQoRTUVTU0FHRV9LSU5EX0VESVQQCRIZChVNRVNTQUdFX0tJTkRfUk'
+        'VBQ1RJT04QCg==');
 
 @$core.Deprecated('Use systemEventTypeDescriptor instead')
 const SystemEventType$json = {
@@ -115,6 +117,8 @@ const ChangeType$json = {
     {'1': 'CHANGE_TYPE_SILENCED', '2': 9},
     {'1': 'CHANGE_TYPE_CLEARED', '2': 10},
     {'1': 'CHANGE_TYPE_PINNED', '2': 11},
+    {'1': 'CHANGE_TYPE_MARKED_UNREAD', '2': 12},
+    {'1': 'CHANGE_TYPE_UNHIDDEN', '2': 13},
   ],
 };
 
@@ -125,7 +129,8 @@ final $typed_data.Uint8List changeTypeDescriptor = $convert
         'AxIcChhDSEFOR0VfVFlQRV9ST0xFX0NIQU5HRUQQBBIVChFDSEFOR0VfVFlQRV9NVVRFRBAFEh'
         'QKEENIQU5HRV9UWVBFX1JFQUQQBhIWChJDSEFOR0VfVFlQRV9ISURERU4QBxIZChVDSEFOR0Vf'
         'VFlQRV9ESVNCQU5ERUQQCBIYChRDSEFOR0VfVFlQRV9TSUxFTkNFRBAJEhcKE0NIQU5HRV9UWV'
-        'BFX0NMRUFSRUQQChIWChJDSEFOR0VfVFlQRV9QSU5ORUQQCw==');
+        'BFX0NMRUFSRUQQChIWChJDSEFOR0VfVFlQRV9QSU5ORUQQCxIdChlDSEFOR0VfVFlQRV9NQVJL'
+        'RURfVU5SRUFEEAwSGAoUQ0hBTkdFX1RZUEVfVU5ISURERU4QDQ==');
 
 @$core.Deprecated('Use streamStateDescriptor instead')
 const StreamState$json = {
@@ -309,6 +314,7 @@ const Membership$json = {
     },
     {'1': 'cleared_through', '3': 9, '4': 1, '5': 3, '10': 'clearedThrough'},
     {'1': 'pin_time', '3': 10, '4': 1, '5': 11, '6': '.google.protobuf.Timestamp', '10': 'pinTime'},
+    {'1': 'marked_unread', '3': 11, '4': 1, '5': 8, '10': 'markedUnread'},
   ],
 };
 
@@ -321,7 +327,7 @@ final $typed_data.Uint8List membershipDescriptor = $convert
         'dWYuVGltZXN0YW1wUghqb2luVGltZRI/Cg1zaWxlbmNlX3VudGlsGAggASgLMhouZ29vZ2xlLn'
         'Byb3RvYnVmLlRpbWVzdGFtcFIMc2lsZW5jZVVudGlsEicKD2NsZWFyZWRfdGhyb3VnaBgJIAEo'
         'A1IOY2xlYXJlZFRocm91Z2gSNQoIcGluX3RpbWUYCiABKAsyGi5nb29nbGUucHJvdG9idWYuVG'
-        'ltZXN0YW1wUgdwaW5UaW1l');
+        'ltZXN0YW1wUgdwaW5UaW1lEiMKDW1hcmtlZF91bnJlYWQYCyABKAhSDG1hcmtlZFVucmVhZA==');
 
 @$core.Deprecated('Use memberDescriptor instead')
 const Member$json = {
@@ -480,6 +486,22 @@ const Message$json = {
     {'1': 'mention_all', '3': 16, '4': 1, '5': 8, '10': 'mentionAll'},
     {'1': 'reply_to_seq', '3': 17, '4': 1, '5': 3, '10': 'replyToSeq'},
     {'1': 'stream_id', '3': 18, '4': 1, '5': 3, '10': 'streamId'},
+    {
+      '1': 'reactions',
+      '3': 19,
+      '4': 3,
+      '5': 11,
+      '6': '.lark.chat.v1.ReactionCount',
+      '10': 'reactions'
+    },
+    {
+      '1': 'reaction',
+      '3': 20,
+      '4': 1,
+      '5': 11,
+      '6': '.lark.chat.v1.ReactionChange',
+      '10': 'reaction'
+    },
   ],
 };
 
@@ -497,7 +519,62 @@ final $typed_data.Uint8List messageDescriptor = $convert
         '5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUghlZGl0VGltZRIaCghyZWNhbGxlZBgOIAEoCFII'
         'cmVjYWxsZWQSGgoIbWVudGlvbnMYDyADKAlSCG1lbnRpb25zEh8KC21lbnRpb25fYWxsGBAgAS'
         'gIUgptZW50aW9uQWxsEiAKDHJlcGx5X3RvX3NlcRgRIAEoA1IKcmVwbHlUb1NlcRIbCglzdHJl'
-        'YW1faWQYEiABKANSCHN0cmVhbUlk');
+        'YW1faWQYEiABKANSCHN0cmVhbUlkEjkKCXJlYWN0aW9ucxgTIAMoCzIbLmxhcmsuY2hhdC52MS'
+        '5SZWFjdGlvbkNvdW50UglyZWFjdGlvbnMSOAoIcmVhY3Rpb24YFCABKAsyHC5sYXJrLmNoYXQu'
+        'djEuUmVhY3Rpb25DaGFuZ2VSCHJlYWN0aW9u');
+
+@$core.Deprecated('Use reactionCountDescriptor instead')
+const ReactionCount$json = {
+  '1': 'ReactionCount',
+  '2': [
+    {'1': 'emoji', '3': 1, '4': 1, '5': 9, '10': 'emoji'},
+    {'1': 'count', '3': 2, '4': 1, '5': 5, '10': 'count'},
+    {'1': 'mine', '3': 3, '4': 1, '5': 8, '10': 'mine'},
+  ],
+};
+
+/// Descriptor for `ReactionCount`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List reactionCountDescriptor = $convert
+    .base64Decode('Cg1SZWFjdGlvbkNvdW50EhQKBWVtb2ppGAEgASgJUgVlbW9qaRIUCgVjb3VudBgCIAEoBVIFY2'
+        '91bnQSEgoEbWluZRgDIAEoCFIEbWluZQ==');
+
+@$core.Deprecated('Use reactionChangeDescriptor instead')
+const ReactionChange$json = {
+  '1': 'ReactionChange',
+  '2': [
+    {'1': 'emoji', '3': 1, '4': 1, '5': 9, '10': 'emoji'},
+    {'1': 'removed', '3': 2, '4': 1, '5': 8, '10': 'removed'},
+    {'1': 'count', '3': 3, '4': 1, '5': 5, '10': 'count'},
+  ],
+};
+
+/// Descriptor for `ReactionChange`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List reactionChangeDescriptor = $convert
+    .base64Decode('Cg5SZWFjdGlvbkNoYW5nZRIUCgVlbW9qaRgBIAEoCVIFZW1vamkSGAoHcmVtb3ZlZBgCIAEoCF'
+        'IHcmVtb3ZlZBIUCgVjb3VudBgDIAEoBVIFY291bnQ=');
+
+@$core.Deprecated('Use reactionDescriptor instead')
+const Reaction$json = {
+  '1': 'Reaction',
+  '2': [
+    {'1': 'user_id', '3': 1, '4': 1, '5': 9, '10': 'userId'},
+    {'1': 'emoji', '3': 2, '4': 1, '5': 9, '10': 'emoji'},
+    {
+      '1': 'create_time',
+      '3': 3,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'createTime'
+    },
+  ],
+};
+
+/// Descriptor for `Reaction`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List reactionDescriptor = $convert
+    .base64Decode('CghSZWFjdGlvbhIXCgd1c2VyX2lkGAEgASgJUgZ1c2VySWQSFAoFZW1vamkYAiABKAlSBWVtb2'
+        'ppEjsKC2NyZWF0ZV90aW1lGAMgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIKY3Jl'
+        'YXRlVGltZQ==');
 
 @$core.Deprecated('Use changeDescriptor instead')
 const Change$json = {

@@ -3,9 +3,14 @@ import 'dart:convert';
 import 'dart:math';
 import 'dart:typed_data';
 
+import 'package:http/http.dart' as http;
+
+import 'client_info.dart';
 import 'errors.dart';
 import 'frame.dart';
+import 'service_http.dart';
 import 'transport/transport.dart';
+import 'upgrades.dart';
 
 /// An access token and when it expires.
 class AccessToken {
@@ -101,6 +106,22 @@ final class Stopped extends PierState {
   String toString() => 'Stopped($reason, $text)';
 }
 
+/// Stopped because the gateway in front of pier refuses this version of the
+/// app: connecting again helps only after an upgrade.
+final class Outdated extends Stopped {
+  /// Creates the state.
+  Outdated(this.error) : super(CloseReason.upgradeRequired, error.message);
+
+  /// What the gateway answered.
+  final UpgradeRequiredException error;
+
+  /// What it asks for.
+  UpgradeRequired get upgrade => error.upgrade;
+
+  @override
+  String toString() => 'Outdated($upgrade)';
+}
+
 /// How long to wait between reconnection attempts.
 class Backoff {
   /// Creates a policy: [initial] doubled per failed attempt up to [max],
@@ -129,8 +150,15 @@ class Backoff {
 /// reasons say.
 class PierConnection {
   /// Creates a connection to [uri], such as `tls://pier.example.com:7000`
-  /// or `wss://pier.example.com/`, that signs in with the tokens of
+  /// or `wss://api.example.com/pier`, that signs in with the tokens of
   /// [token]. Call [open] to connect.
+  ///
+  /// With [client], a WebSocket handshake names the app's platform and
+  /// version to the gateway in front of pier. A refused handshake does not
+  /// say why, in a browser at least, so sail then asks with an ordinary
+  /// request to the same address over [httpClient]; what it learns goes to
+  /// [upgrades], and an app that is too old stops as [Outdated]. TCP
+  /// connections pass a gateway unseen.
   PierConnection({
     required this.uri,
     required TokenSource token,
@@ -138,8 +166,12 @@ class PierConnection {
     this.requestTimeout = const Duration(seconds: 15),
     this.backoff = const Backoff(),
     this.refreshBefore = const Duration(seconds: 60),
+    this.client,
+    this.upgrades,
+    http.Client? httpClient,
     Random? random,
   }) : _token = token,
+       _http = httpClient,
        _connector = connector ?? connectTransport,
        _random = random ?? Random();
 
@@ -155,6 +187,14 @@ class PierConnection {
   /// How long before the token's expiry to refresh it in band.
   final Duration refreshBefore;
 
+  /// What the gateway hears of the app.
+  final ClientInfo? client;
+
+  /// Hears what the gateway says of the app's version.
+  final Upgrades? upgrades;
+
+  final http.Client? _http;
+  bool _asked = false;
   final TokenSource _token;
   final Connector _connector;
   final Random _random;
@@ -192,7 +232,8 @@ class PierConnection {
 
   /// Starts connecting, and reconnecting after failures, until [close] or a
   /// terminal close reason. The future completes once connected the first
-  /// time, or fails if pier refuses the connection for good.
+  /// time, or fails if pier refuses the connection for good, with an
+  /// [UpgradeRequiredException] if the gateway finds the app too old.
   Future<void> open() {
     if (_state is Connected) return Future.value();
     final done = Completer<void>();
@@ -200,6 +241,8 @@ class PierConnection {
     sub = states.listen((s) {
       if (s is Connected) {
         done.complete();
+      } else if (s is Outdated) {
+        done.completeError(s.error);
       } else if (s is Stopped) {
         done.completeError(DisconnectedException(s.reason));
       } else if (s is Idle) {
@@ -211,9 +254,10 @@ class PierConnection {
     });
     if (!_running) {
       _running = true;
+      _asked = false;
       unawaited(_run());
     } else {
-      _wake?.complete();
+      reconnectNow();
     }
     return done.future;
   }
@@ -328,6 +372,7 @@ class PierConnection {
       } on Object catch (e) {
         error = e;
       }
+      final wasConnected = _state is Connected;
       _stopTimers();
       final t = _transport;
       _transport = null;
@@ -343,11 +388,29 @@ class PierConnection {
         _setState(Stopped(reason, text));
         return;
       }
-      if (_state is Connected) attempt = 0;
+      if (wasConnected) attempt = 0;
       attempt++;
-      final delay = reason == CloseReason.reconnect
+      var delay = reason == CloseReason.reconnect
           ? Duration(milliseconds: _random.nextInt(1000))
           : backoff.delay(attempt, _random);
+      final refused = error;
+      if (refused is HandshakeRefused && const {null, 426, 429, 503}.contains(refused.status)) {
+        try {
+          await _askGateway();
+        } on SailException catch (e) {
+          error = e;
+        }
+        if (!_running) break;
+      }
+      // Of the gateway, or of ward behind it when the token was refreshed.
+      if (error is UpgradeRequiredException) {
+        _running = false;
+        _setState(Outdated(error));
+        return;
+      }
+      if (error is SailException) {
+        if (error.retryAfter case final wait? when wait > delay) delay = wait;
+      }
       _wake = Completer<void>();
       _setState(Waiting(delay, attempt, reason: reason, error: error));
       await Future.any([Future<void>.delayed(delay), _wake!.future]);
@@ -355,11 +418,47 @@ class PierConnection {
     }
   }
 
+  /// Asks the gateway with an ordinary request what a WebSocket handshake
+  /// cannot tell: whether the app is too old, or too eager. Throws what the
+  /// gateway says; no answer, or one of pier's own, says nothing.
+  Future<void> _askGateway() async {
+    final info = client;
+    if (info == null || (!uri.isScheme('ws') && !uri.isScheme('wss'))) return;
+    final own = _http == null ? http.Client() : null;
+    final gateway = ServiceHttp(
+      baseUrl: uri.replace(scheme: uri.isScheme('ws') ? 'http' : 'https'),
+      client: (_http ?? own)!,
+      info: info,
+      upgrades: upgrades,
+    );
+    final http.Response res;
+    try {
+      res = await gateway.send('GET', '').timeout(requestTimeout);
+    } on Exception {
+      return; // Offline, or a page that may not read the answer.
+    } finally {
+      own?.close();
+    }
+    if (res.statusCode == 426 || res.statusCode == 429 || res.statusCode == 503) {
+      try {
+        gateway.decode(res);
+      } on SailException catch (e) {
+        // pier itself answers 426 to a request that is no handshake.
+        if (res.statusCode != 426 || e is UpgradeRequiredException) rethrow;
+      }
+    }
+  }
+
   /// Runs one connection to its end and returns pier's close reason, if it
   /// sent one.
   Future<(CloseReason?, String)> _session() async {
     final token = await _token();
-    final t = await _connector(uri);
+    final websocket = uri.isScheme('ws') || uri.isScheme('wss');
+    final t = await _connector(websocket ? client?.handshake(uri) ?? uri : uri);
+    if (!_running) {
+      unawaited(t.close().catchError((Object _) {}));
+      throw const DisconnectedException();
+    }
     _transport = t;
     final frames = StreamIterator(t.frames);
     try {
@@ -374,6 +473,11 @@ class PierConnection {
       }
       final welcome = Welcome.parse(first.payload);
       _setState(Connected(welcome));
+      if (!_asked) {
+        // An admitted handshake does not tell of an available update.
+        _asked = true;
+        unawaited(_askGateway().catchError((Object _) {}));
+      }
       _startPinger(t, welcome.idleTimeout);
       _scheduleRefresh(token.expires);
       if (_background) {

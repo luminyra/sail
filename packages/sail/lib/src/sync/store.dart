@@ -1,4 +1,5 @@
 import 'package:fixnum/fixnum.dart';
+import 'package:protobuf/well_known_types/google/protobuf/timestamp.pb.dart';
 
 import '../proto/lark/chat/v1/chat.pb.dart';
 import '../proto/lark/chat/v1/resources.pb.dart';
@@ -56,11 +57,21 @@ abstract interface class Store {
   /// attribute filter, for lists that work offline.
   Future<List<Conversation>> conversationsWithAttribute(String key, String value);
 
+  /// Returns the user's list as an app shows it: the pinned conversations
+  /// first, the most recently pinned before the others, then the rest, the
+  /// most recently updated first, as [compareChatList] orders them. Hidden
+  /// ones are left out unless [includeHidden] is set.
+  Future<List<Conversation>> chatList({bool includeHidden = false});
+
   /// Removes a conversation with its messages.
   Future<void> deleteConversation(Int64 id);
 
   /// Adds or replaces messages, by conversation and seq.
   Future<void> putMessages(List<Message> messages);
+
+  /// Removes the messages of a conversation up to [throughSeq], as when the
+  /// user cleared their history.
+  Future<void> deleteMessages(Int64 conversationId, Int64 throughSeq);
 
   /// Returns a message, or null.
   Future<Message?> message(Int64 conversationId, Int64 seq);
@@ -87,4 +98,26 @@ abstract interface class Store {
 
   /// Forgets everything, as after a sign-out.
   Future<void> clear();
+}
+
+/// Orders conversations the most recently updated first, then by ID.
+int compareConversations(Conversation a, Conversation b) {
+  final t = compareTimestamps(b.updateTime, a.updateTime);
+  return t != 0 ? t : b.conversationId.compareTo(a.conversationId);
+}
+
+/// Orders a user's list as lark's PINNED_FIRST does: the pinned
+/// conversations, the most recently pinned first, then the others by
+/// [compareConversations].
+int compareChatList(Conversation a, Conversation b) {
+  final pa = a.membership.hasPinTime(), pb = b.membership.hasPinTime();
+  if (pa != pb) return pa ? -1 : 1;
+  final t = pa ? compareTimestamps(b.membership.pinTime, a.membership.pinTime) : 0;
+  return t != 0 ? t : compareConversations(a, b);
+}
+
+/// Orders timestamps, the earlier first.
+int compareTimestamps(Timestamp a, Timestamp b) {
+  final s = a.seconds.compareTo(b.seconds);
+  return s != 0 ? s : a.nanos.compareTo(b.nanos);
 }

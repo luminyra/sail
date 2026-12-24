@@ -1,3 +1,16 @@
+## Unreleased
+
+- `SailConfig.gateway`: every service behind one gateway, by prefix. All clients keep the path of their address.
+- `SailException.kind`, `domain`, `metadata` and `retryAfter`; `Retry-After` is honoured.
+- `SailConfig.client` and `Sail.upgrades`: "upgrade required" and "upgrade recommended" from a quay with client policies, which is not released yet.
+- `AccountClient`, `BellClient` and `MastClient`; passkey sign-in; `Session.switchOrganization`.
+- lark's search, reactions, pins, silence, cleared history, and, with a lark that is not released yet, `markUnread`, `unhideConversation` and `clientGroupId`; `SyncEngine` keeps their state in step.
+- till's credit packs, refunds, and Alipay's and WeChat Pay's flows.
+- `CrateClient`: uploads of any size in parts, with progress, canceling and retries, and downloads; `MurmurClient`: posts, reactions, comments and following. Neither service is released yet.
+- till's App Store purchases, with a till that is not released yet: `getAppStoreAccount`, `submitAppStoreTransaction`.
+- Fixed: native sessions refresh, sync survives conversations that go away, and rate-limited messages are sent again.
+- **Breaking** for stores of your own: `Store.chatList` and `Store.deleteMessages`. `SailConfig.pier` and `lark` are nullable.
+
 ## 0.4.0
 
 - Conversation attributes: kept in the store, replaced by `ATTRIBUTES_CHANGED` messages, filtered by `listConversations(attributeKey:, attributeValue:)` and `Store.conversationsWithAttribute`.

@@ -105,11 +105,30 @@ class Session {
   /// Refreshes the tokens now. Concurrent callers share one refresh.
   Future<Tokens> refresh() => _refreshing ??= _refresh().whenComplete(() => _refreshing = null);
 
-  Future<Tokens> _refresh() async {
+  /// Switches the session to an organization the user belongs to, whose ID
+  /// and roles the next access tokens carry, or out of any with an empty
+  /// [organizationId]. `AccountClient.listOrganizations` has them. Fails with
+  /// `NOT_A_MEMBER`, and the session goes on as it was.
+  ///
+  /// A connection to pier keeps the identity it was opened with until its
+  /// next refresh: call `PierConnection.refreshToken` to make that now.
+  Future<Tokens> switchOrganization(String organizationId) async {
+    // One refresh at a time: each refresh token works once.
+    while (_refreshing != null) {
+      try {
+        await _refreshing;
+      } on Object {
+        // Its caller hears of it; this one finds out below.
+      }
+    }
+    return _refreshing = _refresh(organizationId).whenComplete(() => _refreshing = null);
+  }
+
+  Future<Tokens> _refresh([String? organizationId]) async {
     final t = _tokens;
     if (t == null) throw const SailException('UNAUTHENTICATED', 'Not signed in.');
     try {
-      final next = await ward.refresh(t.refreshToken);
+      final next = await ward.refresh(t.refreshToken, organizationId: organizationId);
       await start(next);
       return next;
     } on SailException catch (e) {

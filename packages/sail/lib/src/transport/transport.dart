@@ -19,6 +19,24 @@ abstract interface class Transport {
   Future<void> close();
 }
 
+/// Thrown by a [Connector] when a WebSocket handshake was not accepted, by
+/// pier or by a gateway in front of it.
+class HandshakeRefused implements Exception {
+  /// Creates the exception.
+  const HandshakeRefused(this.uri, [this.status]);
+
+  /// The address.
+  final Uri uri;
+
+  /// The HTTP status of the answer. Null in a browser, which tells pages
+  /// neither the status nor whether there was an answer at all.
+  final int? status;
+
+  @override
+  String toString() =>
+      'HandshakeRefused(${uri.replace(query: '')}${status == null ? '' : ', HTTP $status'})';
+}
+
 /// Opens a [Transport] to [uri].
 typedef Connector = Future<Transport> Function(Uri uri);
 

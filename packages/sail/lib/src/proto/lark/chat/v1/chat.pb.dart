@@ -433,6 +433,374 @@ class PullMessagesResponse extends $pb.GeneratedMessage {
   void clearHasMore() => $_clearField(3);
 }
 
+class SearchMessagesRequest extends $pb.GeneratedMessage {
+  factory SearchMessagesRequest({
+    $core.String? query,
+    $fixnum.Int64? conversationId,
+    $core.String? senderId,
+    $core.Iterable<$0.MessageKind>? kinds,
+    $1.Timestamp? startTime,
+    $1.Timestamp? endTime,
+    $core.int? pageSize,
+    $core.String? pageToken,
+  }) {
+    final result = SearchMessagesRequest._();
+    if (query != null) result.query = query;
+    if (conversationId != null) result.conversationId = conversationId;
+    if (senderId != null) result.senderId = senderId;
+    if (kinds != null) result.kinds.addAll(kinds);
+    if (startTime != null) result.startTime = startTime;
+    if (endTime != null) result.endTime = endTime;
+    if (pageSize != null) result.pageSize = pageSize;
+    if (pageToken != null) result.pageToken = pageToken;
+    return result;
+  }
+
+  SearchMessagesRequest._();
+
+  factory SearchMessagesRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SearchMessagesRequest()..mergeFromBuffer(data, registry);
+  factory SearchMessagesRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SearchMessagesRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SearchMessagesRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: SearchMessagesRequest.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'query')
+    ..aInt64(2, _omitFieldNames ? '' : 'conversationId')
+    ..aOS(3, _omitFieldNames ? '' : 'senderId')
+    ..pc<$0.MessageKind>(4, _omitFieldNames ? '' : 'kinds', $pb.PbFieldType.KE,
+        valueOf: $0.MessageKind.valueOf,
+        enumValues: $0.MessageKind.values,
+        defaultEnumValue: $0.MessageKind.MESSAGE_KIND_UNSPECIFIED)
+    ..aOM<$1.Timestamp>(5, _omitFieldNames ? '' : 'startTime',
+        subBuilder: $1.Timestamp.$_createMessage)
+    ..aOM<$1.Timestamp>(6, _omitFieldNames ? '' : 'endTime',
+        subBuilder: $1.Timestamp.$_createMessage)
+    ..aI(7, _omitFieldNames ? '' : 'pageSize')
+    ..aOS(8, _omitFieldNames ? '' : 'pageToken')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SearchMessagesRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SearchMessagesRequest copyWith(void Function(SearchMessagesRequest) updates) =>
+      super.copyWith((message) => updates(message as SearchMessagesRequest))
+          as SearchMessagesRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SearchMessagesRequest() / SearchMessagesRequest.new instead')
+  static SearchMessagesRequest create() => SearchMessagesRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SearchMessagesRequest._();
+  @$core.override
+  SearchMessagesRequest createEmptyInstance() => SearchMessagesRequest._();
+  @$core.pragma('dart2js:noInline')
+  static SearchMessagesRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SearchMessagesRequest>(
+          SearchMessagesRequest.$_createMessage);
+  static SearchMessagesRequest? _defaultInstance;
+
+  /// The words to find, at most 200 characters. A message matches when its
+  /// text, caption, file name and fallback text together have every word, in
+  /// any order. A run of Chinese, Japanese or Korean
+  /// characters must appear as it is written. Case, accents, full-width
+  /// forms and English plurals make no difference; everything but letters
+  /// and digits separates words.
+  @$pb.TagNumber(1)
+  $core.String get query => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set query($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasQuery() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearQuery() => $_clearField(1);
+
+  /// Search this conversation alone, or, with 0, all of the caller's.
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get conversationId => $_getI64(1);
+  @$pb.TagNumber(2)
+  set conversationId($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasConversationId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearConversationId() => $_clearField(2);
+
+  /// Find only the messages of this sender.
+  @$pb.TagNumber(3)
+  $core.String get senderId => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set senderId($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasSenderId() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearSenderId() => $_clearField(3);
+
+  /// Find only messages of these kinds, TEXT to CUSTOM; empty finds all of
+  /// them.
+  @$pb.TagNumber(4)
+  $pb.PbList<$0.MessageKind> get kinds => $_getList(3);
+
+  /// Find only messages sent at or after start_time and before end_time.
+  @$pb.TagNumber(5)
+  $1.Timestamp get startTime => $_getN(4);
+  @$pb.TagNumber(5)
+  set startTime($1.Timestamp value) => $_setField(5, value);
+  @$pb.TagNumber(5)
+  $core.bool hasStartTime() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearStartTime() => $_clearField(5);
+  @$pb.TagNumber(5)
+  $1.Timestamp ensureStartTime() => $_ensure(4);
+
+  @$pb.TagNumber(6)
+  $1.Timestamp get endTime => $_getN(5);
+  @$pb.TagNumber(6)
+  set endTime($1.Timestamp value) => $_setField(6, value);
+  @$pb.TagNumber(6)
+  $core.bool hasEndTime() => $_has(5);
+  @$pb.TagNumber(6)
+  void clearEndTime() => $_clearField(6);
+  @$pb.TagNumber(6)
+  $1.Timestamp ensureEndTime() => $_ensure(5);
+
+  /// At most 50; 0 means 20.
+  @$pb.TagNumber(7)
+  $core.int get pageSize => $_getIZ(6);
+  @$pb.TagNumber(7)
+  set pageSize($core.int value) => $_setSignedInt32(6, value);
+  @$pb.TagNumber(7)
+  $core.bool hasPageSize() => $_has(6);
+  @$pb.TagNumber(7)
+  void clearPageSize() => $_clearField(7);
+
+  /// From the previous page. Page tokens hold no query: pass the same
+  /// request with each.
+  @$pb.TagNumber(8)
+  $core.String get pageToken => $_getSZ(7);
+  @$pb.TagNumber(8)
+  set pageToken($core.String value) => $_setString(7, value);
+  @$pb.TagNumber(8)
+  $core.bool hasPageToken() => $_has(7);
+  @$pb.TagNumber(8)
+  void clearPageToken() => $_clearField(8);
+}
+
+class SearchMessagesResponse extends $pb.GeneratedMessage {
+  factory SearchMessagesResponse({
+    $core.Iterable<SearchHit>? hits,
+    $core.String? nextPageToken,
+  }) {
+    final result = SearchMessagesResponse._();
+    if (hits != null) result.hits.addAll(hits);
+    if (nextPageToken != null) result.nextPageToken = nextPageToken;
+    return result;
+  }
+
+  SearchMessagesResponse._();
+
+  factory SearchMessagesResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SearchMessagesResponse()..mergeFromBuffer(data, registry);
+  factory SearchMessagesResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SearchMessagesResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'SearchMessagesResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: SearchMessagesResponse.$_createMessage)
+    ..pPM<SearchHit>(1, _omitFieldNames ? '' : 'hits', subBuilder: SearchHit.$_createMessage)
+    ..aOS(2, _omitFieldNames ? '' : 'nextPageToken')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SearchMessagesResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SearchMessagesResponse copyWith(void Function(SearchMessagesResponse) updates) =>
+      super.copyWith((message) => updates(message as SearchMessagesResponse))
+          as SearchMessagesResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SearchMessagesResponse() / SearchMessagesResponse.new instead')
+  static SearchMessagesResponse create() => SearchMessagesResponse._();
+  static $pb.GeneratedMessage $_createMessage() => SearchMessagesResponse._();
+  @$core.override
+  SearchMessagesResponse createEmptyInstance() => SearchMessagesResponse._();
+  @$core.pragma('dart2js:noInline')
+  static SearchMessagesResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SearchMessagesResponse>(
+          SearchMessagesResponse.$_createMessage);
+  static SearchMessagesResponse? _defaultInstance;
+
+  /// The newest first, by message_id.
+  @$pb.TagNumber(1)
+  $pb.PbList<SearchHit> get hits => $_getList(0);
+
+  @$pb.TagNumber(2)
+  $core.String get nextPageToken => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set nextPageToken($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasNextPageToken() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearNextPageToken() => $_clearField(2);
+}
+
+/// SearchHit is a message that matches, as it reads now, edits included.
+class SearchHit extends $pb.GeneratedMessage {
+  factory SearchHit({
+    $0.Message? message,
+    $core.Iterable<Highlight>? highlights,
+  }) {
+    final result = SearchHit._();
+    if (message != null) result.message = message;
+    if (highlights != null) result.highlights.addAll(highlights);
+    return result;
+  }
+
+  SearchHit._();
+
+  factory SearchHit.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SearchHit()..mergeFromBuffer(data, registry);
+  factory SearchHit.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SearchHit()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'SearchHit',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: SearchHit.$_createMessage)
+    ..aOM<$0.Message>(1, _omitFieldNames ? '' : 'message', subBuilder: $0.Message.$_createMessage)
+    ..pPM<Highlight>(2, _omitFieldNames ? '' : 'highlights', subBuilder: Highlight.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SearchHit clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SearchHit copyWith(void Function(SearchHit) updates) =>
+      super.copyWith((message) => updates(message as SearchHit)) as SearchHit;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SearchHit() / SearchHit.new instead')
+  static SearchHit create() => SearchHit._();
+  static $pb.GeneratedMessage $_createMessage() => SearchHit._();
+  @$core.override
+  SearchHit createEmptyInstance() => SearchHit._();
+  @$core.pragma('dart2js:noInline')
+  static SearchHit getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<SearchHit>(SearchHit.$_createMessage);
+  static SearchHit? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $0.Message get message => $_getN(0);
+  @$pb.TagNumber(1)
+  set message($0.Message value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasMessage() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearMessage() => $_clearField(1);
+  @$pb.TagNumber(1)
+  $0.Message ensureMessage() => $_ensure(0);
+
+  /// Where the words are, in the order of the fields and of their text, not
+  /// overlapping.
+  @$pb.TagNumber(2)
+  $pb.PbList<Highlight> get highlights => $_getList(1);
+}
+
+/// Highlight is a matched range of a field: from start, inclusive, to end,
+/// exclusive, in UTF-16 code units, which strings of Dart, JavaScript, Java
+/// and Kotlin are indexed by.
+class Highlight extends $pb.GeneratedMessage {
+  factory Highlight({
+    SearchField? field_1,
+    $core.int? start,
+    $core.int? end,
+  }) {
+    final result = Highlight._();
+    if (field_1 != null) result.field_1 = field_1;
+    if (start != null) result.start = start;
+    if (end != null) result.end = end;
+    return result;
+  }
+
+  Highlight._();
+
+  factory Highlight.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Highlight()..mergeFromBuffer(data, registry);
+  factory Highlight.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Highlight()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'Highlight',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: Highlight.$_createMessage)
+    ..aE<SearchField>(1, _omitFieldNames ? '' : 'field', enumValues: SearchField.values)
+    ..aI(2, _omitFieldNames ? '' : 'start')
+    ..aI(3, _omitFieldNames ? '' : 'end')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Highlight clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Highlight copyWith(void Function(Highlight) updates) =>
+      super.copyWith((message) => updates(message as Highlight)) as Highlight;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Highlight() / Highlight.new instead')
+  static Highlight create() => Highlight._();
+  static $pb.GeneratedMessage $_createMessage() => Highlight._();
+  @$core.override
+  Highlight createEmptyInstance() => Highlight._();
+  @$core.pragma('dart2js:noInline')
+  static Highlight getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Highlight>(Highlight.$_createMessage);
+  static Highlight? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  SearchField get field_1 => $_getN(0);
+  @$pb.TagNumber(1)
+  set field_1(SearchField value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasField_1() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearField_1() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get start => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set start($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasStart() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearStart() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.int get end => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set end($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasEnd() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearEnd() => $_clearField(3);
+}
+
 class MarkReadRequest extends $pb.GeneratedMessage {
   factory MarkReadRequest({
     $fixnum.Int64? conversationId,
@@ -564,6 +932,98 @@ class MarkReadResponse extends $pb.GeneratedMessage {
   $core.bool hasUnreadCount() => $_has(1);
   @$pb.TagNumber(2)
   void clearUnreadCount() => $_clearField(2);
+}
+
+class MarkUnreadRequest extends $pb.GeneratedMessage {
+  factory MarkUnreadRequest({
+    $fixnum.Int64? conversationId,
+  }) {
+    final result = MarkUnreadRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    return result;
+  }
+
+  MarkUnreadRequest._();
+
+  factory MarkUnreadRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MarkUnreadRequest()..mergeFromBuffer(data, registry);
+  factory MarkUnreadRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MarkUnreadRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'MarkUnreadRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: MarkUnreadRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MarkUnreadRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MarkUnreadRequest copyWith(void Function(MarkUnreadRequest) updates) =>
+      super.copyWith((message) => updates(message as MarkUnreadRequest)) as MarkUnreadRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use MarkUnreadRequest() / MarkUnreadRequest.new instead')
+  static MarkUnreadRequest create() => MarkUnreadRequest._();
+  static $pb.GeneratedMessage $_createMessage() => MarkUnreadRequest._();
+  @$core.override
+  MarkUnreadRequest createEmptyInstance() => MarkUnreadRequest._();
+  @$core.pragma('dart2js:noInline')
+  static MarkUnreadRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<MarkUnreadRequest>(MarkUnreadRequest.$_createMessage);
+  static MarkUnreadRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+}
+
+class MarkUnreadResponse extends $pb.GeneratedMessage {
+  factory MarkUnreadResponse() => MarkUnreadResponse._();
+
+  MarkUnreadResponse._();
+
+  factory MarkUnreadResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MarkUnreadResponse()..mergeFromBuffer(data, registry);
+  factory MarkUnreadResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      MarkUnreadResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'MarkUnreadResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: MarkUnreadResponse.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MarkUnreadResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  MarkUnreadResponse copyWith(void Function(MarkUnreadResponse) updates) =>
+      super.copyWith((message) => updates(message as MarkUnreadResponse)) as MarkUnreadResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use MarkUnreadResponse() / MarkUnreadResponse.new instead')
+  static MarkUnreadResponse create() => MarkUnreadResponse._();
+  static $pb.GeneratedMessage $_createMessage() => MarkUnreadResponse._();
+  @$core.override
+  MarkUnreadResponse createEmptyInstance() => MarkUnreadResponse._();
+  @$core.pragma('dart2js:noInline')
+  static MarkUnreadResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<MarkUnreadResponse>(MarkUnreadResponse.$_createMessage);
+  static MarkUnreadResponse? _defaultInstance;
 }
 
 class ClearHistoryRequest extends $pb.GeneratedMessage {
@@ -1250,6 +1710,468 @@ class EditMessageResponse extends $pb.GeneratedMessage {
   $0.Message ensureEvent() => $_ensure(0);
 }
 
+class AddReactionRequest extends $pb.GeneratedMessage {
+  factory AddReactionRequest({
+    $fixnum.Int64? conversationId,
+    $fixnum.Int64? seq,
+    $core.String? emoji,
+  }) {
+    final result = AddReactionRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (seq != null) result.seq = seq;
+    if (emoji != null) result.emoji = emoji;
+    return result;
+  }
+
+  AddReactionRequest._();
+
+  factory AddReactionRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AddReactionRequest()..mergeFromBuffer(data, registry);
+  factory AddReactionRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AddReactionRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'AddReactionRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: AddReactionRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aInt64(2, _omitFieldNames ? '' : 'seq')
+    ..aOS(3, _omitFieldNames ? '' : 'emoji')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AddReactionRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AddReactionRequest copyWith(void Function(AddReactionRequest) updates) =>
+      super.copyWith((message) => updates(message as AddReactionRequest)) as AddReactionRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use AddReactionRequest() / AddReactionRequest.new instead')
+  static AddReactionRequest create() => AddReactionRequest._();
+  static $pb.GeneratedMessage $_createMessage() => AddReactionRequest._();
+  @$core.override
+  AddReactionRequest createEmptyInstance() => AddReactionRequest._();
+  @$core.pragma('dart2js:noInline')
+  static AddReactionRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<AddReactionRequest>(AddReactionRequest.$_createMessage);
+  static AddReactionRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  /// The message, which the caller can read and nobody recalled.
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get seq => $_getI64(1);
+  @$pb.TagNumber(2)
+  set seq($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSeq() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearSeq() => $_clearField(2);
+
+  /// One emoji, with or without its variation selectors.
+  @$pb.TagNumber(3)
+  $core.String get emoji => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set emoji($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasEmoji() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearEmoji() => $_clearField(3);
+}
+
+class AddReactionResponse extends $pb.GeneratedMessage {
+  factory AddReactionResponse({
+    $0.Message? event,
+    $core.Iterable<$0.ReactionCount>? reactions,
+  }) {
+    final result = AddReactionResponse._();
+    if (event != null) result.event = event;
+    if (reactions != null) result.reactions.addAll(reactions);
+    return result;
+  }
+
+  AddReactionResponse._();
+
+  factory AddReactionResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AddReactionResponse()..mergeFromBuffer(data, registry);
+  factory AddReactionResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      AddReactionResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'AddReactionResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: AddReactionResponse.$_createMessage)
+    ..aOM<$0.Message>(1, _omitFieldNames ? '' : 'event', subBuilder: $0.Message.$_createMessage)
+    ..pPM<$0.ReactionCount>(2, _omitFieldNames ? '' : 'reactions',
+        subBuilder: $0.ReactionCount.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AddReactionResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  AddReactionResponse copyWith(void Function(AddReactionResponse) updates) =>
+      super.copyWith((message) => updates(message as AddReactionResponse)) as AddReactionResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use AddReactionResponse() / AddReactionResponse.new instead')
+  static AddReactionResponse create() => AddReactionResponse._();
+  static $pb.GeneratedMessage $_createMessage() => AddReactionResponse._();
+  @$core.override
+  AddReactionResponse createEmptyInstance() => AddReactionResponse._();
+  @$core.pragma('dart2js:noInline')
+  static AddReactionResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<AddReactionResponse>(AddReactionResponse.$_createMessage);
+  static AddReactionResponse? _defaultInstance;
+
+  /// The REACTION event; absent when the caller's emoji was there already.
+  @$pb.TagNumber(1)
+  $0.Message get event => $_getN(0);
+  @$pb.TagNumber(1)
+  set event($0.Message value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasEvent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearEvent() => $_clearField(1);
+  @$pb.TagNumber(1)
+  $0.Message ensureEvent() => $_ensure(0);
+
+  /// The message's reactions now.
+  @$pb.TagNumber(2)
+  $pb.PbList<$0.ReactionCount> get reactions => $_getList(1);
+}
+
+class RemoveReactionRequest extends $pb.GeneratedMessage {
+  factory RemoveReactionRequest({
+    $fixnum.Int64? conversationId,
+    $fixnum.Int64? seq,
+    $core.String? emoji,
+  }) {
+    final result = RemoveReactionRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (seq != null) result.seq = seq;
+    if (emoji != null) result.emoji = emoji;
+    return result;
+  }
+
+  RemoveReactionRequest._();
+
+  factory RemoveReactionRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RemoveReactionRequest()..mergeFromBuffer(data, registry);
+  factory RemoveReactionRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RemoveReactionRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'RemoveReactionRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: RemoveReactionRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aInt64(2, _omitFieldNames ? '' : 'seq')
+    ..aOS(3, _omitFieldNames ? '' : 'emoji')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RemoveReactionRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RemoveReactionRequest copyWith(void Function(RemoveReactionRequest) updates) =>
+      super.copyWith((message) => updates(message as RemoveReactionRequest))
+          as RemoveReactionRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use RemoveReactionRequest() / RemoveReactionRequest.new instead')
+  static RemoveReactionRequest create() => RemoveReactionRequest._();
+  static $pb.GeneratedMessage $_createMessage() => RemoveReactionRequest._();
+  @$core.override
+  RemoveReactionRequest createEmptyInstance() => RemoveReactionRequest._();
+  @$core.pragma('dart2js:noInline')
+  static RemoveReactionRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<RemoveReactionRequest>(
+          RemoveReactionRequest.$_createMessage);
+  static RemoveReactionRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get seq => $_getI64(1);
+  @$pb.TagNumber(2)
+  set seq($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSeq() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearSeq() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $core.String get emoji => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set emoji($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasEmoji() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearEmoji() => $_clearField(3);
+}
+
+class RemoveReactionResponse extends $pb.GeneratedMessage {
+  factory RemoveReactionResponse({
+    $0.Message? event,
+    $core.Iterable<$0.ReactionCount>? reactions,
+  }) {
+    final result = RemoveReactionResponse._();
+    if (event != null) result.event = event;
+    if (reactions != null) result.reactions.addAll(reactions);
+    return result;
+  }
+
+  RemoveReactionResponse._();
+
+  factory RemoveReactionResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RemoveReactionResponse()..mergeFromBuffer(data, registry);
+  factory RemoveReactionResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      RemoveReactionResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'RemoveReactionResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: RemoveReactionResponse.$_createMessage)
+    ..aOM<$0.Message>(1, _omitFieldNames ? '' : 'event', subBuilder: $0.Message.$_createMessage)
+    ..pPM<$0.ReactionCount>(2, _omitFieldNames ? '' : 'reactions',
+        subBuilder: $0.ReactionCount.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RemoveReactionResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  RemoveReactionResponse copyWith(void Function(RemoveReactionResponse) updates) =>
+      super.copyWith((message) => updates(message as RemoveReactionResponse))
+          as RemoveReactionResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use RemoveReactionResponse() / RemoveReactionResponse.new instead')
+  static RemoveReactionResponse create() => RemoveReactionResponse._();
+  static $pb.GeneratedMessage $_createMessage() => RemoveReactionResponse._();
+  @$core.override
+  RemoveReactionResponse createEmptyInstance() => RemoveReactionResponse._();
+  @$core.pragma('dart2js:noInline')
+  static RemoveReactionResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<RemoveReactionResponse>(
+          RemoveReactionResponse.$_createMessage);
+  static RemoveReactionResponse? _defaultInstance;
+
+  /// The REACTION event; absent when the caller's emoji was not there.
+  @$pb.TagNumber(1)
+  $0.Message get event => $_getN(0);
+  @$pb.TagNumber(1)
+  set event($0.Message value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasEvent() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearEvent() => $_clearField(1);
+  @$pb.TagNumber(1)
+  $0.Message ensureEvent() => $_ensure(0);
+
+  /// The message's reactions now.
+  @$pb.TagNumber(2)
+  $pb.PbList<$0.ReactionCount> get reactions => $_getList(1);
+}
+
+class ListReactionsRequest extends $pb.GeneratedMessage {
+  factory ListReactionsRequest({
+    $fixnum.Int64? conversationId,
+    $fixnum.Int64? seq,
+    $core.String? emoji,
+    $core.int? pageSize,
+    $core.String? pageToken,
+  }) {
+    final result = ListReactionsRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (seq != null) result.seq = seq;
+    if (emoji != null) result.emoji = emoji;
+    if (pageSize != null) result.pageSize = pageSize;
+    if (pageToken != null) result.pageToken = pageToken;
+    return result;
+  }
+
+  ListReactionsRequest._();
+
+  factory ListReactionsRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListReactionsRequest()..mergeFromBuffer(data, registry);
+  factory ListReactionsRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListReactionsRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ListReactionsRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: ListReactionsRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aInt64(2, _omitFieldNames ? '' : 'seq')
+    ..aOS(3, _omitFieldNames ? '' : 'emoji')
+    ..aI(4, _omitFieldNames ? '' : 'pageSize')
+    ..aOS(5, _omitFieldNames ? '' : 'pageToken')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListReactionsRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListReactionsRequest copyWith(void Function(ListReactionsRequest) updates) =>
+      super.copyWith((message) => updates(message as ListReactionsRequest)) as ListReactionsRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ListReactionsRequest() / ListReactionsRequest.new instead')
+  static ListReactionsRequest create() => ListReactionsRequest._();
+  static $pb.GeneratedMessage $_createMessage() => ListReactionsRequest._();
+  @$core.override
+  ListReactionsRequest createEmptyInstance() => ListReactionsRequest._();
+  @$core.pragma('dart2js:noInline')
+  static ListReactionsRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ListReactionsRequest>(ListReactionsRequest.$_createMessage);
+  static ListReactionsRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get seq => $_getI64(1);
+  @$pb.TagNumber(2)
+  set seq($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasSeq() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearSeq() => $_clearField(2);
+
+  /// List this emoji alone; empty lists all of them.
+  @$pb.TagNumber(3)
+  $core.String get emoji => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set emoji($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasEmoji() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearEmoji() => $_clearField(3);
+
+  /// At most 200; 0 means 50.
+  @$pb.TagNumber(4)
+  $core.int get pageSize => $_getIZ(3);
+  @$pb.TagNumber(4)
+  set pageSize($core.int value) => $_setSignedInt32(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasPageSize() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearPageSize() => $_clearField(4);
+
+  @$pb.TagNumber(5)
+  $core.String get pageToken => $_getSZ(4);
+  @$pb.TagNumber(5)
+  set pageToken($core.String value) => $_setString(4, value);
+  @$pb.TagNumber(5)
+  $core.bool hasPageToken() => $_has(4);
+  @$pb.TagNumber(5)
+  void clearPageToken() => $_clearField(5);
+}
+
+class ListReactionsResponse extends $pb.GeneratedMessage {
+  factory ListReactionsResponse({
+    $core.Iterable<$0.Reaction>? reactions,
+    $core.String? nextPageToken,
+  }) {
+    final result = ListReactionsResponse._();
+    if (reactions != null) result.reactions.addAll(reactions);
+    if (nextPageToken != null) result.nextPageToken = nextPageToken;
+    return result;
+  }
+
+  ListReactionsResponse._();
+
+  factory ListReactionsResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListReactionsResponse()..mergeFromBuffer(data, registry);
+  factory ListReactionsResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ListReactionsResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ListReactionsResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: ListReactionsResponse.$_createMessage)
+    ..pPM<$0.Reaction>(1, _omitFieldNames ? '' : 'reactions',
+        subBuilder: $0.Reaction.$_createMessage)
+    ..aOS(2, _omitFieldNames ? '' : 'nextPageToken')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListReactionsResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ListReactionsResponse copyWith(void Function(ListReactionsResponse) updates) =>
+      super.copyWith((message) => updates(message as ListReactionsResponse))
+          as ListReactionsResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ListReactionsResponse() / ListReactionsResponse.new instead')
+  static ListReactionsResponse create() => ListReactionsResponse._();
+  static $pb.GeneratedMessage $_createMessage() => ListReactionsResponse._();
+  @$core.override
+  ListReactionsResponse createEmptyInstance() => ListReactionsResponse._();
+  @$core.pragma('dart2js:noInline')
+  static ListReactionsResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ListReactionsResponse>(
+          ListReactionsResponse.$_createMessage);
+  static ListReactionsResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $pb.PbList<$0.Reaction> get reactions => $_getList(0);
+
+  @$pb.TagNumber(2)
+  $core.String get nextPageToken => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set nextPageToken($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasNextPageToken() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearNextPageToken() => $_clearField(2);
+}
+
 class CreateDirectConversationRequest extends $pb.GeneratedMessage {
   factory CreateDirectConversationRequest({
     $core.String? peerId,
@@ -1314,11 +2236,13 @@ class CreateGroupRequest extends $pb.GeneratedMessage {
     $core.String? name,
     $core.String? avatarKey,
     $core.Iterable<$core.String>? memberIds,
+    $core.String? clientGroupId,
   }) {
     final result = CreateGroupRequest._();
     if (name != null) result.name = name;
     if (avatarKey != null) result.avatarKey = avatarKey;
     if (memberIds != null) result.memberIds.addAll(memberIds);
+    if (clientGroupId != null) result.clientGroupId = clientGroupId;
     return result;
   }
 
@@ -1337,6 +2261,7 @@ class CreateGroupRequest extends $pb.GeneratedMessage {
     ..aOS(1, _omitFieldNames ? '' : 'name')
     ..aOS(2, _omitFieldNames ? '' : 'avatarKey')
     ..pPS(3, _omitFieldNames ? '' : 'memberIds')
+    ..aOS(4, _omitFieldNames ? '' : 'clientGroupId')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1380,6 +2305,21 @@ class CreateGroupRequest extends $pb.GeneratedMessage {
   /// The other members; the caller is the owner.
   @$pb.TagNumber(3)
   $pb.PbList<$core.String> get memberIds => $_getList(2);
+
+  /// The caller's ID of the group, such as a UUID, at most 64 characters,
+  /// which makes creating it idempotent: while the group exists, creating
+  /// with the same ID returns it as it is now, whatever the other fields
+  /// say. If the caller left it, that fails with LARK_NOT_MEMBER, and once
+  /// it is disbanded with LARK_GROUP_DISBANDED, for
+  /// groups.client_id_retention. Empty makes a new group each time.
+  @$pb.TagNumber(4)
+  $core.String get clientGroupId => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set clientGroupId($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasClientGroupId() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearClientGroupId() => $_clearField(4);
 }
 
 class GetConversationRequest extends $pb.GeneratedMessage {
@@ -1906,6 +2846,104 @@ class HideConversationResponse extends $pb.GeneratedMessage {
       _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<HideConversationResponse>(
           HideConversationResponse.$_createMessage);
   static HideConversationResponse? _defaultInstance;
+}
+
+class UnhideConversationRequest extends $pb.GeneratedMessage {
+  factory UnhideConversationRequest({
+    $fixnum.Int64? conversationId,
+  }) {
+    final result = UnhideConversationRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    return result;
+  }
+
+  UnhideConversationRequest._();
+
+  factory UnhideConversationRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UnhideConversationRequest()..mergeFromBuffer(data, registry);
+  factory UnhideConversationRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UnhideConversationRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'UnhideConversationRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: UnhideConversationRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UnhideConversationRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UnhideConversationRequest copyWith(void Function(UnhideConversationRequest) updates) =>
+      super.copyWith((message) => updates(message as UnhideConversationRequest))
+          as UnhideConversationRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use UnhideConversationRequest() / UnhideConversationRequest.new instead')
+  static UnhideConversationRequest create() => UnhideConversationRequest._();
+  static $pb.GeneratedMessage $_createMessage() => UnhideConversationRequest._();
+  @$core.override
+  UnhideConversationRequest createEmptyInstance() => UnhideConversationRequest._();
+  @$core.pragma('dart2js:noInline')
+  static UnhideConversationRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<UnhideConversationRequest>(
+          UnhideConversationRequest.$_createMessage);
+  static UnhideConversationRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+}
+
+class UnhideConversationResponse extends $pb.GeneratedMessage {
+  factory UnhideConversationResponse() => UnhideConversationResponse._();
+
+  UnhideConversationResponse._();
+
+  factory UnhideConversationResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UnhideConversationResponse()..mergeFromBuffer(data, registry);
+  factory UnhideConversationResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      UnhideConversationResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'UnhideConversationResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: UnhideConversationResponse.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UnhideConversationResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  UnhideConversationResponse copyWith(void Function(UnhideConversationResponse) updates) =>
+      super.copyWith((message) => updates(message as UnhideConversationResponse))
+          as UnhideConversationResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use UnhideConversationResponse() / UnhideConversationResponse.new instead')
+  static UnhideConversationResponse create() => UnhideConversationResponse._();
+  static $pb.GeneratedMessage $_createMessage() => UnhideConversationResponse._();
+  @$core.override
+  UnhideConversationResponse createEmptyInstance() => UnhideConversationResponse._();
+  @$core.pragma('dart2js:noInline')
+  static UnhideConversationResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<UnhideConversationResponse>(
+          UnhideConversationResponse.$_createMessage);
+  static UnhideConversationResponse? _defaultInstance;
 }
 
 class SetMutedRequest extends $pb.GeneratedMessage {
@@ -4141,9 +5179,27 @@ class ChatServiceApi {
       _client.invoke<PullMessagesResponse>(
           ctx, 'ChatService', 'PullMessages', request, PullMessagesResponse());
 
-  /// MarkRead moves the caller's read position forward. Also over pier.
+  /// SearchMessages finds the messages that contain every word of a query
+  /// among those the caller may read, the newest first: in all of their
+  /// conversations, or in one. It fails with LARK_SEARCH_UNAVAILABLE unless
+  /// search.enabled is set. Also over pier.
+  $async.Future<SearchMessagesResponse> searchMessages(
+          $pb.ClientContext? ctx, SearchMessagesRequest request) =>
+      _client.invoke<SearchMessagesResponse>(
+          ctx, 'ChatService', 'SearchMessages', request, SearchMessagesResponse());
+
+  /// MarkRead moves the caller's read position forward, and ends their mark
+  /// of MarkUnread, whether the position moves or not. Also over pier.
   $async.Future<MarkReadResponse> markRead($pb.ClientContext? ctx, MarkReadRequest request) =>
       _client.invoke<MarkReadResponse>(ctx, 'ChatService', 'MarkRead', request, MarkReadResponse());
+
+  /// MarkUnread marks a conversation unread for the caller, on all their
+  /// devices, until their next MarkRead of it or message in it. It moves no
+  /// read position, and nobody else hears of it. Marking again changes
+  /// nothing. Also over pier.
+  $async.Future<MarkUnreadResponse> markUnread($pb.ClientContext? ctx, MarkUnreadRequest request) =>
+      _client.invoke<MarkUnreadResponse>(
+          ctx, 'ChatService', 'MarkUnread', request, MarkUnreadResponse());
 
   /// ClearHistory clears the caller's own history of a conversation through
   /// through_seq, which must not be past its newest message. It only moves
@@ -4176,6 +5232,29 @@ class ChatServiceApi {
       _client.invoke<EditMessageResponse>(
           ctx, 'ChatService', 'EditMessage', request, EditMessageResponse());
 
+  /// AddReaction adds an emoji of the caller's to a message that a member
+  /// sent. Adding it again changes nothing. The members learn of it from a
+  /// REACTION event. It fails with LARK_REACTIONS_UNAVAILABLE unless
+  /// reactions.enabled is set. Also over pier.
+  $async.Future<AddReactionResponse> addReaction(
+          $pb.ClientContext? ctx, AddReactionRequest request) =>
+      _client.invoke<AddReactionResponse>(
+          ctx, 'ChatService', 'AddReaction', request, AddReactionResponse());
+
+  /// RemoveReaction takes the caller's emoji back from a message. Removing
+  /// one that is not there changes nothing. Also over pier.
+  $async.Future<RemoveReactionResponse> removeReaction(
+          $pb.ClientContext? ctx, RemoveReactionRequest request) =>
+      _client.invoke<RemoveReactionResponse>(
+          ctx, 'ChatService', 'RemoveReaction', request, RemoveReactionResponse());
+
+  /// ListReactions lists who reacted to a message, the oldest reaction
+  /// first. Also over pier.
+  $async.Future<ListReactionsResponse> listReactions(
+          $pb.ClientContext? ctx, ListReactionsRequest request) =>
+      _client.invoke<ListReactionsResponse>(
+          ctx, 'ChatService', 'ListReactions', request, ListReactionsResponse());
+
   /// CreateDirectConversation returns the caller's direct conversation with
   /// peer_id, creating it the first time.
   $async.Future<$0.Conversation> createDirectConversation(
@@ -4183,7 +5262,8 @@ class ChatServiceApi {
       _client.invoke<$0.Conversation>(
           ctx, 'ChatService', 'CreateDirectConversation', request, $0.Conversation());
 
-  /// CreateGroup makes a group owned by the caller.
+  /// CreateGroup makes a group owned by the caller. Creating with the same
+  /// client_group_id again returns the first group.
   $async.Future<$0.Conversation> createGroup($pb.ClientContext? ctx, CreateGroupRequest request) =>
       _client.invoke<$0.Conversation>(
           ctx, 'ChatService', 'CreateGroup', request, $0.Conversation());
@@ -4193,7 +5273,7 @@ class ChatServiceApi {
           ctx, 'ChatService', 'GetConversation', request, $0.Conversation());
 
   /// ListConversations lists the caller's conversations, most recently
-  /// active first, hidden ones included.
+  /// active first, without those they hid.
   $async.Future<ListConversationsResponse> listConversations(
           $pb.ClientContext? ctx, ListConversationsRequest request) =>
       _client.invoke<ListConversationsResponse>(
@@ -4211,11 +5291,19 @@ class ChatServiceApi {
           ctx, 'ChatService', 'DisbandGroup', request, DisbandGroupResponse());
 
   /// HideConversation takes a conversation off the caller's list until its
-  /// next message.
+  /// next message, or until UnhideConversation.
   $async.Future<HideConversationResponse> hideConversation(
           $pb.ClientContext? ctx, HideConversationRequest request) =>
       _client.invoke<HideConversationResponse>(
           ctx, 'ChatService', 'HideConversation', request, HideConversationResponse());
+
+  /// UnhideConversation puts a conversation that the caller hid back on their
+  /// list, where it was, on all their devices. One that is not hidden stays as
+  /// it is. Also over pier.
+  $async.Future<UnhideConversationResponse> unhideConversation(
+          $pb.ClientContext? ctx, UnhideConversationRequest request) =>
+      _client.invoke<UnhideConversationResponse>(
+          ctx, 'ChatService', 'UnhideConversation', request, UnhideConversationResponse());
 
   /// SetMuted turns push notifications of a conversation off or on for the
   /// caller.

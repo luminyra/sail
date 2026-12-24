@@ -10,7 +10,7 @@ help: ## List the available targets
 get: ## Resolve the workspace's packages
 	$(FLUTTER) pub get
 
-generate: ## Regenerate lark's and till's Dart bindings from ../lark/api and ../till/api
+generate: ## Regenerate the services' Dart bindings from ../<service>/api
 	sh tool/generate.sh
 
 vectors: ## Rewrite the frame vectors with moor's Go codec
@@ -39,7 +39,7 @@ test-flutter: ## Flutter glue tests
 
 check: get fmt-check analyze test test-web test-sqlite test-flutter ## Everything CI runs
 
-e2e: ## End to end against real ward, pier and lark from the workspace
+e2e: ## End to end against the workspace's real services behind quay; E2E_LOCAL=1 without Docker
 	sh tool/e2e.sh
 
 example: ## Build the example app for the web

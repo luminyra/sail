@@ -42,6 +42,42 @@ class Direction extends $pb.ProtobufEnum {
   const Direction._(super.value, super.name);
 }
 
+/// SearchField is a text of a message that SearchMessages reads.
+class SearchField extends $pb.ProtobufEnum {
+  static const SearchField SEARCH_FIELD_UNSPECIFIED =
+      SearchField._(0, _omitEnumNames ? '' : 'SEARCH_FIELD_UNSPECIFIED');
+
+  /// Message.text.
+  static const SearchField SEARCH_FIELD_TEXT =
+      SearchField._(1, _omitEnumNames ? '' : 'SEARCH_FIELD_TEXT');
+
+  /// Attachment.caption.
+  static const SearchField SEARCH_FIELD_CAPTION =
+      SearchField._(2, _omitEnumNames ? '' : 'SEARCH_FIELD_CAPTION');
+
+  /// Attachment.name.
+  static const SearchField SEARCH_FIELD_FILE_NAME =
+      SearchField._(3, _omitEnumNames ? '' : 'SEARCH_FIELD_FILE_NAME');
+
+  /// Custom.fallback_text.
+  static const SearchField SEARCH_FIELD_FALLBACK_TEXT =
+      SearchField._(4, _omitEnumNames ? '' : 'SEARCH_FIELD_FALLBACK_TEXT');
+
+  static const $core.List<SearchField> values = <SearchField>[
+    SEARCH_FIELD_UNSPECIFIED,
+    SEARCH_FIELD_TEXT,
+    SEARCH_FIELD_CAPTION,
+    SEARCH_FIELD_FILE_NAME,
+    SEARCH_FIELD_FALLBACK_TEXT,
+  ];
+
+  static final $core.List<SearchField?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 4);
+  static SearchField? valueOf($core.int value) =>
+      value < 0 || value >= _byValue.length ? null : _byValue[value];
+
+  const SearchField._(super.value, super.name);
+}
+
 /// ConversationOrder is the order of ListConversations.
 class ConversationOrder extends $pb.ProtobufEnum {
   /// The most recently updated first.

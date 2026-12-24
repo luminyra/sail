@@ -172,7 +172,7 @@ void main() {
     await ada.engine.sendText(Int64(999), 'nowhere');
     await ada.idle();
     final p = (await ada.store.outbox()).single;
-    expect(p.error, 'NOT_FOUND');
+    expect(p.error, 'LARK_CONVERSATION_NOT_FOUND');
     await ada.engine.discard(p.clientMsgId);
     expect(await ada.store.outbox(), isEmpty);
     await ada.stop();
@@ -276,7 +276,7 @@ void main() {
       client.getConversation(Int64(424242)),
       throwsA(
         isA<SailException>()
-            .having((e) => e.code, 'code', 'NOT_FOUND')
+            .having((e) => e.code, 'code', 'LARK_CONVERSATION_NOT_FOUND')
             .having((e) => e.status, 'status', 404),
       ),
     );
@@ -353,5 +353,40 @@ void main() {
       throwsA(isA<SailException>().having((e) => e.status, 'status', 403)),
     );
     expect(lark.stored, 0);
+  });
+
+  for (final (how, leave) in [
+    ('disbanded', (FakeLark l, Int64 g) => l.delete(g)),
+    ('that the user was removed from', (FakeLark l, Int64 g) => l.remove(g, 'ada')),
+  ]) {
+    test('a conversation $how during a sync does not stop it', () async {
+      final ada = Device(pier, 'ada');
+      await ada.start();
+      final gone = lark.createGroup('bob', 'gone', ['ada']);
+      lark.post(gone, 'bob', 'hi');
+      final kept = lark.createGroup('bob', 'kept', ['ada']);
+      lark.post(kept, 'bob', 'hello');
+      lark.afterNextSync = () => leave(lark, gone);
+      await ada.engine.sync();
+      expect(await ada.store.conversation(gone), isNull);
+      expect((await ada.store.conversation(kept))?.name, 'kept');
+      expect(await ada.seqs(kept), [1]);
+      await ada.stop();
+    });
+  }
+
+  test('a send that lark limits over pier is kept and sent later', () async {
+    final c = lark.createDirect('ada', 'bob');
+    final ada = Device(pier, 'ada');
+    await ada.start();
+    lark.failNextSends.add('LARK_RATE_LIMITED');
+    await ada.engine.sendText(c, 'patience');
+    await ada.engine.flush();
+    final left = await ada.store.outbox();
+    expect(left.where((p) => p.failed), isEmpty, reason: 'not failed for good');
+    await ada.engine.flush();
+    expect(await ada.store.outbox(), isEmpty);
+    expect(lark.stored, 1);
+    await ada.stop();
   });
 }

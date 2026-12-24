@@ -92,11 +92,26 @@ extension MessageDisplay on Message {
       kind == MessageKind.MESSAGE_KIND_SYSTEM &&
       system.type == SystemEventType.SYSTEM_EVENT_TYPE_ATTRIBUTES_CHANGED;
 
+  /// Whether this message is of a kind that sail does not know, from a
+  /// newer lark. sail keeps it as it came.
+  bool get isUnknownKind => kind == MessageKind.MESSAGE_KIND_UNSPECIFIED;
+
+  /// Whether this is of the kinds that users send, which count as unread.
+  bool get countsAsUnread =>
+      kind.value >= MessageKind.MESSAGE_KIND_TEXT.value &&
+      kind.value <= MessageKind.MESSAGE_KIND_CUSTOM.value;
+
   /// Whether a chat shows this message as an entry of its own: not the
-  /// recall and edit events, which sail applies to their targets, nor
-  /// attribute changes, which are the app's metadata.
-  bool get isShown =>
-      kind != MessageKind.MESSAGE_KIND_RECALL &&
-      kind != MessageKind.MESSAGE_KIND_EDIT &&
-      !isAttributesChange;
+  /// recall, edit and reaction events, which sail applies to their targets,
+  /// nor attribute changes, which are the app's metadata. One of an unknown
+  /// kind shows when it has a text or an attachment and changes no other
+  /// message.
+  bool get isShown => switch (kind) {
+    MessageKind.MESSAGE_KIND_RECALL ||
+    MessageKind.MESSAGE_KIND_EDIT ||
+    MessageKind.MESSAGE_KIND_REACTION => false,
+    MessageKind.MESSAGE_KIND_UNSPECIFIED =>
+      targetSeq == Int64.ZERO && (text.isNotEmpty || hasAttachment() || hasCustom()),
+    _ => !isAttributesChange,
+  };
 }

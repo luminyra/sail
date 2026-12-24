@@ -5,18 +5,28 @@ import 'package:fixnum/fixnum.dart';
 import 'package:http/http.dart' as http;
 import 'package:protobuf/protobuf.dart';
 
+import '../client_info.dart';
 import '../connection.dart';
-import '../errors.dart';
 import '../frame.dart';
-import '../http_json.dart';
 import '../proto/till/payment/v1/payment.pb.dart';
+import '../service_http.dart';
 import '../session.dart';
+import '../upgrades.dart';
+import '../watch.dart';
 
 /// till's push service by default: its pushes have commands
 /// `0x0010_0001` to `0x0010_0003`.
 const int defaultTillPushService = 16;
 
-/// How a customer pays a top-up or a subscription's first invoice.
+/// till's `Provider`, who takes the money of a payment or bills a
+/// subscription. `package:sail/sail.dart` exports it under this name, since
+/// `Provider` is that of well-known Flutter packages.
+typedef PaymentProvider = Provider;
+
+/// How a customer pays a top-up, a credit pack or a subscription's first
+/// invoice, and with which provider. `ListPacksResponse.flows` names those
+/// that the app's till takes; subscriptions take Stripe's two alone, and
+/// Alipay's and WeChat Pay's are for CNY.
 enum PaymentFlow {
   /// A PaymentIntent that the app confirms with Stripe's SDK, such as
   /// flutter_stripe, using the returned `clientSecret`.
@@ -24,26 +34,65 @@ enum PaymentFlow {
 
   /// A Stripe Checkout page that the app opens at the returned
   /// `checkoutUrl`.
-  checkout(Flow.FLOW_CHECKOUT);
+  checkout(Flow.FLOW_CHECKOUT),
+
+  /// Alipay's cashier for computers: open `redirectUrl`.
+  alipayPage(Flow.FLOW_ALIPAY_PAGE),
+
+  /// Alipay's cashier for phones' browsers: open `redirectUrl`.
+  alipayWap(Flow.FLOW_ALIPAY_WAP),
+
+  /// Alipay's app: hand `orderString` to Alipay's SDK as it is.
+  alipayApp(Flow.FLOW_ALIPAY_APP),
+
+  /// WeChat Pay's Native: show `codeUrl` as a QR code to scan with WeChat.
+  wechatNative(Flow.FLOW_WECHAT_NATIVE),
+
+  /// WeChat Pay's H5, from a phone's browser outside WeChat: open
+  /// `redirectUrl`, which lasts five minutes. till learns the address of the
+  /// payer, which it needs, from the gateway.
+  wechatH5(Flow.FLOW_WECHAT_H5),
+
+  /// WeChat Pay's JSAPI, on a page inside WeChat: hand `jsapi` to
+  /// WeixinJSBridge. Needs the payer's openid.
+  wechatJsapi(Flow.FLOW_WECHAT_JSAPI),
+
+  /// WeChat Pay in a Mini Program: hand the fields of `jsapi` to
+  /// `wx.requestPayment`. Needs the payer's openid there.
+  wechatMiniProgram(Flow.FLOW_WECHAT_MINI_PROGRAM),
+
+  /// WeChat Pay in a mobile app: hand `wechatApp` to WeChat's OpenSDK as a
+  /// PayReq.
+  wechatApp(Flow.FLOW_WECHAT_APP),
+
+  /// A purchase in Apple's App Store, which the app makes with StoreKit and
+  /// hands in afterwards: see [TillClient.submitAppStoreTransaction]. No
+  /// payment starts with it, so [TillClient.topUp], [TillClient.buyPack] and
+  /// [TillClient.subscribe] do not take it.
+  appStore(Flow.FLOW_APP_STORE);
 
   const PaymentFlow(this.proto);
 
   /// till's value.
   final Flow proto;
-}
 
-/// Asks for something that must succeed at least once: a fresh access
-/// token after till answered 401, such as [Session.refresh].
-typedef Reauthenticate = Future<Object?> Function();
+  /// The flow of till's value, or null for one that sail does not know.
+  static PaymentFlow? of(Flow proto) {
+    for (final f in values) {
+      if (f.proto == proto) return f;
+    }
+    return null;
+  }
+}
 
 /// till's payment API for a signed-in user: top-ups and prepaid credit,
 /// subscriptions to the app's plans, and live state from till's pushes.
 ///
-/// sail does not take payments itself. A top-up or a subscription returns
-/// either a `clientSecret` that the app confirms with Stripe's SDK, such as
-/// flutter_stripe, or a `checkoutUrl` (and, for invoices, a
-/// `hostedInvoiceUrl`) that it opens in a browser. till learns the outcome
-/// from Stripe; the `watch` methods show it.
+/// sail does not take payments itself. A top-up, a credit pack or a
+/// subscription returns what the app pays with, by its [PaymentFlow]: a
+/// `clientSecret` for Stripe's SDK, such as flutter_stripe, a page to open,
+/// a QR code to show, or an order for Alipay's or WeChat's SDK. till learns
+/// the outcome from the provider; the `watch` methods show it.
 ///
 /// Calls go over HTTP to till, or to a gateway such as quay in front of it,
 /// with the user's access token. A 401 asks [reauthenticate] for a new
@@ -62,9 +111,19 @@ class TillClient {
     this.pollInterval = const Duration(seconds: 30),
     http.Client? httpClient,
     this.language,
+    ClientInfo? client,
+    Upgrades? upgrades,
     Random? random,
   }) : _token = token,
-       _http = httpClient ?? http.Client(),
+       _http = ServiceHttp(
+         baseUrl: baseUrl,
+         client: httpClient ?? http.Client(),
+         token: token,
+         reauthenticate: reauthenticate,
+         language: language,
+         info: client,
+         upgrades: upgrades,
+       ),
        _random = random ?? Random.secure();
 
   /// till's HTTP address. A path, such as a gateway's `/till`, prefixes
@@ -87,9 +146,9 @@ class TillClient {
   final String? language;
 
   final TokenSource _token;
-  final http.Client _http;
+  final ServiceHttp _http;
   final Random _random;
-  final _watches = <_Watch<Object>>{};
+  final _watches = Watches();
 
   /// till's pushes, decoded: balances, payments and subscriptions that
   /// changed. They come at most once; the `watch` methods read the state
@@ -104,56 +163,19 @@ class TillClient {
     String path,
     GeneratedMessage req,
     T res,
-  ) async {
-    for (var attempt = 0; ; attempt++) {
-      final token = await _token();
-      final json = req.toProto3Json()! as Map<String, Object?>;
-      var url = _url(_expand(path, json, subjectOf(token.value) ?? ''));
-      Object? body;
-      if (method == 'GET') {
-        final q = <String, String>{
-          for (final e in json.entries)
-            if (e.value is String || e.value is num || e.value is bool) e.key: '${e.value}',
-        };
-        if (q.isNotEmpty) url = url.replace(queryParameters: q);
-      } else {
-        body = json;
-      }
-      final Map<String, Object?> j;
-      try {
-        j = await callJson(
-          _http,
-          method,
-          url,
-          headers: {'Authorization': 'Bearer ${token.value}', 'Accept-Language': ?language},
-          body: body,
-        );
-      } on SailException catch (e) {
-        if (e.status != 401 || attempt > 0 || reauthenticate == null) rethrow;
-        await reauthenticate!();
-        continue;
-      }
-      return res..mergeFromProto3Json(j, ignoreUnknownFields: true);
-    }
+  ) => _http.call(method, path, req, res);
+
+  /// The path of the signed-in user's credit in [currency].
+  Future<String> _balance(String currency) async {
+    final me = subjectOf((await _token()).value) ?? '';
+    return '/v1/customers/${segment(me)}/balances/${segment(currency.toUpperCase())}';
   }
 
-  Uri _url(String path) {
-    var prefix = baseUrl.path;
-    if (prefix.endsWith('/')) prefix = prefix.substring(0, prefix.length - 1);
-    return baseUrl.replace(path: '$prefix$path');
-  }
+  String _key() => randomId(_random);
 
-  /// Fills `{field}` path templates from the request, removing the fields
-  /// from [json]. `{customer_id}` is the signed-in user, [me].
-  static String _expand(String path, Map<String, Object?> json, String me) =>
-      path.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) {
-        final camel = m[1]!.replaceAllMapped(RegExp(r'_(\w)'), (c) => c[1]!.toUpperCase());
-        final v = json.remove(camel);
-        return Uri.encodeComponent(camel == 'customerId' ? me : '${v ?? ''}');
-      });
-
-  String _key() =>
-      List.generate(16, (_) => _random.nextInt(256).toRadixString(16).padLeft(2, '0')).join();
+  static Flow _starting(PaymentFlow flow) => flow != PaymentFlow.appStore
+      ? flow.proto
+      : throw ArgumentError.value(flow, 'flow', 'starts with StoreKit, not with till');
 
   // Payments.
 
@@ -166,7 +188,11 @@ class TillClient {
   ///
   /// [idempotencyKey] names the top-up so that a retry returns the first
   /// payment instead of charging again; sail makes a random one when it
-  /// is not given, so keep the key to retry after a lost answer.
+  /// is not given, so keep the key to retry after a lost answer. A retry
+  /// also makes afresh what lasts a short time, such as WeChat Pay's page.
+  ///
+  /// [payerOpenid] is the payer's openid at WeChat, for the flows that
+  /// need it.
   Future<Payment> topUp({
     required int amount,
     required String currency,
@@ -178,12 +204,13 @@ class TillClient {
     String? reference,
     Map<String, String>? metadata,
     String? receiptEmail,
+    String? payerOpenid,
   }) => _call(
     'POST',
     '/v1/payments',
     CreatePaymentRequest(
       purpose: Purpose.PURPOSE_TOP_UP,
-      flow: flow.proto,
+      flow: _starting(flow),
       amount: Int64(amount),
       currency: currency.toUpperCase(),
       idempotencyKey: idempotencyKey ?? _key(),
@@ -193,6 +220,45 @@ class TillClient {
       reference: reference,
       metadata: metadata?.entries,
       receiptEmail: receiptEmail,
+      payerOpenid: payerOpenid,
+    ),
+    Payment(),
+  );
+
+  /// Lists the app's credit packs, those that users may buy themselves with
+  /// `userSelectable`, and the flows that the app's till takes payments
+  /// with: offer those of them that fit the platform.
+  Future<ListPacksResponse> listPacks() =>
+      _call('GET', '/v1/packs', ListPacksRequest(), ListPacksResponse());
+
+  /// Buys a credit pack at its price, which credits what the pack holds
+  /// once it is paid: see [topUp], which it is otherwise like.
+  Future<Payment> buyPack(
+    String packId, {
+    PaymentFlow flow = PaymentFlow.paymentIntent,
+    String? idempotencyKey,
+    String? successUrl,
+    String? cancelUrl,
+    String? description,
+    String? reference,
+    Map<String, String>? metadata,
+    String? receiptEmail,
+    String? payerOpenid,
+  }) => _call(
+    'POST',
+    '/v1/payments',
+    CreatePaymentRequest(
+      purpose: Purpose.PURPOSE_TOP_UP,
+      flow: _starting(flow),
+      pack: packId,
+      idempotencyKey: idempotencyKey ?? _key(),
+      successUrl: successUrl,
+      cancelUrl: cancelUrl,
+      description: description,
+      reference: reference,
+      metadata: metadata?.entries,
+      receiptEmail: receiptEmail,
+      payerOpenid: payerOpenid,
     ),
     Payment(),
   );
@@ -218,7 +284,7 @@ class TillClient {
   );
 
   /// Every payment of the user, newest first, fetching pages as needed.
-  Stream<Payment> payments({PaymentStatus? status, int pageSize = 100}) => _pages(
+  Stream<Payment> payments({PaymentStatus? status, int pageSize = 100}) => pages(
     (token) => listPayments(status: status, pageSize: pageSize, pageToken: token),
     (r) => (r.payments, r.nextPageToken),
   );
@@ -228,32 +294,39 @@ class TillClient {
   Future<Payment> cancelPayment(String id) =>
       _call('POST', '/v1/payments/{id}:cancel', CancelPaymentRequest(id: id), Payment());
 
+  /// Lists what the app gave back of one of the user's payments, the oldest
+  /// refund first. Only the app's backend refunds.
+  Future<List<Refund>> listRefunds(String paymentId) async => (await _call(
+    'GET',
+    '/v1/payments/{payment_id}/refunds',
+    ListRefundsRequest(paymentId: paymentId),
+    ListRefundsResponse(),
+  )).refunds;
+
   // Credit.
 
   /// Returns the user's credit in [currency], such as `USD`.
-  Future<Balance> getBalance(String currency) => _call(
-    'GET',
-    '/v1/customers/{customer_id}/balances/{currency}',
-    GetBalanceRequest(currency: currency.toUpperCase()),
-    Balance(),
-  );
+  Future<Balance> getBalance(String currency) async =>
+      _call('GET', await _balance(currency), GetBalanceRequest(), Balance());
 
   /// Lists the changes of the user's credit in [currency], newest first,
   /// a page at a time.
-  Future<ListEntriesResponse> listEntries(String currency, {int? pageSize, String? pageToken}) =>
-      _call(
-        'GET',
-        '/v1/customers/{customer_id}/balances/{currency}/entries',
-        ListEntriesRequest(
-          currency: currency.toUpperCase(),
-          pageSize: pageSize,
-          pageToken: pageToken == null || pageToken.isEmpty ? null : pageToken,
-        ),
-        ListEntriesResponse(),
-      );
+  Future<ListEntriesResponse> listEntries(
+    String currency, {
+    int? pageSize,
+    String? pageToken,
+  }) async => _call(
+    'GET',
+    '${await _balance(currency)}/entries',
+    ListEntriesRequest(
+      pageSize: pageSize,
+      pageToken: pageToken == null || pageToken.isEmpty ? null : pageToken,
+    ),
+    ListEntriesResponse(),
+  );
 
   /// Every change of the user's credit in [currency], newest first.
-  Stream<Entry> entries(String currency, {int pageSize = 100}) => _pages(
+  Stream<Entry> entries(String currency, {int pageSize = 100}) => pages(
     (token) => listEntries(currency, pageSize: pageSize, pageToken: token),
     (r) => (r.entries, r.nextPageToken),
   );
@@ -268,7 +341,9 @@ class TillClient {
   /// Subscribes the user to [planId]. Unless the plan starts with a
   /// trial, the first invoice is paid as a top-up is: confirm the
   /// returned subscription's `clientSecret` with Stripe's SDK, or open
-  /// its `checkoutUrl`. [idempotencyKey] works as in [topUp].
+  /// its `checkoutUrl`. [idempotencyKey] works as in [topUp]. In an app that
+  /// also sells subscriptions in the App Store, it fails with
+  /// `TILL_SUBSCRIPTION_EXISTS` while the user has another.
   Future<Subscription> subscribe(
     String planId, {
     PaymentFlow flow = PaymentFlow.paymentIntent,
@@ -282,7 +357,7 @@ class TillClient {
     '/v1/subscriptions',
     CreateSubscriptionRequest(
       planId: planId,
-      flow: flow.proto,
+      flow: _starting(flow),
       idempotencyKey: idempotencyKey ?? _key(),
       successUrl: successUrl,
       cancelUrl: cancelUrl,
@@ -313,7 +388,7 @@ class TillClient {
   );
 
   /// Every subscription of the user, newest first.
-  Stream<Subscription> subscriptions({SubscriptionStatus? status, int pageSize = 100}) => _pages(
+  Stream<Subscription> subscriptions({SubscriptionStatus? status, int pageSize = 100}) => pages(
     (token) => listSubscriptions(status: status, pageSize: pageSize, pageToken: token),
     (r) => (r.subscriptions, r.nextPageToken),
   );
@@ -329,6 +404,10 @@ class TillClient {
 
   /// Cancels a subscription: at the end of its period by default, which
   /// [resumeSubscription] undoes until then, or now, without a refund.
+  ///
+  /// One of the App Store's is the user's to change, cancel and resume, at
+  /// its `manageUrl`: this, [changePlan] and [resumeSubscription] fail with
+  /// `TILL_APP_STORE_MANAGED`.
   Future<Subscription> cancelSubscription(String id, {bool atPeriodEnd = true}) => _call(
     'POST',
     '/v1/subscriptions/{id}:cancel',
@@ -361,19 +440,73 @@ class TillClient {
     ListInvoicesResponse(),
   );
 
-  Stream<T> _pages<R, T>(
-    Future<R> Function(String? token) list,
-    (List<T>, String) Function(R) split,
-  ) async* {
-    String? token;
-    do {
-      final (items, next) = split(await list(token));
-      yield* Stream.fromIterable(items);
-      token = next;
-    } while (token.isNotEmpty);
-  }
+  // The App Store.
+
+  /// Returns what an iOS or macOS app needs before it sells with StoreKit:
+  /// the products that the app sells through till, for StoreKit to give their
+  /// prices; the user's `appAccountToken`, which every purchase must carry;
+  /// and what forbids to sell:
+  ///
+  /// - **`openSubscriptionId`.** The user has a subscription that has not
+  ///   ended. Unless it is the App Store's own, whose
+  ///   [Subscription.provider] is `PROVIDER_APP_STORE` and which StoreKit
+  ///   changes, sell no other: Apple would take the money, till would refuse
+  ///   the purchase with `TILL_SUBSCRIPTION_EXISTS`, and only Apple can give
+  ///   it back. Read this right before selling, not once at the start.
+  /// - **`environment`.** Do not sell when the app's own, StoreKit's
+  ///   `AppTransaction.environment`, is the other one.
+  ///
+  /// Fails with `TILL_UNSUPPORTED` when the app sells nothing there.
+  Future<AppStoreAccount> getAppStoreAccount() =>
+      _call('GET', '/v1/app-store/account', GetAppStoreAccountRequest(), AppStoreAccount());
+
+  /// Hands in a transaction of StoreKit's, [signedTransaction] being the
+  /// `jwsRepresentation` of its `VerificationResult`, and returns what it
+  /// bought: the `payment` of a credit pack, or the `subscription`. till
+  /// credits it once, however often it is handed in and whether or not Apple
+  /// told till first.
+  ///
+  /// **Finish the transaction, with StoreKit's `finish()`, only after this
+  /// returned.** StoreKit gives an unfinished transaction again, and a
+  /// finished one never, so one that was finished too early and got lost has
+  /// only Apple's notification left. When this fails, leave it unfinished:
+  ///
+  /// - a failure that may pass, such as `TILL_PROVIDER_UNAVAILABLE` or no
+  ///   network: hand it in again later;
+  /// - `TILL_FORBIDDEN`: another user of the app bought it on this device; it
+  ///   is theirs to hand in;
+  /// - `TILL_SUBSCRIPTION_EXISTS`: see [getAppStoreAccount]; handing it in
+  ///   again works once the other subscription ended.
+  ///
+  /// Hand in those of `Transaction.updates` and `Transaction.unfinished` too,
+  /// at every start of the app.
+  Future<SubmitAppStoreTransactionResponse> submitAppStoreTransaction(String signedTransaction) =>
+      _call(
+        'POST',
+        '/v1/app-store/transactions',
+        SubmitAppStoreTransactionRequest(signedTransaction: signedTransaction),
+        SubmitAppStoreTransactionResponse(),
+      );
 
   // Watching.
+
+  Stream<T> _watch<T extends Object>({
+    required Future<T> Function() fetch,
+    required T? Function(T? current, TillPush push) extract,
+    T? Function(T? last, T next)? merge,
+    bool Function(T)? isFinal,
+    bool Function(T, T)? equals,
+  }) => Watch<T, TillPush>(
+    _watches,
+    connection: connection,
+    pollInterval: pollInterval,
+    pushes: pushes,
+    fetch: fetch,
+    extract: extract,
+    merge: merge,
+    isFinal: isFinal,
+    equals: equals,
+  ).stream;
 
   /// The user's credit in [currency], live: the current balance, then
   /// every change. It follows till's pushes over pier, reads the balance
@@ -383,40 +516,35 @@ class TillClient {
   /// when they will not pass; the watch goes on until canceled.
   Stream<Balance> watchBalance(String currency) {
     final cur = currency.toUpperCase();
-    return _Watch<Balance>(
-      this,
+    return _watch<Balance>(
       fetch: () => getBalance(cur),
       extract: (_, p) => p is BalancePushed && p.push.balance.currency.toUpperCase() == cur
           ? p.push.balance
           : null,
-    ).stream;
+    );
   }
 
   /// A payment, live, as [watchBalance] follows a balance, until it
   /// succeeds or is canceled: the stream closes after that state. Watch a
-  /// top-up after confirming it with Stripe to learn when the credit
-  /// arrived. The payment keeps the `clientSecret` that pushes leave out.
-  Stream<Payment> watchPayment(String id) => _Watch<Payment>(
-    this,
+  /// top-up after confirming it with the provider to learn when the credit
+  /// arrived. The payment keeps what it is paid with, such as the
+  /// `clientSecret`, which pushes leave out.
+  Stream<Payment> watchPayment(String id) => _watch<Payment>(
     fetch: () => getPayment(id),
     extract: (_, p) => p is PaymentPushed && p.push.payment.id == id ? p.push.payment : null,
     merge: (last, next) {
       if (_older(next, last)) return null;
-      if (last != null && next.clientSecret.isEmpty && last.clientSecret.isNotEmpty) {
-        return next.deepCopy()..clientSecret = last.clientSecret;
-      }
-      return next;
+      return last == null ? next : _keepSecrets(last, next);
     },
     isFinal: (p) =>
         p.status == PaymentStatus.PAYMENT_STATUS_SUCCEEDED ||
         p.status == PaymentStatus.PAYMENT_STATUS_CANCELED,
-  ).stream;
+  );
 
   /// A subscription, live, as [watchBalance] follows a balance, until it
   /// is canceled or its first invoice expired unpaid: the stream closes
   /// after that state.
-  Stream<Subscription> watchSubscription(String id) => _Watch<Subscription>(
-    this,
+  Stream<Subscription> watchSubscription(String id) => _watch<Subscription>(
     fetch: () => getSubscription(id),
     extract: (_, p) =>
         p is SubscriptionPushed && p.push.subscription.id == id ? p.push.subscription : null,
@@ -424,12 +552,11 @@ class TillClient {
     isFinal: (s) =>
         s.status == SubscriptionStatus.SUBSCRIPTION_STATUS_CANCELED ||
         s.status == SubscriptionStatus.SUBSCRIPTION_STATUS_INCOMPLETE_EXPIRED,
-  ).stream;
+  );
 
   /// All of the user's subscriptions, newest first, live, as
   /// [watchBalance] follows a balance.
-  Stream<List<Subscription>> watchSubscriptions() => _Watch<List<Subscription>>(
-    this,
+  Stream<List<Subscription>> watchSubscriptions() => _watch<List<Subscription>>(
     fetch: () => subscriptions().toList(),
     extract: (list, p) {
       if (p is! SubscriptionPushed || list == null) return null;
@@ -444,7 +571,17 @@ class TillClient {
       return [...list]..[i] = merged;
     },
     equals: _listEquals,
-  ).stream;
+  );
+
+  /// [next] with what only the answers of calls carry, not pushes.
+  static Payment _keepSecrets(Payment last, Payment next) {
+    final p = next.deepCopy();
+    if (p.clientSecret.isEmpty && last.clientSecret.isNotEmpty) p.clientSecret = last.clientSecret;
+    if (p.orderString.isEmpty && last.orderString.isNotEmpty) p.orderString = last.orderString;
+    if (!p.hasJsapi() && last.hasJsapi()) p.jsapi = last.jsapi;
+    if (!p.hasWechatApp() && last.hasWechatApp()) p.wechatApp = last.wechatApp;
+    return p;
+  }
 
   static Subscription? _mergeSubscription(Subscription? last, Subscription next) {
     if (_older(next, last)) return null;
@@ -478,148 +615,15 @@ class TillClient {
   /// foreground: pier does not send frames to an app in the background,
   /// and till's pushes come at most once. sail_flutter's `SailLifecycle`
   /// calls it.
-  void refetch() {
-    for (final w in [..._watches]) {
-      w.refetch();
-    }
-  }
+  void refetch() => _watches.refetch();
 
   /// Ends every watch, as on signing out.
-  Future<void> stopWatching() async {
-    for (final w in [..._watches]) {
-      await w.close();
-    }
-  }
+  Future<void> stopWatching() => _watches.close();
 
   /// Ends the watches and closes the HTTP client.
   Future<void> close() async {
     await stopWatching();
     _http.close();
-  }
-}
-
-/// Follows one piece of till's state: reads it, applies pushes, reads it
-/// again on connect, on [refetch] and by polling while disconnected.
-class _Watch<T extends Object> {
-  _Watch(
-    this._client, {
-    required this.fetch,
-    required this.extract,
-    this.merge,
-    this.isFinal,
-    bool Function(T, T)? equals,
-  }) : _equals = equals ?? ((a, b) => a == b) {
-    _out = StreamController<T>(onListen: _start, onCancel: close);
-  }
-
-  final TillClient _client;
-  final Future<T> Function() fetch;
-  final T? Function(T? current, TillPush push) extract;
-  final T? Function(T? last, T next)? merge;
-  final bool Function(T)? isFinal;
-  final bool Function(T, T) _equals;
-
-  late final StreamController<T> _out;
-  StreamSubscription<TillPush>? _pushSub;
-  StreamSubscription<PierState>? _stateSub;
-  Timer? _poll;
-  T? _last;
-  bool _fetching = false;
-  bool _again = false;
-  bool _closed = false;
-  int _pushes = 0;
-
-  Stream<T> get stream => _out.stream;
-
-  void _start() {
-    _client._watches.add(this);
-    final c = _client.connection;
-    if (c != null) {
-      _pushSub = _client.pushes.listen(_onPush);
-      _stateSub = c.states.listen((s) {
-        if (s is Connected) {
-          _stopPolling();
-          refetch();
-        } else {
-          _startPolling();
-        }
-      });
-    }
-    if (c == null || !c.isConnected) _startPolling();
-    refetch();
-  }
-
-  void _startPolling() {
-    if (_closed) return;
-    _poll ??= Timer.periodic(_client.pollInterval, (_) => refetch());
-  }
-
-  void _stopPolling() {
-    _poll?.cancel();
-    _poll = null;
-  }
-
-  void refetch() {
-    if (_closed) return;
-    if (_fetching) {
-      _again = true;
-      return;
-    }
-    unawaited(_fetchLoop());
-  }
-
-  Future<void> _fetchLoop() async {
-    _fetching = true;
-    try {
-      do {
-        _again = false;
-        final pushesBefore = _pushes;
-        try {
-          final v = await fetch();
-          if (_closed) return;
-          // A push landed while reading: the read may be older. Read again.
-          if (_pushes != pushesBefore) {
-            _again = true;
-            continue;
-          }
-          _emit(v);
-        } on Object catch (e, st) {
-          if (_closed) return;
-          final passing = e is! SailException || e.isTransient;
-          if (_last == null || !passing) _out.addError(e, st);
-        }
-      } while (_again && !_closed);
-    } finally {
-      _fetching = false;
-    }
-  }
-
-  void _onPush(TillPush p) {
-    if (_closed) return;
-    final v = extract(_last, p);
-    if (v == null) return;
-    _pushes++;
-    _emit(v);
-  }
-
-  void _emit(T v) {
-    final m = merge == null ? v : merge!(_last, v);
-    if (m == null) return;
-    final last = _last;
-    if (last != null && _equals(last, m)) return;
-    _last = m;
-    _out.add(m);
-    if (isFinal?.call(m) ?? false) unawaited(close());
-  }
-
-  Future<void> close() async {
-    if (_closed) return;
-    _closed = true;
-    _client._watches.remove(this);
-    _stopPolling();
-    await _pushSub?.cancel();
-    await _stateSub?.cancel();
-    await _out.close();
   }
 }
 

@@ -107,6 +107,12 @@ class MessageKind extends $pb.ProtobufEnum {
   static const MessageKind MESSAGE_KIND_EDIT =
       MessageKind._(9, _omitEnumNames ? '' : 'MESSAGE_KIND_EDIT');
 
+  /// A member, sender_id, added an emoji to the message at target_seq, or
+  /// took it back, as reaction says. Clients show it on that message, not as
+  /// an entry of its own. lark posts them only with reactions.enabled.
+  static const MessageKind MESSAGE_KIND_REACTION =
+      MessageKind._(10, _omitEnumNames ? '' : 'MESSAGE_KIND_REACTION');
+
   static const $core.List<MessageKind> values = <MessageKind>[
     MESSAGE_KIND_UNSPECIFIED,
     MESSAGE_KIND_TEXT,
@@ -118,9 +124,10 @@ class MessageKind extends $pb.ProtobufEnum {
     MESSAGE_KIND_SYSTEM,
     MESSAGE_KIND_RECALL,
     MESSAGE_KIND_EDIT,
+    MESSAGE_KIND_REACTION,
   ];
 
-  static final $core.List<MessageKind?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 9);
+  static final $core.List<MessageKind?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 10);
   static MessageKind? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 
@@ -132,7 +139,8 @@ class SystemEventType extends $pb.ProtobufEnum {
   static const SystemEventType SYSTEM_EVENT_TYPE_UNSPECIFIED =
       SystemEventType._(0, _omitEnumNames ? '' : 'SYSTEM_EVENT_TYPE_UNSPECIFIED');
 
-  /// actor_id made the group with user_ids.
+  /// actor_id made the group with user_ids, and with attributes if the app's
+  /// backend gave it some.
   static const SystemEventType SYSTEM_EVENT_TYPE_CREATED =
       SystemEventType._(1, _omitEnumNames ? '' : 'SYSTEM_EVENT_TYPE_CREATED');
 
@@ -218,11 +226,13 @@ class ChangeType extends $pb.ProtobufEnum {
   static const ChangeType CHANGE_TYPE_MUTED =
       ChangeType._(5, _omitEnumNames ? '' : 'CHANGE_TYPE_MUTED');
 
-  /// The user read up to read_seq on some device.
+  /// The user read up to read_seq on some device, which also ends a mark of
+  /// MARKED_UNREAD. read_seq may be what it was.
   static const ChangeType CHANGE_TYPE_READ =
       ChangeType._(6, _omitEnumNames ? '' : 'CHANGE_TYPE_READ');
 
-  /// The user hid the conversation.
+  /// The user hid the conversation. The next message in it, or UNHIDDEN,
+  /// shows it again.
   static const ChangeType CHANGE_TYPE_HIDDEN =
       ChangeType._(7, _omitEnumNames ? '' : 'CHANGE_TYPE_HIDDEN');
 
@@ -245,6 +255,15 @@ class ChangeType extends $pb.ProtobufEnum {
   static const ChangeType CHANGE_TYPE_PINNED =
       ChangeType._(11, _omitEnumNames ? '' : 'CHANGE_TYPE_PINNED');
 
+  /// The user marked the conversation unread. The next READ of it ends the
+  /// mark.
+  static const ChangeType CHANGE_TYPE_MARKED_UNREAD =
+      ChangeType._(12, _omitEnumNames ? '' : 'CHANGE_TYPE_MARKED_UNREAD');
+
+  /// The user put the conversation, which they had hidden, back on their list.
+  static const ChangeType CHANGE_TYPE_UNHIDDEN =
+      ChangeType._(13, _omitEnumNames ? '' : 'CHANGE_TYPE_UNHIDDEN');
+
   static const $core.List<ChangeType> values = <ChangeType>[
     CHANGE_TYPE_UNSPECIFIED,
     CHANGE_TYPE_JOINED,
@@ -258,9 +277,11 @@ class ChangeType extends $pb.ProtobufEnum {
     CHANGE_TYPE_SILENCED,
     CHANGE_TYPE_CLEARED,
     CHANGE_TYPE_PINNED,
+    CHANGE_TYPE_MARKED_UNREAD,
+    CHANGE_TYPE_UNHIDDEN,
   ];
 
-  static final $core.List<ChangeType?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 11);
+  static final $core.List<ChangeType?> _byValue = $pb.ProtobufEnum.$_initByValueList(values, 13);
   static ChangeType? valueOf($core.int value) =>
       value < 0 || value >= _byValue.length ? null : _byValue[value];
 

@@ -252,8 +252,9 @@ class Conversation extends $pb.GeneratedMessage {
   ConversationSummary ensureSummary() => $_ensure(12);
 
   /// The app backend's metadata of the conversation, such as agent=helper,
-  /// which AdminService.SetConversationAttributes sets. Members read them;
-  /// an ATTRIBUTES_CHANGED system message tells of each change.
+  /// which AdminService.CreateGroup and SetConversationAttributes set.
+  /// Members read them; an ATTRIBUTES_CHANGED system message tells of each
+  /// change.
   @$pb.TagNumber(14)
   $pb.PbMap<$core.String, $core.String> get attributes => $_getMap(13);
 }
@@ -480,6 +481,7 @@ class Membership extends $pb.GeneratedMessage {
     $0.Timestamp? silenceUntil,
     $fixnum.Int64? clearedThrough,
     $0.Timestamp? pinTime,
+    $core.bool? markedUnread,
   }) {
     final result = Membership._();
     if (role != null) result.role = role;
@@ -492,6 +494,7 @@ class Membership extends $pb.GeneratedMessage {
     if (silenceUntil != null) result.silenceUntil = silenceUntil;
     if (clearedThrough != null) result.clearedThrough = clearedThrough;
     if (pinTime != null) result.pinTime = pinTime;
+    if (markedUnread != null) result.markedUnread = markedUnread;
     return result;
   }
 
@@ -520,6 +523,7 @@ class Membership extends $pb.GeneratedMessage {
     ..aInt64(9, _omitFieldNames ? '' : 'clearedThrough')
     ..aOM<$0.Timestamp>(10, _omitFieldNames ? '' : 'pinTime',
         subBuilder: $0.Timestamp.$_createMessage)
+    ..aOB(11, _omitFieldNames ? '' : 'markedUnread')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -592,8 +596,8 @@ class Membership extends $pb.GeneratedMessage {
   @$pb.TagNumber(5)
   void clearJoinSeq() => $_clearField(5);
 
-  /// The user hid the conversation from their list; the next message shows
-  /// it again.
+  /// The user hid the conversation from their list; the next message, or
+  /// UnhideConversation, shows it again.
   @$pb.TagNumber(6)
   $core.bool get hidden => $_getBF(5);
   @$pb.TagNumber(6)
@@ -649,6 +653,18 @@ class Membership extends $pb.GeneratedMessage {
   void clearPinTime() => $_clearField(10);
   @$pb.TagNumber(10)
   $0.Timestamp ensurePinTime() => $_ensure(9);
+
+  /// The user marked the conversation unread, with MarkUnread. Clients show
+  /// it as unread even with unread_count 0, which stays the count of
+  /// messages.
+  @$pb.TagNumber(11)
+  $core.bool get markedUnread => $_getBF(10);
+  @$pb.TagNumber(11)
+  set markedUnread($core.bool value) => $_setBool(10, value);
+  @$pb.TagNumber(11)
+  $core.bool hasMarkedUnread() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearMarkedUnread() => $_clearField(11);
 }
 
 /// Member is a member as the other members see them.
@@ -1119,6 +1135,7 @@ class SystemEvent extends $pb.GeneratedMessage {
 
   /// ATTRIBUTES_CHANGED: every attribute of the conversation after the
   /// change, which replace those the client has; empty when none is left.
+  /// CREATED: those the group was made with.
   @$pb.TagNumber(8)
   $pb.PbMap<$core.String, $core.String> get attributes => $_getMap(7);
 }
@@ -1144,6 +1161,8 @@ class Message extends $pb.GeneratedMessage {
     $core.bool? mentionAll,
     $fixnum.Int64? replyToSeq,
     $fixnum.Int64? streamId,
+    $core.Iterable<ReactionCount>? reactions,
+    ReactionChange? reaction,
   }) {
     final result = Message._();
     if (messageId != null) result.messageId = messageId;
@@ -1164,6 +1183,8 @@ class Message extends $pb.GeneratedMessage {
     if (mentionAll != null) result.mentionAll = mentionAll;
     if (replyToSeq != null) result.replyToSeq = replyToSeq;
     if (streamId != null) result.streamId = streamId;
+    if (reactions != null) result.reactions.addAll(reactions);
+    if (reaction != null) result.reaction = reaction;
     return result;
   }
 
@@ -1200,6 +1221,10 @@ class Message extends $pb.GeneratedMessage {
     ..aOB(16, _omitFieldNames ? '' : 'mentionAll')
     ..aInt64(17, _omitFieldNames ? '' : 'replyToSeq')
     ..aInt64(18, _omitFieldNames ? '' : 'streamId')
+    ..pPM<ReactionCount>(19, _omitFieldNames ? '' : 'reactions',
+        subBuilder: ReactionCount.$_createMessage)
+    ..aOM<ReactionChange>(20, _omitFieldNames ? '' : 'reaction',
+        subBuilder: ReactionChange.$_createMessage)
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -1406,6 +1431,271 @@ class Message extends $pb.GeneratedMessage {
   $core.bool hasStreamId() => $_has(17);
   @$pb.TagNumber(18)
   void clearStreamId() => $_clearField(18);
+
+  /// The reactions to the message as they are when it is read, in the order
+  /// of each emoji's oldest. Only PullMessages and SearchMessages fill them.
+  @$pb.TagNumber(19)
+  $pb.PbList<ReactionCount> get reactions => $_getList(18);
+
+  /// What a REACTION changed. Absent once the message at target_seq was
+  /// recalled, and for a member who cannot read that message.
+  @$pb.TagNumber(20)
+  ReactionChange get reaction => $_getN(19);
+  @$pb.TagNumber(20)
+  set reaction(ReactionChange value) => $_setField(20, value);
+  @$pb.TagNumber(20)
+  $core.bool hasReaction() => $_has(19);
+  @$pb.TagNumber(20)
+  void clearReaction() => $_clearField(20);
+  @$pb.TagNumber(20)
+  ReactionChange ensureReaction() => $_ensure(19);
+}
+
+/// ReactionCount is how many members reacted to a message with an emoji.
+class ReactionCount extends $pb.GeneratedMessage {
+  factory ReactionCount({
+    $core.String? emoji,
+    $core.int? count,
+    $core.bool? mine,
+  }) {
+    final result = ReactionCount._();
+    if (emoji != null) result.emoji = emoji;
+    if (count != null) result.count = count;
+    if (mine != null) result.mine = mine;
+    return result;
+  }
+
+  ReactionCount._();
+
+  factory ReactionCount.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReactionCount()..mergeFromBuffer(data, registry);
+  factory ReactionCount.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReactionCount()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ReactionCount',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: ReactionCount.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'emoji')
+    ..aI(2, _omitFieldNames ? '' : 'count')
+    ..aOB(3, _omitFieldNames ? '' : 'mine')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReactionCount clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReactionCount copyWith(void Function(ReactionCount) updates) =>
+      super.copyWith((message) => updates(message as ReactionCount)) as ReactionCount;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ReactionCount() / ReactionCount.new instead')
+  static ReactionCount create() => ReactionCount._();
+  static $pb.GeneratedMessage $_createMessage() => ReactionCount._();
+  @$core.override
+  ReactionCount createEmptyInstance() => ReactionCount._();
+  @$core.pragma('dart2js:noInline')
+  static ReactionCount getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ReactionCount>(ReactionCount.$_createMessage);
+  static ReactionCount? _defaultInstance;
+
+  /// Fully qualified, as Unicode calls it, so one emoji has one form.
+  @$pb.TagNumber(1)
+  $core.String get emoji => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set emoji($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasEmoji() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearEmoji() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.int get count => $_getIZ(1);
+  @$pb.TagNumber(2)
+  set count($core.int value) => $_setSignedInt32(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasCount() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearCount() => $_clearField(2);
+
+  /// The caller is one of them.
+  @$pb.TagNumber(3)
+  $core.bool get mine => $_getBF(2);
+  @$pb.TagNumber(3)
+  set mine($core.bool value) => $_setBool(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasMine() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearMine() => $_clearField(3);
+}
+
+/// ReactionChange is the content of a REACTION.
+class ReactionChange extends $pb.GeneratedMessage {
+  factory ReactionChange({
+    $core.String? emoji,
+    $core.bool? removed,
+    $core.int? count,
+  }) {
+    final result = ReactionChange._();
+    if (emoji != null) result.emoji = emoji;
+    if (removed != null) result.removed = removed;
+    if (count != null) result.count = count;
+    return result;
+  }
+
+  ReactionChange._();
+
+  factory ReactionChange.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReactionChange()..mergeFromBuffer(data, registry);
+  factory ReactionChange.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReactionChange()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ReactionChange',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: ReactionChange.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'emoji')
+    ..aOB(2, _omitFieldNames ? '' : 'removed')
+    ..aI(3, _omitFieldNames ? '' : 'count')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReactionChange clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReactionChange copyWith(void Function(ReactionChange) updates) =>
+      super.copyWith((message) => updates(message as ReactionChange)) as ReactionChange;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ReactionChange() / ReactionChange.new instead')
+  static ReactionChange create() => ReactionChange._();
+  static $pb.GeneratedMessage $_createMessage() => ReactionChange._();
+  @$core.override
+  ReactionChange createEmptyInstance() => ReactionChange._();
+  @$core.pragma('dart2js:noInline')
+  static ReactionChange getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ReactionChange>(ReactionChange.$_createMessage);
+  static ReactionChange? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get emoji => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set emoji($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasEmoji() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearEmoji() => $_clearField(1);
+
+  /// The member took the emoji back, instead of adding it.
+  @$pb.TagNumber(2)
+  $core.bool get removed => $_getBF(1);
+  @$pb.TagNumber(2)
+  set removed($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasRemoved() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearRemoved() => $_clearField(2);
+
+  /// How many members have the emoji on the message after the change. A
+  /// device replaces its count with it, so applying an event twice, or on
+  /// top of counts read later than it, ends right once it has every event.
+  @$pb.TagNumber(3)
+  $core.int get count => $_getIZ(2);
+  @$pb.TagNumber(3)
+  set count($core.int value) => $_setSignedInt32(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasCount() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearCount() => $_clearField(3);
+}
+
+/// Reaction is one member's emoji on a message.
+class Reaction extends $pb.GeneratedMessage {
+  factory Reaction({
+    $core.String? userId,
+    $core.String? emoji,
+    $0.Timestamp? createTime,
+  }) {
+    final result = Reaction._();
+    if (userId != null) result.userId = userId;
+    if (emoji != null) result.emoji = emoji;
+    if (createTime != null) result.createTime = createTime;
+    return result;
+  }
+
+  Reaction._();
+
+  factory Reaction.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Reaction()..mergeFromBuffer(data, registry);
+  factory Reaction.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Reaction()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'Reaction',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: Reaction.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'userId')
+    ..aOS(2, _omitFieldNames ? '' : 'emoji')
+    ..aOM<$0.Timestamp>(3, _omitFieldNames ? '' : 'createTime',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Reaction clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Reaction copyWith(void Function(Reaction) updates) =>
+      super.copyWith((message) => updates(message as Reaction)) as Reaction;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Reaction() / Reaction.new instead')
+  static Reaction create() => Reaction._();
+  static $pb.GeneratedMessage $_createMessage() => Reaction._();
+  @$core.override
+  Reaction createEmptyInstance() => Reaction._();
+  @$core.pragma('dart2js:noInline')
+  static Reaction getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Reaction>(Reaction.$_createMessage);
+  static Reaction? _defaultInstance;
+
+  /// Empty for a user whose account was deleted and anonymized.
+  @$pb.TagNumber(1)
+  $core.String get userId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set userId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasUserId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearUserId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get emoji => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set emoji($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasEmoji() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearEmoji() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $0.Timestamp get createTime => $_getN(2);
+  @$pb.TagNumber(3)
+  set createTime($0.Timestamp value) => $_setField(3, value);
+  @$pb.TagNumber(3)
+  $core.bool hasCreateTime() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearCreateTime() => $_clearField(3);
+  @$pb.TagNumber(3)
+  $0.Timestamp ensureCreateTime() => $_ensure(2);
 }
 
 /// Change is an entry of a user's change log.

@@ -215,4 +215,48 @@ void main() {
     expect(subjectOf('not.a'), isNull);
     expect(subjectOf('a.!!!.c'), isNull);
   });
+
+  test('a native client finds the refresh token in ward\'s cookie, and names it', () async {
+    // ward's HTTP API moves the token into a cookie for every client that
+    // names an app, and takes one in the body before a cookie.
+    const app = '01a2b3c4-0000-7000-8000-000000000001';
+    var live = '', n = 0;
+    final bodies = <String>[];
+    final c = WardClient(
+      baseUrl: Uri.parse('https://ward.test'),
+      appId: app.toUpperCase(),
+      httpClient: MockClient((r) async {
+        bodies.add('${r.url.path} ${r.body}');
+        final named = (jsonDecode(r.body) as Map<String, Object?>)['refreshToken'];
+        if (r.url.path.endsWith(':refresh') && named != live) {
+          return http.Response('{"code":"UNAUTHENTICATED"}', 401);
+        }
+        if (r.url.path.endsWith(':logout')) return http.Response('{}', 200);
+        live = 'rt-${++n}_x.y';
+        return http.Response(
+          jsonEncode({
+            'accessToken': jwt('ada'),
+            'accessTokenExpireTime': DateTime.now()
+                .toUtc()
+                .add(const Duration(minutes: 15))
+                .toIso8601String(),
+          }),
+          200,
+          headers: {
+            'set-cookie':
+                'other=1; Expires=Thu, 24 Dec 2026 10:00:00 GMT,'
+                '__Host-ward_rt_$app=$live; Path=/; Max-Age=60; HttpOnly; Secure; SameSite=Strict',
+          },
+        );
+      }),
+    );
+    final s = Session(c);
+    await s.login('ada', 'pw');
+    expect(s.tokens!.refreshToken, 'rt-1_x.y');
+    await s.refresh();
+    await s.refresh();
+    expect(s.tokens!.refreshToken, 'rt-3_x.y');
+    await s.logout();
+    expect(bodies.last, '/v1/sessions:logout {"refreshToken":"rt-3_x.y"}');
+  });
 }

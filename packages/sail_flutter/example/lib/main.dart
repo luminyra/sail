@@ -2,9 +2,11 @@
 //
 // flutter run -d macos \
 //   --dart-define=WARD=http://127.0.0.1:18080 --dart-define=APP=<app id> \
-//   --dart-define=PIER=tcp://127.0.0.1:17000 --dart-define=LARK=http://127.0.0.1:18081
+//   --dart-define=GATEWAY=http://127.0.0.1:18000
 //
-// tool/e2e.sh with KEEP=1 leaves such a stack running.
+// The gateway serves lark at /lark and pier at /pier. PIER and LARK name
+// addresses of their own instead. tool/e2e.sh with KEEP=1 leaves such a
+// stack running.
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
@@ -13,8 +15,9 @@ import 'package:sail_flutter/sail_flutter.dart';
 
 const _ward = String.fromEnvironment('WARD', defaultValue: 'http://127.0.0.1:18080');
 const _app = String.fromEnvironment('APP');
-const _pier = String.fromEnvironment('PIER', defaultValue: 'tcp://127.0.0.1:17000');
-const _lark = String.fromEnvironment('LARK', defaultValue: 'http://127.0.0.1:18081');
+const _gateway = String.fromEnvironment('GATEWAY', defaultValue: 'http://127.0.0.1:18000');
+const _pier = String.fromEnvironment('PIER');
+const _lark = String.fromEnvironment('LARK');
 
 void main() => runApp(const ChatApp());
 
@@ -29,17 +32,27 @@ class ChatApp extends StatefulWidget {
 
 class _ChatAppState extends State<ChatApp> {
   final sail = Sail(
-    SailConfig(
+    SailConfig.gateway(
+      Uri.parse(_gateway),
       ward: Uri.parse(_ward),
       appId: _app,
-      // Browsers have only WebSockets.
-      pier: Uri.parse(_pier),
-      lark: Uri.parse(_lark),
+      pier: _pier.isEmpty ? null : Uri.parse(_pier),
+      lark: _lark.isEmpty ? null : Uri.parse(_lark),
       device: const Device(deviceId: 'sail-example', platform: 'other', name: 'sail example'),
+      client: const ClientInfo(platform: 'other', version: '1.0.0'),
     ),
   );
   SailLifecycle? _lifecycle;
+  StreamSubscription<Upgrade>? _upgrades;
+  Upgrade? _upgrade;
   bool _signedIn = false;
+
+  @override
+  void initState() {
+    super.initState();
+    // The gateway says each once: too old to go on, or a newer version.
+    _upgrades = sail.upgrades.notices.listen((u) => setState(() => _upgrade = u));
+  }
 
   Future<void> _started() async {
     _lifecycle = SailLifecycle(sail.connection);
@@ -50,6 +63,7 @@ class _ChatAppState extends State<ChatApp> {
   @override
   void dispose() {
     _lifecycle?.dispose();
+    unawaited(_upgrades?.cancel());
     unawaited(sail.connection.close());
     super.dispose();
   }
@@ -58,6 +72,24 @@ class _ChatAppState extends State<ChatApp> {
   Widget build(BuildContext context) => MaterialApp(
     title: 'sail',
     theme: ThemeData(colorSchemeSeed: const Color(0xFFE0785A)),
+    builder: (context, page) => switch (_upgrade) {
+      UpgradeRequired(:final message) => Scaffold(body: Center(child: Text(message))),
+      UpgradeRecommended(:final recommendedVersion) => Column(
+        children: [
+          MaterialBanner(
+            content: Text('Version $recommendedVersion is available.'),
+            actions: [
+              TextButton(
+                onPressed: () => setState(() => _upgrade = null),
+                child: const Text('Later'),
+              ),
+            ],
+          ),
+          Expanded(child: page!),
+        ],
+      ),
+      null => page!,
+    },
     home: _signedIn ? ConversationsPage(sail: sail) : SignInPage(sail: sail, onSignedIn: _started),
   );
 }
@@ -156,7 +188,7 @@ class _ConversationsPageState extends State<ConversationsPage> {
   }
 
   Future<void> _load() async {
-    final list = await widget.sail.store.conversations();
+    final list = await widget.sail.store.chatList();
     if (mounted) setState(() => _list = list);
   }
 
@@ -173,9 +205,7 @@ class _ConversationsPageState extends State<ConversationsPage> {
       ),
     );
     if (id == null || id.isEmpty) return;
-    final conv = await widget.sail.lark.createDirectConversation(id);
-    await widget.sail.store.putConversation(conv);
-    await _load();
+    await widget.sail.sync.createDirectConversation(id);
   }
 
   @override
@@ -202,9 +232,14 @@ class _ConversationsPageState extends State<ConversationsPage> {
           ListTile(
             title: Text(c.name.isNotEmpty ? c.name : c.peerId),
             subtitle: Text('${c.maxSeq} messages'),
+            leading: c.membership.hasPinTime() ? const Icon(Icons.push_pin_outlined) : null,
             trailing: c.membership.unreadCount > 0
                 ? Badge(label: Text('${c.membership.unreadCount}'))
+                : c.membership.markedUnread
+                ? const Badge()
                 : null,
+            onLongPress: () =>
+                widget.sail.sync.setPinned(c.conversationId, !c.membership.hasPinTime()).ignore(),
             onTap: () => Navigator.push(
               context,
               MaterialPageRoute<void>(
@@ -281,14 +316,21 @@ class _ChatPageState extends State<ChatPage> {
     super.dispose();
   }
 
-  Widget _bubble(String sender, String text, {bool live = false}) {
+  Widget _bubble(
+    String sender,
+    String text, {
+    bool live = false,
+    List<ReactionCount> reactions = const [],
+  }) {
     final me = widget.sail.userId;
     return Align(
       alignment: sender == me ? Alignment.centerRight : Alignment.centerLeft,
       child: Chip(
         // Bots and agents, by lark's machine prefixes.
         avatar: widget.sail.isMachine(sender) ? const Icon(Icons.smart_toy_outlined) : null,
-        label: Text(live ? '$text …' : text),
+        label: Text(
+          [live ? '$text …' : text, for (final r in reactions) '${r.emoji} ${r.count}'].join('  '),
+        ),
       ),
     );
   }
@@ -311,7 +353,11 @@ class _ChatPageState extends State<ChatPage> {
               children: [
                 for (final m in _messages)
                   if (m.isShown)
-                    _bubble(m.senderId, m.recalled ? '(recalled)' : '${m.seq}. ${m.text}'),
+                    _bubble(
+                      m.senderId,
+                      m.recalled ? '(recalled)' : '${m.seq}. ${m.text}',
+                      reactions: m.reactions,
+                    ),
                 ValueListenableBuilder(
                   valueListenable: _streams,
                   builder: (context, live, _) => Column(

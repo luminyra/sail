@@ -34,6 +34,24 @@ final $typed_data.Uint8List directionDescriptor = $convert
     .base64Decode('CglEaXJlY3Rpb24SGQoVRElSRUNUSU9OX1VOU1BFQ0lGSUVEEAASFQoRRElSRUNUSU9OX0ZPUl'
         'dBUkQQARIWChJESVJFQ1RJT05fQkFDS1dBUkQQAg==');
 
+@$core.Deprecated('Use searchFieldDescriptor instead')
+const SearchField$json = {
+  '1': 'SearchField',
+  '2': [
+    {'1': 'SEARCH_FIELD_UNSPECIFIED', '2': 0},
+    {'1': 'SEARCH_FIELD_TEXT', '2': 1},
+    {'1': 'SEARCH_FIELD_CAPTION', '2': 2},
+    {'1': 'SEARCH_FIELD_FILE_NAME', '2': 3},
+    {'1': 'SEARCH_FIELD_FALLBACK_TEXT', '2': 4},
+  ],
+};
+
+/// Descriptor for `SearchField`. Decode as a `google.protobuf.EnumDescriptorProto`.
+final $typed_data.Uint8List searchFieldDescriptor = $convert
+    .base64Decode('CgtTZWFyY2hGaWVsZBIcChhTRUFSQ0hfRklFTERfVU5TUEVDSUZJRUQQABIVChFTRUFSQ0hfRk'
+        'lFTERfVEVYVBABEhgKFFNFQVJDSF9GSUVMRF9DQVBUSU9OEAISGgoWU0VBUkNIX0ZJRUxEX0ZJ'
+        'TEVfTkFNRRADEh4KGlNFQVJDSF9GSUVMRF9GQUxMQkFDS19URVhUEAQ=');
+
 @$core.Deprecated('Use conversationOrderDescriptor instead')
 const ConversationOrder$json = {
   '1': 'ConversationOrder',
@@ -146,6 +164,89 @@ final $typed_data.Uint8List pullMessagesResponseDescriptor = $convert
         '5NZXNzYWdlUghtZXNzYWdlcxIXCgdtYXhfc2VxGAIgASgDUgZtYXhTZXESGQoIaGFzX21vcmUY'
         'AyABKAhSB2hhc01vcmU=');
 
+@$core.Deprecated('Use searchMessagesRequestDescriptor instead')
+const SearchMessagesRequest$json = {
+  '1': 'SearchMessagesRequest',
+  '2': [
+    {'1': 'query', '3': 1, '4': 1, '5': 9, '10': 'query'},
+    {'1': 'conversation_id', '3': 2, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'sender_id', '3': 3, '4': 1, '5': 9, '10': 'senderId'},
+    {'1': 'kinds', '3': 4, '4': 3, '5': 14, '6': '.lark.chat.v1.MessageKind', '10': 'kinds'},
+    {
+      '1': 'start_time',
+      '3': 5,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'startTime'
+    },
+    {'1': 'end_time', '3': 6, '4': 1, '5': 11, '6': '.google.protobuf.Timestamp', '10': 'endTime'},
+    {'1': 'page_size', '3': 7, '4': 1, '5': 5, '10': 'pageSize'},
+    {'1': 'page_token', '3': 8, '4': 1, '5': 9, '10': 'pageToken'},
+  ],
+};
+
+/// Descriptor for `SearchMessagesRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List searchMessagesRequestDescriptor = $convert
+    .base64Decode('ChVTZWFyY2hNZXNzYWdlc1JlcXVlc3QSFAoFcXVlcnkYASABKAlSBXF1ZXJ5EicKD2NvbnZlcn'
+        'NhdGlvbl9pZBgCIAEoA1IOY29udmVyc2F0aW9uSWQSGwoJc2VuZGVyX2lkGAMgASgJUghzZW5k'
+        'ZXJJZBIvCgVraW5kcxgEIAMoDjIZLmxhcmsuY2hhdC52MS5NZXNzYWdlS2luZFIFa2luZHMSOQ'
+        'oKc3RhcnRfdGltZRgFIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCXN0YXJ0VGlt'
+        'ZRI1CghlbmRfdGltZRgGIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSB2VuZFRpbW'
+        'USGwoJcGFnZV9zaXplGAcgASgFUghwYWdlU2l6ZRIdCgpwYWdlX3Rva2VuGAggASgJUglwYWdl'
+        'VG9rZW4=');
+
+@$core.Deprecated('Use searchMessagesResponseDescriptor instead')
+const SearchMessagesResponse$json = {
+  '1': 'SearchMessagesResponse',
+  '2': [
+    {'1': 'hits', '3': 1, '4': 3, '5': 11, '6': '.lark.chat.v1.SearchHit', '10': 'hits'},
+    {'1': 'next_page_token', '3': 2, '4': 1, '5': 9, '10': 'nextPageToken'},
+  ],
+};
+
+/// Descriptor for `SearchMessagesResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List searchMessagesResponseDescriptor = $convert
+    .base64Decode('ChZTZWFyY2hNZXNzYWdlc1Jlc3BvbnNlEisKBGhpdHMYASADKAsyFy5sYXJrLmNoYXQudjEuU2'
+        'VhcmNoSGl0UgRoaXRzEiYKD25leHRfcGFnZV90b2tlbhgCIAEoCVINbmV4dFBhZ2VUb2tlbg==');
+
+@$core.Deprecated('Use searchHitDescriptor instead')
+const SearchHit$json = {
+  '1': 'SearchHit',
+  '2': [
+    {'1': 'message', '3': 1, '4': 1, '5': 11, '6': '.lark.chat.v1.Message', '10': 'message'},
+    {
+      '1': 'highlights',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.lark.chat.v1.Highlight',
+      '10': 'highlights'
+    },
+  ],
+};
+
+/// Descriptor for `SearchHit`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List searchHitDescriptor = $convert
+    .base64Decode('CglTZWFyY2hIaXQSLwoHbWVzc2FnZRgBIAEoCzIVLmxhcmsuY2hhdC52MS5NZXNzYWdlUgdtZX'
+        'NzYWdlEjcKCmhpZ2hsaWdodHMYAiADKAsyFy5sYXJrLmNoYXQudjEuSGlnaGxpZ2h0UgpoaWdo'
+        'bGlnaHRz');
+
+@$core.Deprecated('Use highlightDescriptor instead')
+const Highlight$json = {
+  '1': 'Highlight',
+  '2': [
+    {'1': 'field', '3': 1, '4': 1, '5': 14, '6': '.lark.chat.v1.SearchField', '10': 'field'},
+    {'1': 'start', '3': 2, '4': 1, '5': 5, '10': 'start'},
+    {'1': 'end', '3': 3, '4': 1, '5': 5, '10': 'end'},
+  ],
+};
+
+/// Descriptor for `Highlight`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List highlightDescriptor = $convert
+    .base64Decode('CglIaWdobGlnaHQSLwoFZmllbGQYASABKA4yGS5sYXJrLmNoYXQudjEuU2VhcmNoRmllbGRSBW'
+        'ZpZWxkEhQKBXN0YXJ0GAIgASgFUgVzdGFydBIQCgNlbmQYAyABKAVSA2VuZA==');
+
 @$core.Deprecated('Use markReadRequestDescriptor instead')
 const MarkReadRequest$json = {
   '1': 'MarkReadRequest',
@@ -173,6 +274,28 @@ const MarkReadResponse$json = {
 final $typed_data.Uint8List markReadResponseDescriptor = $convert
     .base64Decode('ChBNYXJrUmVhZFJlc3BvbnNlEhkKCHJlYWRfc2VxGAEgASgDUgdyZWFkU2VxEiEKDHVucmVhZF'
         '9jb3VudBgCIAEoA1ILdW5yZWFkQ291bnQ=');
+
+@$core.Deprecated('Use markUnreadRequestDescriptor instead')
+const MarkUnreadRequest$json = {
+  '1': 'MarkUnreadRequest',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+  ],
+};
+
+/// Descriptor for `MarkUnreadRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List markUnreadRequestDescriptor = $convert
+    .base64Decode('ChFNYXJrVW5yZWFkUmVxdWVzdBInCg9jb252ZXJzYXRpb25faWQYASABKANSDmNvbnZlcnNhdG'
+        'lvbklk');
+
+@$core.Deprecated('Use markUnreadResponseDescriptor instead')
+const MarkUnreadResponse$json = {
+  '1': 'MarkUnreadResponse',
+};
+
+/// Descriptor for `MarkUnreadResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List markUnreadResponseDescriptor =
+    $convert.base64Decode('ChJNYXJrVW5yZWFkUmVzcG9uc2U=');
 
 @$core.Deprecated('Use clearHistoryRequestDescriptor instead')
 const ClearHistoryRequest$json = {
@@ -324,6 +447,113 @@ final $typed_data.Uint8List editMessageResponseDescriptor = $convert
     .base64Decode('ChNFZGl0TWVzc2FnZVJlc3BvbnNlEisKBWV2ZW50GAEgASgLMhUubGFyay5jaGF0LnYxLk1lc3'
         'NhZ2VSBWV2ZW50');
 
+@$core.Deprecated('Use addReactionRequestDescriptor instead')
+const AddReactionRequest$json = {
+  '1': 'AddReactionRequest',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'seq', '3': 2, '4': 1, '5': 3, '10': 'seq'},
+    {'1': 'emoji', '3': 3, '4': 1, '5': 9, '10': 'emoji'},
+  ],
+};
+
+/// Descriptor for `AddReactionRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List addReactionRequestDescriptor = $convert
+    .base64Decode('ChJBZGRSZWFjdGlvblJlcXVlc3QSJwoPY29udmVyc2F0aW9uX2lkGAEgASgDUg5jb252ZXJzYX'
+        'Rpb25JZBIQCgNzZXEYAiABKANSA3NlcRIUCgVlbW9qaRgDIAEoCVIFZW1vamk=');
+
+@$core.Deprecated('Use addReactionResponseDescriptor instead')
+const AddReactionResponse$json = {
+  '1': 'AddReactionResponse',
+  '2': [
+    {'1': 'event', '3': 1, '4': 1, '5': 11, '6': '.lark.chat.v1.Message', '10': 'event'},
+    {
+      '1': 'reactions',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.lark.chat.v1.ReactionCount',
+      '10': 'reactions'
+    },
+  ],
+};
+
+/// Descriptor for `AddReactionResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List addReactionResponseDescriptor = $convert
+    .base64Decode('ChNBZGRSZWFjdGlvblJlc3BvbnNlEisKBWV2ZW50GAEgASgLMhUubGFyay5jaGF0LnYxLk1lc3'
+        'NhZ2VSBWV2ZW50EjkKCXJlYWN0aW9ucxgCIAMoCzIbLmxhcmsuY2hhdC52MS5SZWFjdGlvbkNv'
+        'dW50UglyZWFjdGlvbnM=');
+
+@$core.Deprecated('Use removeReactionRequestDescriptor instead')
+const RemoveReactionRequest$json = {
+  '1': 'RemoveReactionRequest',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'seq', '3': 2, '4': 1, '5': 3, '10': 'seq'},
+    {'1': 'emoji', '3': 3, '4': 1, '5': 9, '10': 'emoji'},
+  ],
+};
+
+/// Descriptor for `RemoveReactionRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List removeReactionRequestDescriptor = $convert
+    .base64Decode('ChVSZW1vdmVSZWFjdGlvblJlcXVlc3QSJwoPY29udmVyc2F0aW9uX2lkGAEgASgDUg5jb252ZX'
+        'JzYXRpb25JZBIQCgNzZXEYAiABKANSA3NlcRIUCgVlbW9qaRgDIAEoCVIFZW1vamk=');
+
+@$core.Deprecated('Use removeReactionResponseDescriptor instead')
+const RemoveReactionResponse$json = {
+  '1': 'RemoveReactionResponse',
+  '2': [
+    {'1': 'event', '3': 1, '4': 1, '5': 11, '6': '.lark.chat.v1.Message', '10': 'event'},
+    {
+      '1': 'reactions',
+      '3': 2,
+      '4': 3,
+      '5': 11,
+      '6': '.lark.chat.v1.ReactionCount',
+      '10': 'reactions'
+    },
+  ],
+};
+
+/// Descriptor for `RemoveReactionResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List removeReactionResponseDescriptor = $convert
+    .base64Decode('ChZSZW1vdmVSZWFjdGlvblJlc3BvbnNlEisKBWV2ZW50GAEgASgLMhUubGFyay5jaGF0LnYxLk'
+        '1lc3NhZ2VSBWV2ZW50EjkKCXJlYWN0aW9ucxgCIAMoCzIbLmxhcmsuY2hhdC52MS5SZWFjdGlv'
+        'bkNvdW50UglyZWFjdGlvbnM=');
+
+@$core.Deprecated('Use listReactionsRequestDescriptor instead')
+const ListReactionsRequest$json = {
+  '1': 'ListReactionsRequest',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'seq', '3': 2, '4': 1, '5': 3, '10': 'seq'},
+    {'1': 'emoji', '3': 3, '4': 1, '5': 9, '10': 'emoji'},
+    {'1': 'page_size', '3': 4, '4': 1, '5': 5, '10': 'pageSize'},
+    {'1': 'page_token', '3': 5, '4': 1, '5': 9, '10': 'pageToken'},
+  ],
+};
+
+/// Descriptor for `ListReactionsRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listReactionsRequestDescriptor = $convert
+    .base64Decode('ChRMaXN0UmVhY3Rpb25zUmVxdWVzdBInCg9jb252ZXJzYXRpb25faWQYASABKANSDmNvbnZlcn'
+        'NhdGlvbklkEhAKA3NlcRgCIAEoA1IDc2VxEhQKBWVtb2ppGAMgASgJUgVlbW9qaRIbCglwYWdl'
+        'X3NpemUYBCABKAVSCHBhZ2VTaXplEh0KCnBhZ2VfdG9rZW4YBSABKAlSCXBhZ2VUb2tlbg==');
+
+@$core.Deprecated('Use listReactionsResponseDescriptor instead')
+const ListReactionsResponse$json = {
+  '1': 'ListReactionsResponse',
+  '2': [
+    {'1': 'reactions', '3': 1, '4': 3, '5': 11, '6': '.lark.chat.v1.Reaction', '10': 'reactions'},
+    {'1': 'next_page_token', '3': 2, '4': 1, '5': 9, '10': 'nextPageToken'},
+  ],
+};
+
+/// Descriptor for `ListReactionsResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List listReactionsResponseDescriptor = $convert
+    .base64Decode('ChVMaXN0UmVhY3Rpb25zUmVzcG9uc2USNAoJcmVhY3Rpb25zGAEgAygLMhYubGFyay5jaGF0Ln'
+        'YxLlJlYWN0aW9uUglyZWFjdGlvbnMSJgoPbmV4dF9wYWdlX3Rva2VuGAIgASgJUg1uZXh0UGFn'
+        'ZVRva2Vu');
+
 @$core.Deprecated('Use createDirectConversationRequestDescriptor instead')
 const CreateDirectConversationRequest$json = {
   '1': 'CreateDirectConversationRequest',
@@ -344,13 +574,15 @@ const CreateGroupRequest$json = {
     {'1': 'name', '3': 1, '4': 1, '5': 9, '10': 'name'},
     {'1': 'avatar_key', '3': 2, '4': 1, '5': 9, '10': 'avatarKey'},
     {'1': 'member_ids', '3': 3, '4': 3, '5': 9, '10': 'memberIds'},
+    {'1': 'client_group_id', '3': 4, '4': 1, '5': 9, '10': 'clientGroupId'},
   ],
 };
 
 /// Descriptor for `CreateGroupRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List createGroupRequestDescriptor = $convert
     .base64Decode('ChJDcmVhdGVHcm91cFJlcXVlc3QSEgoEbmFtZRgBIAEoCVIEbmFtZRIdCgphdmF0YXJfa2V5GA'
-        'IgASgJUglhdmF0YXJLZXkSHQoKbWVtYmVyX2lkcxgDIAMoCVIJbWVtYmVySWRz');
+        'IgASgJUglhdmF0YXJLZXkSHQoKbWVtYmVyX2lkcxgDIAMoCVIJbWVtYmVySWRzEiYKD2NsaWVu'
+        'dF9ncm91cF9pZBgEIAEoCVINY2xpZW50R3JvdXBJZA==');
 
 @$core.Deprecated('Use getConversationRequestDescriptor instead')
 const GetConversationRequest$json = {
@@ -472,6 +704,28 @@ const HideConversationResponse$json = {
 /// Descriptor for `HideConversationResponse`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List hideConversationResponseDescriptor =
     $convert.base64Decode('ChhIaWRlQ29udmVyc2F0aW9uUmVzcG9uc2U=');
+
+@$core.Deprecated('Use unhideConversationRequestDescriptor instead')
+const UnhideConversationRequest$json = {
+  '1': 'UnhideConversationRequest',
+  '2': [
+    {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+  ],
+};
+
+/// Descriptor for `UnhideConversationRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List unhideConversationRequestDescriptor = $convert
+    .base64Decode('ChlVbmhpZGVDb252ZXJzYXRpb25SZXF1ZXN0EicKD2NvbnZlcnNhdGlvbl9pZBgBIAEoA1IOY2'
+        '9udmVyc2F0aW9uSWQ=');
+
+@$core.Deprecated('Use unhideConversationResponseDescriptor instead')
+const UnhideConversationResponse$json = {
+  '1': 'UnhideConversationResponse',
+};
+
+/// Descriptor for `UnhideConversationResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List unhideConversationResponseDescriptor =
+    $convert.base64Decode('ChpVbmhpZGVDb252ZXJzYXRpb25SZXNwb25zZQ==');
 
 @$core.Deprecated('Use setMutedRequestDescriptor instead')
 const SetMutedRequest$json = {
@@ -1005,9 +1259,21 @@ const $core.Map<$core.String, $core.dynamic> ChatServiceBase$json = {
       '4': {}
     },
     {
+      '1': 'SearchMessages',
+      '2': '.lark.chat.v1.SearchMessagesRequest',
+      '3': '.lark.chat.v1.SearchMessagesResponse',
+      '4': {}
+    },
+    {
       '1': 'MarkRead',
       '2': '.lark.chat.v1.MarkReadRequest',
       '3': '.lark.chat.v1.MarkReadResponse',
+      '4': {}
+    },
+    {
+      '1': 'MarkUnread',
+      '2': '.lark.chat.v1.MarkUnreadRequest',
+      '3': '.lark.chat.v1.MarkUnreadResponse',
       '4': {}
     },
     {
@@ -1033,6 +1299,24 @@ const $core.Map<$core.String, $core.dynamic> ChatServiceBase$json = {
       '1': 'EditMessage',
       '2': '.lark.chat.v1.EditMessageRequest',
       '3': '.lark.chat.v1.EditMessageResponse',
+      '4': {}
+    },
+    {
+      '1': 'AddReaction',
+      '2': '.lark.chat.v1.AddReactionRequest',
+      '3': '.lark.chat.v1.AddReactionResponse',
+      '4': {}
+    },
+    {
+      '1': 'RemoveReaction',
+      '2': '.lark.chat.v1.RemoveReactionRequest',
+      '3': '.lark.chat.v1.RemoveReactionResponse',
+      '4': {}
+    },
+    {
+      '1': 'ListReactions',
+      '2': '.lark.chat.v1.ListReactionsRequest',
+      '3': '.lark.chat.v1.ListReactionsResponse',
       '4': {}
     },
     {
@@ -1075,6 +1359,12 @@ const $core.Map<$core.String, $core.dynamic> ChatServiceBase$json = {
       '1': 'HideConversation',
       '2': '.lark.chat.v1.HideConversationRequest',
       '3': '.lark.chat.v1.HideConversationResponse',
+      '4': {}
+    },
+    {
+      '1': 'UnhideConversation',
+      '2': '.lark.chat.v1.UnhideConversationRequest',
+      '3': '.lark.chat.v1.UnhideConversationResponse',
       '4': {}
     },
     {
@@ -1194,10 +1484,18 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>> ChatServic
   '.lark.chat.v1.SystemEvent': $0.SystemEvent$json,
   '.lark.chat.v1.SystemEvent.AttributesEntry': $0.SystemEvent_AttributesEntry$json,
   '.google.protobuf.Timestamp': $1.Timestamp$json,
+  '.lark.chat.v1.ReactionCount': $0.ReactionCount$json,
+  '.lark.chat.v1.ReactionChange': $0.ReactionChange$json,
   '.lark.chat.v1.PullMessagesRequest': PullMessagesRequest$json,
   '.lark.chat.v1.PullMessagesResponse': PullMessagesResponse$json,
+  '.lark.chat.v1.SearchMessagesRequest': SearchMessagesRequest$json,
+  '.lark.chat.v1.SearchMessagesResponse': SearchMessagesResponse$json,
+  '.lark.chat.v1.SearchHit': SearchHit$json,
+  '.lark.chat.v1.Highlight': Highlight$json,
   '.lark.chat.v1.MarkReadRequest': MarkReadRequest$json,
   '.lark.chat.v1.MarkReadResponse': MarkReadResponse$json,
+  '.lark.chat.v1.MarkUnreadRequest': MarkUnreadRequest$json,
+  '.lark.chat.v1.MarkUnreadResponse': MarkUnreadResponse$json,
   '.lark.chat.v1.ClearHistoryRequest': ClearHistoryRequest$json,
   '.lark.chat.v1.ClearHistoryResponse': ClearHistoryResponse$json,
   '.lark.chat.v1.TypingRequest': TypingRequest$json,
@@ -1217,6 +1515,13 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>> ChatServic
   '.lark.chat.v1.RecallMessageResponse': RecallMessageResponse$json,
   '.lark.chat.v1.EditMessageRequest': EditMessageRequest$json,
   '.lark.chat.v1.EditMessageResponse': EditMessageResponse$json,
+  '.lark.chat.v1.AddReactionRequest': AddReactionRequest$json,
+  '.lark.chat.v1.AddReactionResponse': AddReactionResponse$json,
+  '.lark.chat.v1.RemoveReactionRequest': RemoveReactionRequest$json,
+  '.lark.chat.v1.RemoveReactionResponse': RemoveReactionResponse$json,
+  '.lark.chat.v1.ListReactionsRequest': ListReactionsRequest$json,
+  '.lark.chat.v1.ListReactionsResponse': ListReactionsResponse$json,
+  '.lark.chat.v1.Reaction': $0.Reaction$json,
   '.lark.chat.v1.CreateDirectConversationRequest': CreateDirectConversationRequest$json,
   '.lark.chat.v1.CreateGroupRequest': CreateGroupRequest$json,
   '.lark.chat.v1.GetConversationRequest': GetConversationRequest$json,
@@ -1227,6 +1532,8 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>> ChatServic
   '.lark.chat.v1.DisbandGroupResponse': DisbandGroupResponse$json,
   '.lark.chat.v1.HideConversationRequest': HideConversationRequest$json,
   '.lark.chat.v1.HideConversationResponse': HideConversationResponse$json,
+  '.lark.chat.v1.UnhideConversationRequest': UnhideConversationRequest$json,
+  '.lark.chat.v1.UnhideConversationResponse': UnhideConversationResponse$json,
   '.lark.chat.v1.SetMutedRequest': SetMutedRequest$json,
   '.lark.chat.v1.SetMutedResponse': SetMutedResponse$json,
   '.lark.chat.v1.SetPinnedRequest': SetPinnedRequest$json,
@@ -1273,10 +1580,16 @@ final $typed_data.Uint8List chatServiceDescriptor = $convert
         'LC92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L21lc3NhZ2VzOgEqWhEiDC92MS'
         '9tZXNzYWdlczoBKhKPAQoMUHVsbE1lc3NhZ2VzEiEubGFyay5jaGF0LnYxLlB1bGxNZXNzYWdl'
         'c1JlcXVlc3QaIi5sYXJrLmNoYXQudjEuUHVsbE1lc3NhZ2VzUmVzcG9uc2UiOJr/GgCC0+STAi'
-        '4SLC92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L21lc3NhZ2VzEoYBCghNYXJr'
-        'UmVhZBIdLmxhcmsuY2hhdC52MS5NYXJrUmVhZFJlcXVlc3QaHi5sYXJrLmNoYXQudjEuTWFya1'
-        'JlYWRSZXNwb25zZSI7mv8aAILT5JMCMSIsL3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlv'
-        'bl9pZH06bWFya1JlYWQ6ASoSlgEKDENsZWFySGlzdG9yeRIhLmxhcmsuY2hhdC52MS5DbGVhck'
+        '4SLC92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L21lc3NhZ2VzErkBCg5TZWFy'
+        'Y2hNZXNzYWdlcxIjLmxhcmsuY2hhdC52MS5TZWFyY2hNZXNzYWdlc1JlcXVlc3QaJC5sYXJrLm'
+        'NoYXQudjEuU2VhcmNoTWVzc2FnZXNSZXNwb25zZSJcmv8aAILT5JMCUiITL3YxL21lc3NhZ2Vz'
+        'OnNlYXJjaDoBKlo4IjMvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfS9tZXNzYW'
+        'dlczpzZWFyY2g6ASoShgEKCE1hcmtSZWFkEh0ubGFyay5jaGF0LnYxLk1hcmtSZWFkUmVxdWVz'
+        'dBoeLmxhcmsuY2hhdC52MS5NYXJrUmVhZFJlc3BvbnNlIjua/xoAgtPkkwIxIiwvdjEvY29udm'
+        'Vyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfTptYXJrUmVhZDoBKhKOAQoKTWFya1VucmVhZBIf'
+        'LmxhcmsuY2hhdC52MS5NYXJrVW5yZWFkUmVxdWVzdBogLmxhcmsuY2hhdC52MS5NYXJrVW5yZW'
+        'FkUmVzcG9uc2UiPZr/GgCC0+STAjMiLi92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25f'
+        'aWR9Om1hcmtVbnJlYWQ6ASoSlgEKDENsZWFySGlzdG9yeRIhLmxhcmsuY2hhdC52MS5DbGVhck'
         'hpc3RvcnlSZXF1ZXN0GiIubGFyay5jaGF0LnYxLkNsZWFySGlzdG9yeVJlc3BvbnNlIj+a/xoA'
         'gtPkkwI1IjAvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfTpjbGVhckhpc3Rvcn'
         'k6ASoSfgoGVHlwaW5nEhsubGFyay5jaGF0LnYxLlR5cGluZ1JlcXVlc3QaHC5sYXJrLmNoYXQu'
@@ -1288,72 +1601,84 @@ final $typed_data.Uint8List chatServiceDescriptor = $convert
         'Vyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfS9tZXNzYWdlcy97c2VxfTpyZWNhbGw6ASoSmgEK'
         'C0VkaXRNZXNzYWdlEiAubGFyay5jaGF0LnYxLkVkaXRNZXNzYWdlUmVxdWVzdBohLmxhcmsuY2'
         'hhdC52MS5FZGl0TWVzc2FnZVJlc3BvbnNlIkaa/xoAgtPkkwI8IjcvdjEvY29udmVyc2F0aW9u'
-        'cy97Y29udmVyc2F0aW9uX2lkfS9tZXNzYWdlcy97c2VxfTplZGl0OgEqEo4BChhDcmVhdGVEaX'
-        'JlY3RDb252ZXJzYXRpb24SLS5sYXJrLmNoYXQudjEuQ3JlYXRlRGlyZWN0Q29udmVyc2F0aW9u'
-        'UmVxdWVzdBoaLmxhcmsuY2hhdC52MS5Db252ZXJzYXRpb24iJ5r/GgCC0+STAh0iGC92MS9jb2'
-        '52ZXJzYXRpb25zOmRpcmVjdDoBKhJzCgtDcmVhdGVHcm91cBIgLmxhcmsuY2hhdC52MS5DcmVh'
-        'dGVHcm91cFJlcXVlc3QaGi5sYXJrLmNoYXQudjEuQ29udmVyc2F0aW9uIiaa/xoAgtPkkwIcIh'
-        'cvdjEvY29udmVyc2F0aW9uczpncm91cDoBKhKEAQoPR2V0Q29udmVyc2F0aW9uEiQubGFyay5j'
-        'aGF0LnYxLkdldENvbnZlcnNhdGlvblJlcXVlc3QaGi5sYXJrLmNoYXQudjEuQ29udmVyc2F0aW'
-        '9uIi+a/xoAgtPkkwIlEiMvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfRKDAQoR'
-        'TGlzdENvbnZlcnNhdGlvbnMSJi5sYXJrLmNoYXQudjEuTGlzdENvbnZlcnNhdGlvbnNSZXF1ZX'
-        'N0GicubGFyay5jaGF0LnYxLkxpc3RDb252ZXJzYXRpb25zUmVzcG9uc2UiHZr/GgCC0+STAhMS'
-        'ES92MS9jb252ZXJzYXRpb25zEoYBCgtVcGRhdGVHcm91cBIgLmxhcmsuY2hhdC52MS5VcGRhdG'
-        'VHcm91cFJlcXVlc3QaGi5sYXJrLmNoYXQudjEuQ29udmVyc2F0aW9uIjma/xoAgtPkkwIvIiov'
-        'djEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfTp1cGRhdGU6ASoSkQEKDERpc2Jhbm'
-        'RHcm91cBIhLmxhcmsuY2hhdC52MS5EaXNiYW5kR3JvdXBSZXF1ZXN0GiIubGFyay5jaGF0LnYx'
-        'LkRpc2JhbmRHcm91cFJlc3BvbnNlIjqa/xoAgtPkkwIwIisvdjEvY29udmVyc2F0aW9ucy97Y2'
-        '9udmVyc2F0aW9uX2lkfTpkaXNiYW5kOgEqEpoBChBIaWRlQ29udmVyc2F0aW9uEiUubGFyay5j'
-        'aGF0LnYxLkhpZGVDb252ZXJzYXRpb25SZXF1ZXN0GiYubGFyay5jaGF0LnYxLkhpZGVDb252ZX'
-        'JzYXRpb25SZXNwb25zZSI3mv8aAILT5JMCLSIoL3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNh'
-        'dGlvbl9pZH06aGlkZToBKhKGAQoIU2V0TXV0ZWQSHS5sYXJrLmNoYXQudjEuU2V0TXV0ZWRSZX'
-        'F1ZXN0Gh4ubGFyay5jaGF0LnYxLlNldE11dGVkUmVzcG9uc2UiO5r/GgCC0+STAjEiLC92MS9j'
-        'b252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9OnNldE11dGVkOgEqEooBCglTZXRQaW5uZW'
-        'QSHi5sYXJrLmNoYXQudjEuU2V0UGlubmVkUmVxdWVzdBofLmxhcmsuY2hhdC52MS5TZXRQaW5u'
-        'ZWRSZXNwb25zZSI8mv8aAILT5JMCMiItL3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlvbl'
-        '9pZH06c2V0UGlubmVkOgEqEosBCgtMaXN0TWVtYmVycxIgLmxhcmsuY2hhdC52MS5MaXN0TWVt'
-        'YmVyc1JlcXVlc3QaIS5sYXJrLmNoYXQudjEuTGlzdE1lbWJlcnNSZXNwb25zZSI3mv8aAILT5J'
-        'MCLRIrL3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlvbl9pZH0vbWVtYmVycxKLAQoKQWRk'
-        'TWVtYmVycxIfLmxhcmsuY2hhdC52MS5BZGRNZW1iZXJzUmVxdWVzdBogLmxhcmsuY2hhdC52MS'
-        '5BZGRNZW1iZXJzUmVzcG9uc2UiOpr/GgCC0+STAjAiKy92MS9jb252ZXJzYXRpb25zL3tjb252'
-        'ZXJzYXRpb25faWR9L21lbWJlcnM6ASoSogEKDFJlbW92ZU1lbWJlchIhLmxhcmsuY2hhdC52MS'
-        '5SZW1vdmVNZW1iZXJSZXF1ZXN0GiIubGFyay5jaGF0LnYxLlJlbW92ZU1lbWJlclJlc3BvbnNl'
-        'Ikua/xoAgtPkkwJBIjwvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfS9tZW1iZX'
-        'JzL3t1c2VyX2lkfTpyZW1vdmU6ASoSngEKEUxlYXZlQ29udmVyc2F0aW9uEiYubGFyay5jaGF0'
-        'LnYxLkxlYXZlQ29udmVyc2F0aW9uUmVxdWVzdBonLmxhcmsuY2hhdC52MS5MZWF2ZUNvbnZlcn'
-        'NhdGlvblJlc3BvbnNlIjia/xoAgtPkkwIuIikvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0'
-        'aW9uX2lkfTpsZWF2ZToBKhKmAQoNU2V0TWVtYmVyUm9sZRIiLmxhcmsuY2hhdC52MS5TZXRNZW'
-        '1iZXJSb2xlUmVxdWVzdBojLmxhcmsuY2hhdC52MS5TZXRNZW1iZXJSb2xlUmVzcG9uc2UiTJr/'
-        'GgCC0+STAkIiPS92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L21lbWJlcnMve3'
-        'VzZXJfaWR9OnNldFJvbGU6ASoSqgEKEVRyYW5zZmVyT3duZXJzaGlwEiYubGFyay5jaGF0LnYx'
-        'LlRyYW5zZmVyT3duZXJzaGlwUmVxdWVzdBonLmxhcmsuY2hhdC52MS5UcmFuc2Zlck93bmVyc2'
-        'hpcFJlc3BvbnNlIkSa/xoAgtPkkwI6IjUvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9u'
-        'X2lkfTp0cmFuc2Zlck93bmVyc2hpcDoBKhKvAQoQU2V0TWVtYmVyU2lsZW5jZRIlLmxhcmsuY2'
-        'hhdC52MS5TZXRNZW1iZXJTaWxlbmNlUmVxdWVzdBomLmxhcmsuY2hhdC52MS5TZXRNZW1iZXJT'
-        'aWxlbmNlUmVzcG9uc2UiTJr/GgCC0+STAkIiPS92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYX'
-        'Rpb25faWR9L21lbWJlcnMve3VzZXJfaWR9OnNpbGVuY2U6ASoSkgEKD1NldEdyb3VwU2lsZW5j'
-        'ZRIkLmxhcmsuY2hhdC52MS5TZXRHcm91cFNpbGVuY2VSZXF1ZXN0GhoubGFyay5jaGF0LnYxLk'
-        'NvbnZlcnNhdGlvbiI9mv8aAILT5JMCMyIuL3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlv'
-        'bl9pZH06c2V0U2lsZW5jZToBKhKRAQoMQ3JlYXRlVXBsb2FkEiEubGFyay5jaGF0LnYxLkNyZW'
-        'F0ZVVwbG9hZFJlcXVlc3QaIi5sYXJrLmNoYXQudjEuQ3JlYXRlVXBsb2FkUmVzcG9uc2UiOpr/'
-        'GgCC0+STAjAiKy92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L3VwbG9hZHM6AS'
-        'oSlgEKDkdldERvd25sb2FkVVJMEiMubGFyay5jaGF0LnYxLkdldERvd25sb2FkVVJMUmVxdWVz'
-        'dBokLmxhcmsuY2hhdC52MS5HZXREb3dubG9hZFVSTFJlc3BvbnNlIjma/xoAgtPkkwIvEi0vdj'
-        'EvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfS9kb3dubG9hZHMSjgEKC1N0YXJ0U3Ry'
-        'ZWFtEiAubGFyay5jaGF0LnYxLlN0YXJ0U3RyZWFtUmVxdWVzdBohLmxhcmsuY2hhdC52MS5TdG'
-        'FydFN0cmVhbVJlc3BvbnNlIjqa/xoAgtPkkwIwIisvdjEvY29udmVyc2F0aW9ucy97Y29udmVy'
-        'c2F0aW9uX2lkfS9zdHJlYW1zOgEqEqQBCgxBcHBlbmRTdHJlYW0SIS5sYXJrLmNoYXQudjEuQX'
-        'BwZW5kU3RyZWFtUmVxdWVzdBoiLmxhcmsuY2hhdC52MS5BcHBlbmRTdHJlYW1SZXNwb25zZSJN'
-        'mv8aAILT5JMCQyI+L3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlvbl9pZH0vc3RyZWFtcy'
-        '97c3RyZWFtX2lkfTphcHBlbmQ6ASoSpAEKDEZpbmlzaFN0cmVhbRIhLmxhcmsuY2hhdC52MS5G'
-        'aW5pc2hTdHJlYW1SZXF1ZXN0GiIubGFyay5jaGF0LnYxLkZpbmlzaFN0cmVhbVJlc3BvbnNlIk'
-        '2a/xoAgtPkkwJDIj4vdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfS9zdHJlYW1z'
-        'L3tzdHJlYW1faWR9OmZpbmlzaDoBKhKTAQoLQWJvcnRTdHJlYW0SIC5sYXJrLmNoYXQudjEuQW'
-        'JvcnRTdHJlYW1SZXF1ZXN0GhQubGFyay5jaGF0LnYxLlN0cmVhbSJMmv8aAILT5JMCQiI9L3Yx'
-        'L2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlvbl9pZH0vc3RyZWFtcy97c3RyZWFtX2lkfTphYm'
-        '9ydDoBKhKLAQoLTGlzdFN0cmVhbXMSIC5sYXJrLmNoYXQudjEuTGlzdFN0cmVhbXNSZXF1ZXN0'
-        'GiEubGFyay5jaGF0LnYxLkxpc3RTdHJlYW1zUmVzcG9uc2UiN5r/GgCC0+STAi0SKy92MS9jb2'
-        '52ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L3N0cmVhbXMShgEKCUdldFN0cmVhbRIeLmxh'
-        'cmsuY2hhdC52MS5HZXRTdHJlYW1SZXF1ZXN0GhQubGFyay5jaGF0LnYxLlN0cmVhbSJDmv8aAI'
-        'LT5JMCORI3L3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlvbl9pZH0vc3RyZWFtcy97c3Ry'
-        'ZWFtX2lkfQ==');
+        'cy97Y29udmVyc2F0aW9uX2lkfS9tZXNzYWdlcy97c2VxfTplZGl0OgEqEqEBCgtBZGRSZWFjdG'
+        'lvbhIgLmxhcmsuY2hhdC52MS5BZGRSZWFjdGlvblJlcXVlc3QaIS5sYXJrLmNoYXQudjEuQWRk'
+        'UmVhY3Rpb25SZXNwb25zZSJNmv8aAILT5JMCQyI+L3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcn'
+        'NhdGlvbl9pZH0vbWVzc2FnZXMve3NlcX06YWRkUmVhY3Rpb246ASoSrQEKDlJlbW92ZVJlYWN0'
+        'aW9uEiMubGFyay5jaGF0LnYxLlJlbW92ZVJlYWN0aW9uUmVxdWVzdBokLmxhcmsuY2hhdC52MS'
+        '5SZW1vdmVSZWFjdGlvblJlc3BvbnNlIlCa/xoAgtPkkwJGIkEvdjEvY29udmVyc2F0aW9ucy97'
+        'Y29udmVyc2F0aW9uX2lkfS9tZXNzYWdlcy97c2VxfTpyZW1vdmVSZWFjdGlvbjoBKhKiAQoNTG'
+        'lzdFJlYWN0aW9ucxIiLmxhcmsuY2hhdC52MS5MaXN0UmVhY3Rpb25zUmVxdWVzdBojLmxhcmsu'
+        'Y2hhdC52MS5MaXN0UmVhY3Rpb25zUmVzcG9uc2UiSJr/GgCC0+STAj4SPC92MS9jb252ZXJzYX'
+        'Rpb25zL3tjb252ZXJzYXRpb25faWR9L21lc3NhZ2VzL3tzZXF9L3JlYWN0aW9ucxKOAQoYQ3Jl'
+        'YXRlRGlyZWN0Q29udmVyc2F0aW9uEi0ubGFyay5jaGF0LnYxLkNyZWF0ZURpcmVjdENvbnZlcn'
+        'NhdGlvblJlcXVlc3QaGi5sYXJrLmNoYXQudjEuQ29udmVyc2F0aW9uIiea/xoAgtPkkwIdIhgv'
+        'djEvY29udmVyc2F0aW9uczpkaXJlY3Q6ASoScwoLQ3JlYXRlR3JvdXASIC5sYXJrLmNoYXQudj'
+        'EuQ3JlYXRlR3JvdXBSZXF1ZXN0GhoubGFyay5jaGF0LnYxLkNvbnZlcnNhdGlvbiImmv8aAILT'
+        '5JMCHCIXL3YxL2NvbnZlcnNhdGlvbnM6Z3JvdXA6ASoShAEKD0dldENvbnZlcnNhdGlvbhIkLm'
+        'xhcmsuY2hhdC52MS5HZXRDb252ZXJzYXRpb25SZXF1ZXN0GhoubGFyay5jaGF0LnYxLkNvbnZl'
+        'cnNhdGlvbiIvmv8aAILT5JMCJRIjL3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlvbl9pZH'
+        '0SgwEKEUxpc3RDb252ZXJzYXRpb25zEiYubGFyay5jaGF0LnYxLkxpc3RDb252ZXJzYXRpb25z'
+        'UmVxdWVzdBonLmxhcmsuY2hhdC52MS5MaXN0Q29udmVyc2F0aW9uc1Jlc3BvbnNlIh2a/xoAgt'
+        'PkkwITEhEvdjEvY29udmVyc2F0aW9ucxKGAQoLVXBkYXRlR3JvdXASIC5sYXJrLmNoYXQudjEu'
+        'VXBkYXRlR3JvdXBSZXF1ZXN0GhoubGFyay5jaGF0LnYxLkNvbnZlcnNhdGlvbiI5mv8aAILT5J'
+        'MCLyIqL3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlvbl9pZH06dXBkYXRlOgEqEpEBCgxE'
+        'aXNiYW5kR3JvdXASIS5sYXJrLmNoYXQudjEuRGlzYmFuZEdyb3VwUmVxdWVzdBoiLmxhcmsuY2'
+        'hhdC52MS5EaXNiYW5kR3JvdXBSZXNwb25zZSI6mv8aAILT5JMCMCIrL3YxL2NvbnZlcnNhdGlv'
+        'bnMve2NvbnZlcnNhdGlvbl9pZH06ZGlzYmFuZDoBKhKaAQoQSGlkZUNvbnZlcnNhdGlvbhIlLm'
+        'xhcmsuY2hhdC52MS5IaWRlQ29udmVyc2F0aW9uUmVxdWVzdBomLmxhcmsuY2hhdC52MS5IaWRl'
+        'Q29udmVyc2F0aW9uUmVzcG9uc2UiN5r/GgCC0+STAi0iKC92MS9jb252ZXJzYXRpb25zL3tjb2'
+        '52ZXJzYXRpb25faWR9OmhpZGU6ASoSogEKElVuaGlkZUNvbnZlcnNhdGlvbhInLmxhcmsuY2hh'
+        'dC52MS5VbmhpZGVDb252ZXJzYXRpb25SZXF1ZXN0GigubGFyay5jaGF0LnYxLlVuaGlkZUNvbn'
+        'ZlcnNhdGlvblJlc3BvbnNlIjma/xoAgtPkkwIvIiovdjEvY29udmVyc2F0aW9ucy97Y29udmVy'
+        'c2F0aW9uX2lkfTp1bmhpZGU6ASoShgEKCFNldE11dGVkEh0ubGFyay5jaGF0LnYxLlNldE11dG'
+        'VkUmVxdWVzdBoeLmxhcmsuY2hhdC52MS5TZXRNdXRlZFJlc3BvbnNlIjua/xoAgtPkkwIxIiwv'
+        'djEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfTpzZXRNdXRlZDoBKhKKAQoJU2V0UG'
+        'lubmVkEh4ubGFyay5jaGF0LnYxLlNldFBpbm5lZFJlcXVlc3QaHy5sYXJrLmNoYXQudjEuU2V0'
+        'UGlubmVkUmVzcG9uc2UiPJr/GgCC0+STAjIiLS92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYX'
+        'Rpb25faWR9OnNldFBpbm5lZDoBKhKLAQoLTGlzdE1lbWJlcnMSIC5sYXJrLmNoYXQudjEuTGlz'
+        'dE1lbWJlcnNSZXF1ZXN0GiEubGFyay5jaGF0LnYxLkxpc3RNZW1iZXJzUmVzcG9uc2UiN5r/Gg'
+        'CC0+STAi0SKy92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L21lbWJlcnMSiwEK'
+        'CkFkZE1lbWJlcnMSHy5sYXJrLmNoYXQudjEuQWRkTWVtYmVyc1JlcXVlc3QaIC5sYXJrLmNoYX'
+        'QudjEuQWRkTWVtYmVyc1Jlc3BvbnNlIjqa/xoAgtPkkwIwIisvdjEvY29udmVyc2F0aW9ucy97'
+        'Y29udmVyc2F0aW9uX2lkfS9tZW1iZXJzOgEqEqIBCgxSZW1vdmVNZW1iZXISIS5sYXJrLmNoYX'
+        'QudjEuUmVtb3ZlTWVtYmVyUmVxdWVzdBoiLmxhcmsuY2hhdC52MS5SZW1vdmVNZW1iZXJSZXNw'
+        'b25zZSJLmv8aAILT5JMCQSI8L3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlvbl9pZH0vbW'
+        'VtYmVycy97dXNlcl9pZH06cmVtb3ZlOgEqEp4BChFMZWF2ZUNvbnZlcnNhdGlvbhImLmxhcmsu'
+        'Y2hhdC52MS5MZWF2ZUNvbnZlcnNhdGlvblJlcXVlc3QaJy5sYXJrLmNoYXQudjEuTGVhdmVDb2'
+        '52ZXJzYXRpb25SZXNwb25zZSI4mv8aAILT5JMCLiIpL3YxL2NvbnZlcnNhdGlvbnMve2NvbnZl'
+        'cnNhdGlvbl9pZH06bGVhdmU6ASoSpgEKDVNldE1lbWJlclJvbGUSIi5sYXJrLmNoYXQudjEuU2'
+        'V0TWVtYmVyUm9sZVJlcXVlc3QaIy5sYXJrLmNoYXQudjEuU2V0TWVtYmVyUm9sZVJlc3BvbnNl'
+        'Ikya/xoAgtPkkwJCIj0vdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfS9tZW1iZX'
+        'JzL3t1c2VyX2lkfTpzZXRSb2xlOgEqEqoBChFUcmFuc2Zlck93bmVyc2hpcBImLmxhcmsuY2hh'
+        'dC52MS5UcmFuc2Zlck93bmVyc2hpcFJlcXVlc3QaJy5sYXJrLmNoYXQudjEuVHJhbnNmZXJPd2'
+        '5lcnNoaXBSZXNwb25zZSJEmv8aAILT5JMCOiI1L3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNh'
+        'dGlvbl9pZH06dHJhbnNmZXJPd25lcnNoaXA6ASoSrwEKEFNldE1lbWJlclNpbGVuY2USJS5sYX'
+        'JrLmNoYXQudjEuU2V0TWVtYmVyU2lsZW5jZVJlcXVlc3QaJi5sYXJrLmNoYXQudjEuU2V0TWVt'
+        'YmVyU2lsZW5jZVJlc3BvbnNlIkya/xoAgtPkkwJCIj0vdjEvY29udmVyc2F0aW9ucy97Y29udm'
+        'Vyc2F0aW9uX2lkfS9tZW1iZXJzL3t1c2VyX2lkfTpzaWxlbmNlOgEqEpIBCg9TZXRHcm91cFNp'
+        'bGVuY2USJC5sYXJrLmNoYXQudjEuU2V0R3JvdXBTaWxlbmNlUmVxdWVzdBoaLmxhcmsuY2hhdC'
+        '52MS5Db252ZXJzYXRpb24iPZr/GgCC0+STAjMiLi92MS9jb252ZXJzYXRpb25zL3tjb252ZXJz'
+        'YXRpb25faWR9OnNldFNpbGVuY2U6ASoSkQEKDENyZWF0ZVVwbG9hZBIhLmxhcmsuY2hhdC52MS'
+        '5DcmVhdGVVcGxvYWRSZXF1ZXN0GiIubGFyay5jaGF0LnYxLkNyZWF0ZVVwbG9hZFJlc3BvbnNl'
+        'Ijqa/xoAgtPkkwIwIisvdjEvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfS91cGxvYW'
+        'RzOgEqEpYBCg5HZXREb3dubG9hZFVSTBIjLmxhcmsuY2hhdC52MS5HZXREb3dubG9hZFVSTFJl'
+        'cXVlc3QaJC5sYXJrLmNoYXQudjEuR2V0RG93bmxvYWRVUkxSZXNwb25zZSI5mv8aAILT5JMCLx'
+        'ItL3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlvbl9pZH0vZG93bmxvYWRzEo4BCgtTdGFy'
+        'dFN0cmVhbRIgLmxhcmsuY2hhdC52MS5TdGFydFN0cmVhbVJlcXVlc3QaIS5sYXJrLmNoYXQudj'
+        'EuU3RhcnRTdHJlYW1SZXNwb25zZSI6mv8aAILT5JMCMCIrL3YxL2NvbnZlcnNhdGlvbnMve2Nv'
+        'bnZlcnNhdGlvbl9pZH0vc3RyZWFtczoBKhKkAQoMQXBwZW5kU3RyZWFtEiEubGFyay5jaGF0Ln'
+        'YxLkFwcGVuZFN0cmVhbVJlcXVlc3QaIi5sYXJrLmNoYXQudjEuQXBwZW5kU3RyZWFtUmVzcG9u'
+        'c2UiTZr/GgCC0+STAkMiPi92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L3N0cm'
+        'VhbXMve3N0cmVhbV9pZH06YXBwZW5kOgEqEqQBCgxGaW5pc2hTdHJlYW0SIS5sYXJrLmNoYXQu'
+        'djEuRmluaXNoU3RyZWFtUmVxdWVzdBoiLmxhcmsuY2hhdC52MS5GaW5pc2hTdHJlYW1SZXNwb2'
+        '5zZSJNmv8aAILT5JMCQyI+L3YxL2NvbnZlcnNhdGlvbnMve2NvbnZlcnNhdGlvbl9pZH0vc3Ry'
+        'ZWFtcy97c3RyZWFtX2lkfTpmaW5pc2g6ASoSkwEKC0Fib3J0U3RyZWFtEiAubGFyay5jaGF0Ln'
+        'YxLkFib3J0U3RyZWFtUmVxdWVzdBoULmxhcmsuY2hhdC52MS5TdHJlYW0iTJr/GgCC0+STAkIi'
+        'PS92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L3N0cmVhbXMve3N0cmVhbV9pZH'
+        '06YWJvcnQ6ASoSiwEKC0xpc3RTdHJlYW1zEiAubGFyay5jaGF0LnYxLkxpc3RTdHJlYW1zUmVx'
+        'dWVzdBohLmxhcmsuY2hhdC52MS5MaXN0U3RyZWFtc1Jlc3BvbnNlIjea/xoAgtPkkwItEisvdj'
+        'EvY29udmVyc2F0aW9ucy97Y29udmVyc2F0aW9uX2lkfS9zdHJlYW1zEoYBCglHZXRTdHJlYW0S'
+        'Hi5sYXJrLmNoYXQudjEuR2V0U3RyZWFtUmVxdWVzdBoULmxhcmsuY2hhdC52MS5TdHJlYW0iQ5'
+        'r/GgCC0+STAjkSNy92MS9jb252ZXJzYXRpb25zL3tjb252ZXJzYXRpb25faWR9L3N0cmVhbXMv'
+        'e3N0cmVhbV9pZH0=');
