@@ -1,5 +1,6 @@
-## Unreleased
+## 0.5.0
 
+- Requires sail 0.5.0.
 - `chatList` and `deleteMessages`; schema version 2, to which a database of sail 0.4 is migrated.
 
 ## 0.4.0

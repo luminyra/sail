@@ -1,5 +1,6 @@
-## Unreleased
+## 0.5.0
 
+- Requires sail 0.5.0.
 - `SailLifecycle` takes `bell` and `mast`: their watches ask again when the app returns, and mast's events are sent when it goes.
 
 ## 0.4.0

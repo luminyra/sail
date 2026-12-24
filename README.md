@@ -28,12 +28,12 @@ sail is the client SDK of the Luminyra chat platform, for Flutter and every othe
 
 ## Status
 
-v0.4.0. The API may change before 1.0. Conversation attributes and streaming messages need lark v0.13 or later; till's API is supported with subscriptions and pushes. Not released yet:
+v0.5.0. The API may change before 1.0. Conversation attributes and streaming messages need lark v0.13 or later; till's API is supported with subscriptions and pushes. Some calls need newer services:
 
-- `markUnread`, `unhideConversation` and `createGroup`'s `clientGroupId` need a lark after v0.16.0. An older one fails the first two with `SAIL_UNSUPPORTED` and makes a group each time.
-- `sail.crate` and `sail.murmur`: neither service has a release yet.
-- till's [App Store](#the-app-store) purchases need a till after v0.12.0.
-- [Client versions](#client-versions) need a quay after v0.17.0. An older one never asks for an upgrade.
+- `markUnread`, `unhideConversation` and `createGroup`'s `clientGroupId` need lark v0.17.0 or later. An older one fails the first two with `SAIL_UNSUPPORTED` and makes a group each time.
+- `sail.crate` and `sail.murmur` need crate and murmur, v0.1.0 or later.
+- till's [App Store](#the-app-store) purchases need till v0.13.0 or later.
+- [Client versions](#client-versions) need quay v0.18.0 or later. An older one never asks for an upgrade.
 
 The end-to-end tests (`tool/e2e.sh`) run against the services of the Luminyra workspace behind a real quay.
 
@@ -47,9 +47,9 @@ The end-to-end tests (`tool/e2e.sh`) run against the services of the Luminyra wo
 
 ```yaml
 dependencies:
-  sail: ^0.4.0
-  sail_sqlite: ^0.4.0   # to keep chats offline
-  sail_flutter: ^0.4.0  # in a Flutter app
+  sail: ^0.5.0
+  sail_sqlite: ^0.5.0   # to keep chats offline
+  sail_flutter: ^0.5.0  # in a Flutter app
 ```
 
 ## Quick start
@@ -130,7 +130,7 @@ A 401 from any service, or from the gateway in front of it, refreshes the token 
 
 ## Client versions
 
-An app that is too old for its services can be told so at the gateway. **This needs a quay with client policies, which is after v0.17.0.** Name the app's platform and version, and listen:
+An app that is too old for its services can be told so at the gateway. **This needs quay v0.18.0 or later, with client policies.** Name the app's platform and version, and listen:
 
 ```dart
 final sail = Sail(SailConfig.gateway(
