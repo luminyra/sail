@@ -485,6 +485,40 @@ void main() {
     await c.close();
   });
 
+  test('what could not go before close does not go after it', () async {
+    final http = _Closing(fake.client);
+    var down = true;
+    final c = MastClient(
+      baseUrl: Uri.parse('https://api.test/mast'),
+      appId: 'app-1',
+      user: () => 'ada',
+      token: () async =>
+          down ? throw StateError('no session') : AccessToken(jwt('ada'), DateTime.now()),
+      httpClient: http,
+    );
+    await c.track('hers');
+    await c.close();
+    expect(c.queued, 1);
+    down = false;
+    var timers = 0;
+    await runZoned(
+      () async {
+        expect((await c.flush()).accepted, 0);
+        c.refetch();
+        await c.track('more');
+        await c.flush();
+      },
+      zoneSpecification: ZoneSpecification(
+        createTimer: (self, parent, zone, duration, f) {
+          timers++;
+          return parent.createTimer(zone, duration, f);
+        },
+      ),
+    );
+    expect((fake.sent, http.late, timers), (0, 0, 0));
+    expect(c.queued, 1, reason: 'what comes after close is not kept');
+  });
+
   group('a user\'s failure is not nobody\'s:', () {
     late int refused, down;
     late Set<String> bad;
@@ -615,6 +649,73 @@ void main() {
         await c.close();
       });
     }
+
+    test('who comes back does not wait for the one before, though nothing new came', () async {
+      final c = lanes();
+      user = 'bob';
+      await c.track('his');
+      user = 'ada';
+      await c.track('hers');
+      for (var i = 0; i < 4; i++) {
+        await expectLater(c.flush(), throwsA(isA<SailException>()));
+      }
+      user = null;
+      await c.track('nobody\'s'); // Goes in 20 ms, hers in 320.
+      user = 'bob';
+      await wait(120);
+      expect((by('his'), c.queued), (ofUser('bob'), 1));
+      await c.close();
+    });
+
+    test('nor is their first failure counted with those of the one before', () async {
+      final c = lanes(known: false);
+      user = 'bob';
+      await c.track('his');
+      user = 'ada';
+      await c.track('hers');
+      for (var i = 0; i < 4; i++) {
+        await expectLater(c.flush(), throwsA(isA<SailException>()));
+      }
+      user = 'bob'; // Whom only the token tells.
+      bad = {'ada', 'bob'};
+      await expectLater(c.flush(), throwsA(isA<SailException>()));
+      bad = {};
+      await wait(200); // It is tried again after 40 ms, a fifth time after 640.
+      expect((by('his'), c.queued), (ofUser('bob'), 1));
+      await c.close();
+    });
+
+    test('nor are failures from before one that went', () async {
+      final c = lanes();
+      down = 4;
+      await c.track('first');
+      for (var i = 0; i < 4; i++) {
+        await expectLater(c.flush(), throwsA(isA<SailException>()));
+      }
+      await c.flush();
+      down = 1;
+      await c.track('second');
+      await expectLater(c.flush(), throwsA(isA<SailException>()));
+      await wait(200); // As above.
+      expect((by('second'), c.queued), ((null, null), 0));
+      await c.close();
+    });
+
+    test('a failure from before signing out is not held against the same user', () async {
+      final c = lanes(flush: const Duration(milliseconds: 200));
+      hold = Completer();
+      user = 'ada';
+      await c.track('hers');
+      final failing = expectLater(c.flush(), throwsA(isA<SailException>()));
+      await wait(10);
+      await c.reset();
+      hold!.complete();
+      await failing;
+      bad = {}; // Signed in again, with a token that holds.
+      await wait(100);
+      expect((by('hers'), c.queued), (ofUser('ada'), 0));
+      await c.close();
+    });
 
     test('a failure is not the next user\'s when it ends after they signed in', () async {
       final c = lanes(flush: const Duration(milliseconds: 200));
