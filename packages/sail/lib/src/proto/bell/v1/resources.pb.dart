@@ -174,7 +174,7 @@ class Recipient extends $pb.GeneratedMessage {
   @$pb.TagNumber(7)
   void clearWechatOpenid() => $_clearField(7);
 
-  /// The name of a WeCom group robot in the app's configuration, for a
+  /// The name of a WeCom group robot that the app has set up, for a
   /// message to its group.
   @$pb.TagNumber(8)
   $core.String get wecomGroup => $_getSZ(7);
@@ -185,7 +185,7 @@ class Recipient extends $pb.GeneratedMessage {
   @$pb.TagNumber(8)
   void clearWecomGroup() => $_clearField(8);
 
-  /// The name of a DingTalk group robot in the app's configuration.
+  /// The name of a DingTalk group robot that the app has set up.
   @$pb.TagNumber(9)
   $core.String get dingtalkGroup => $_getSZ(8);
   @$pb.TagNumber(9)
@@ -195,7 +195,7 @@ class Recipient extends $pb.GeneratedMessage {
   @$pb.TagNumber(9)
   void clearDingtalkGroup() => $_clearField(9);
 
-  /// The name of a Feishu or Lark group robot in the app's configuration.
+  /// The name of a Feishu or Lark group robot that the app has set up.
   @$pb.TagNumber(10)
   $core.String get feishuGroup => $_getSZ(9);
   @$pb.TagNumber(10)
@@ -389,8 +389,8 @@ class Notification extends $pb.GeneratedMessage {
   $pb.PbList<Delivery> get deliveries => $_getList(10);
 
   /// The published version of the app's template in the database that words
-  /// it, chosen when it was accepted. 0 is the template of bell's
-  /// configuration.
+  /// it, chosen when it was accepted. 0 is the template that comes with
+  /// bell.
   @$pb.TagNumber(12)
   $core.int get templateVersion => $_getIZ(11);
   @$pb.TagNumber(12)
@@ -525,8 +525,8 @@ class Delivery extends $pb.GeneratedMessage {
 
   /// Why it was skipped or failed, as a lower-case word: opted_out,
   /// no_address, no_devices, not_configured, unknown_user,
-  /// country_not_allowed, undelivered, rate_limited, expired, refused or
-  /// error.
+  /// country_not_allowed, not_allowed, undelivered, rate_limited, expired,
+  /// refused or error.
   @$pb.TagNumber(5)
   $core.String get reason => $_getSZ(4);
   @$pb.TagNumber(5)
@@ -633,6 +633,9 @@ class InboxItem extends $pb.GeneratedMessage {
     $core.Iterable<$core.MapEntry<$core.String, $core.String>>? data,
     $0.Timestamp? createTime,
     $0.Timestamp? readTime,
+    $0.Timestamp? expireTime,
+    $0.Timestamp? closeTime,
+    $core.String? outcome,
   }) {
     final result = InboxItem._();
     if (id != null) result.id = id;
@@ -644,6 +647,9 @@ class InboxItem extends $pb.GeneratedMessage {
     if (data != null) result.data.addEntries(data);
     if (createTime != null) result.createTime = createTime;
     if (readTime != null) result.readTime = readTime;
+    if (expireTime != null) result.expireTime = expireTime;
+    if (closeTime != null) result.closeTime = closeTime;
+    if (outcome != null) result.outcome = outcome;
     return result;
   }
 
@@ -674,6 +680,11 @@ class InboxItem extends $pb.GeneratedMessage {
         subBuilder: $0.Timestamp.$_createMessage)
     ..aOM<$0.Timestamp>(9, _omitFieldNames ? '' : 'readTime',
         subBuilder: $0.Timestamp.$_createMessage)
+    ..aOM<$0.Timestamp>(10, _omitFieldNames ? '' : 'expireTime',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..aOM<$0.Timestamp>(11, _omitFieldNames ? '' : 'closeTime',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..aOS(12, _omitFieldNames ? '' : 'outcome')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -776,6 +787,45 @@ class InboxItem extends $pb.GeneratedMessage {
   void clearReadTime() => $_clearField(9);
   @$pb.TagNumber(9)
   $0.Timestamp ensureReadTime() => $_ensure(8);
+
+  /// Until when the item asks for something, such as a decision; unset for
+  /// one that asks for nothing. After it, or once close_time is set, show the
+  /// item as done with.
+  @$pb.TagNumber(10)
+  $0.Timestamp get expireTime => $_getN(9);
+  @$pb.TagNumber(10)
+  set expireTime($0.Timestamp value) => $_setField(10, value);
+  @$pb.TagNumber(10)
+  $core.bool hasExpireTime() => $_has(9);
+  @$pb.TagNumber(10)
+  void clearExpireTime() => $_clearField(10);
+  @$pb.TagNumber(10)
+  $0.Timestamp ensureExpireTime() => $_ensure(9);
+
+  /// When what the item asked for was settled; unset while it is open. bell
+  /// has then reworded title and body to say so.
+  @$pb.TagNumber(11)
+  $0.Timestamp get closeTime => $_getN(10);
+  @$pb.TagNumber(11)
+  set closeTime($0.Timestamp value) => $_setField(11, value);
+  @$pb.TagNumber(11)
+  $core.bool hasCloseTime() => $_has(10);
+  @$pb.TagNumber(11)
+  void clearCloseTime() => $_clearField(11);
+  @$pb.TagNumber(11)
+  $0.Timestamp ensureCloseTime() => $_ensure(10);
+
+  /// What came of it, once closed: approved, denied, expired, canceled,
+  /// superseded by a newer item, or withdrawn from this user, who may no longer
+  /// decide. Others may follow.
+  @$pb.TagNumber(12)
+  $core.String get outcome => $_getSZ(11);
+  @$pb.TagNumber(12)
+  set outcome($core.String value) => $_setString(11, value);
+  @$pb.TagNumber(12)
+  $core.bool hasOutcome() => $_has(11);
+  @$pb.TagNumber(12)
+  void clearOutcome() => $_clearField(12);
 }
 
 /// Preferences are what a user chose about their notifications.
@@ -1011,7 +1061,7 @@ class OptOut extends $pb.GeneratedMessage {
 
 /// Template is a template that an app keeps in bell's database, with its
 /// draft. While a version of it is live, it takes the place of the template
-/// of the same name in bell's configuration, texts included, for that app.
+/// of the same name that comes with bell, texts included, for that app.
 class Template extends $pb.GeneratedMessage {
   factory Template({
     $core.String? name,
@@ -1112,7 +1162,7 @@ class Template extends $pb.GeneratedMessage {
   void clearRevision() => $_clearField(3);
 
   /// The published version that words notifications from now on; 0 is none,
-  /// which leaves them to the template of bell's configuration.
+  /// which leaves them to the template that comes with bell.
   @$pb.TagNumber(4)
   $core.int get liveVersion => $_getIZ(3);
   @$pb.TagNumber(4)
@@ -1285,7 +1335,7 @@ class TemplateVersion extends $pb.GeneratedMessage {
   @$pb.TagNumber(6)
   $0.Timestamp ensureCreateTime() => $_ensure(5);
 
-  /// What does not fit bell's configuration, when that has changed since.
+  /// What does not fit the app's settings, when they have changed since.
   /// Empty in a list.
   @$pb.TagNumber(7)
   $pb.PbList<$core.String> get problems => $_getList(6);
@@ -1356,7 +1406,7 @@ class TemplateContent extends $pb.GeneratedMessage {
       $pb.GeneratedMessage.$_defaultFor<TemplateContent>(TemplateContent.$_createMessage);
   static TemplateContent? _defaultInstance;
 
-  /// The category for users' opt-outs, one of bell's configuration.
+  /// The category for users' opt-outs, a built-in one or one of the app's.
   @$pb.TagNumber(1)
   $core.String get category => $_getSZ(0);
   @$pb.TagNumber(1)

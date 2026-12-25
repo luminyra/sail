@@ -270,6 +270,28 @@ final $typed_data.Uint8List subscriptionDescriptor = $convert
         'IgASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIKY3JlYXRlVGltZRIeCgpzdWJzY3Jp'
         'YmVkGAMgASgIUgpzdWJzY3JpYmVk');
 
+@$core.Deprecated('Use reportDescriptor instead')
+const Report$json = {
+  '1': 'Report',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'kind', '3': 2, '4': 1, '5': 9, '10': 'kind'},
+    {
+      '1': 'create_time',
+      '3': 3,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'createTime'
+    },
+  ],
+};
+
+/// Descriptor for `Report`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List reportDescriptor = $convert
+    .base64Decode('CgZSZXBvcnQSDgoCaWQYASABKAlSAmlkEhIKBGtpbmQYAiABKAlSBGtpbmQSOwoLY3JlYXRlX3'
+        'RpbWUYAyABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUgpjcmVhdGVUaW1l');
+
 @$core.Deprecated('Use audienceDescriptor instead')
 const Audience$json = {
   '1': 'Audience',

@@ -837,6 +837,88 @@ class Subscription extends $pb.GeneratedMessage {
   void clearSubscribed() => $_clearField(3);
 }
 
+/// Report is what a user reported, as they see it.
+class Report extends $pb.GeneratedMessage {
+  factory Report({
+    $core.String? id,
+    $core.String? kind,
+    $0.Timestamp? createTime,
+  }) {
+    final result = Report._();
+    if (id != null) result.id = id;
+    if (kind != null) result.kind = kind;
+    if (createTime != null) result.createTime = createTime;
+    return result;
+  }
+
+  Report._();
+
+  factory Report.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Report()..mergeFromBuffer(data, registry);
+  factory Report.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      Report()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'Report',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'murmur.v1'),
+      createEmptyInstance: Report.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..aOS(2, _omitFieldNames ? '' : 'kind')
+    ..aOM<$0.Timestamp>(3, _omitFieldNames ? '' : 'createTime',
+        subBuilder: $0.Timestamp.$_createMessage)
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Report clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  Report copyWith(void Function(Report) updates) =>
+      super.copyWith((message) => updates(message as Report)) as Report;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use Report() / Report.new instead')
+  static Report create() => Report._();
+  static $pb.GeneratedMessage $_createMessage() => Report._();
+  @$core.override
+  Report createEmptyInstance() => Report._();
+  @$core.pragma('dart2js:noInline')
+  static Report getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<Report>(Report.$_createMessage);
+  static Report? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get id => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set id($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get kind => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set kind($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasKind() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearKind() => $_clearField(2);
+
+  @$pb.TagNumber(3)
+  $0.Timestamp get createTime => $_getN(2);
+  @$pb.TagNumber(3)
+  set createTime($0.Timestamp value) => $_setField(3, value);
+  @$pb.TagNumber(3)
+  $core.bool hasCreateTime() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearCreateTime() => $_clearField(3);
+  @$pb.TagNumber(3)
+  $0.Timestamp ensureCreateTime() => $_ensure(2);
+}
+
 /// Audience is a group of users under a name that the app chose.
 class Audience extends $pb.GeneratedMessage {
   factory Audience({

@@ -244,6 +244,23 @@ const InboxItem$json = {
       '6': '.google.protobuf.Timestamp',
       '10': 'readTime'
     },
+    {
+      '1': 'expire_time',
+      '3': 10,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'expireTime'
+    },
+    {
+      '1': 'close_time',
+      '3': 11,
+      '4': 1,
+      '5': 11,
+      '6': '.google.protobuf.Timestamp',
+      '10': 'closeTime'
+    },
+    {'1': 'outcome', '3': 12, '4': 1, '5': 9, '10': 'outcome'},
   ],
   '3': [InboxItem_DataEntry$json],
 };
@@ -266,8 +283,10 @@ final $typed_data.Uint8List inboxItemDescriptor = $convert
         'IwCgRkYXRhGAcgAygLMhwuYmVsbC52MS5JbmJveEl0ZW0uRGF0YUVudHJ5UgRkYXRhEjsKC2Ny'
         'ZWF0ZV90aW1lGAggASgLMhouZ29vZ2xlLnByb3RvYnVmLlRpbWVzdGFtcFIKY3JlYXRlVGltZR'
         'I3CglyZWFkX3RpbWUYCSABKAsyGi5nb29nbGUucHJvdG9idWYuVGltZXN0YW1wUghyZWFkVGlt'
-        'ZRo3CglEYXRhRW50cnkSEAoDa2V5GAEgASgJUgNrZXkSFAoFdmFsdWUYAiABKAlSBXZhbHVlOg'
-        'I4AQ==');
+        'ZRI7CgtleHBpcmVfdGltZRgKIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBSCmV4cG'
+        'lyZVRpbWUSOQoKY2xvc2VfdGltZRgLIAEoCzIaLmdvb2dsZS5wcm90b2J1Zi5UaW1lc3RhbXBS'
+        'CWNsb3NlVGltZRIYCgdvdXRjb21lGAwgASgJUgdvdXRjb21lGjcKCURhdGFFbnRyeRIQCgNrZX'
+        'kYASABKAlSA2tleRIUCgV2YWx1ZRgCIAEoCVIFdmFsdWU6AjgB');
 
 @$core.Deprecated('Use preferencesDescriptor instead')
 const Preferences$json = {

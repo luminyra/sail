@@ -2885,6 +2885,74 @@ class GetSpendRequest extends $pb.GeneratedMessage {
   void clearId() => $_clearField(1);
 }
 
+class SettleSpendRequest extends $pb.GeneratedMessage {
+  factory SettleSpendRequest({
+    $core.String? id,
+    $fixnum.Int64? amount,
+  }) {
+    final result = SettleSpendRequest._();
+    if (id != null) result.id = id;
+    if (amount != null) result.amount = amount;
+    return result;
+  }
+
+  SettleSpendRequest._();
+
+  factory SettleSpendRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SettleSpendRequest()..mergeFromBuffer(data, registry);
+  factory SettleSpendRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      SettleSpendRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'SettleSpendRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'till.payment.v1'),
+      createEmptyInstance: SettleSpendRequest.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'id')
+    ..aInt64(2, _omitFieldNames ? '' : 'amount')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SettleSpendRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  SettleSpendRequest copyWith(void Function(SettleSpendRequest) updates) =>
+      super.copyWith((message) => updates(message as SettleSpendRequest)) as SettleSpendRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use SettleSpendRequest() / SettleSpendRequest.new instead')
+  static SettleSpendRequest create() => SettleSpendRequest._();
+  static $pb.GeneratedMessage $_createMessage() => SettleSpendRequest._();
+  @$core.override
+  SettleSpendRequest createEmptyInstance() => SettleSpendRequest._();
+  @$core.pragma('dart2js:noInline')
+  static SettleSpendRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<SettleSpendRequest>(SettleSpendRequest.$_createMessage);
+  static SettleSpendRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get id => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set id($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearId() => $_clearField(1);
+
+  /// amount is what to take, at most what was held. It is required, and 0
+  /// means 0.
+  @$pb.TagNumber(2)
+  $fixnum.Int64 get amount => $_getI64(1);
+  @$pb.TagNumber(2)
+  set amount($fixnum.Int64 value) => $_setInt64(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasAmount() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearAmount() => $_clearField(2);
+}
+
 class CaptureSpendRequest extends $pb.GeneratedMessage {
   factory CaptureSpendRequest({
     $core.String? id,
@@ -2941,7 +3009,8 @@ class CaptureSpendRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   void clearId() => $_clearField(1);
 
-  /// amount is what to take, at most what was held; zero takes it all.
+  /// amount is what to take, at most what was held; zero takes it all, which
+  /// SettleSpend does not do.
   @$pb.TagNumber(2)
   $fixnum.Int64 get amount => $_getI64(1);
   @$pb.TagNumber(2)
@@ -5264,7 +5333,14 @@ class CreditServiceApi {
   $async.Future<Spend> getSpend($pb.ClientContext? ctx, GetSpendRequest request) =>
       _client.invoke<Spend>(ctx, 'CreditService', 'GetSpend', request, Spend());
 
-  /// CaptureSpend takes all or part of a held spend and returns the rest.
+  /// SettleSpend ends a held spend by what was used: it takes the amount and
+  /// returns the rest, and for an amount of 0 returns it all.
+  $async.Future<Spend> settleSpend($pb.ClientContext? ctx, SettleSpendRequest request) =>
+      _client.invoke<Spend>(ctx, 'CreditService', 'SettleSpend', request, Spend());
+
+  /// CaptureSpend takes all or part of a held spend and returns the rest. An
+  /// amount of 0 takes it all: where the amount may turn out to be 0, call
+  /// SettleSpend instead.
   $async.Future<Spend> captureSpend($pb.ClientContext? ctx, CaptureSpendRequest request) =>
       _client.invoke<Spend>(ctx, 'CreditService', 'CaptureSpend', request, Spend());
 

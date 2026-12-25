@@ -846,6 +846,23 @@ const GetSpendRequest$json = {
 final $typed_data.Uint8List getSpendRequestDescriptor =
     $convert.base64Decode('Cg9HZXRTcGVuZFJlcXVlc3QSDgoCaWQYASABKAlSAmlk');
 
+@$core.Deprecated('Use settleSpendRequestDescriptor instead')
+const SettleSpendRequest$json = {
+  '1': 'SettleSpendRequest',
+  '2': [
+    {'1': 'id', '3': 1, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'amount', '3': 2, '4': 1, '5': 3, '9': 0, '10': 'amount', '17': true},
+  ],
+  '8': [
+    {'1': '_amount'},
+  ],
+};
+
+/// Descriptor for `SettleSpendRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List settleSpendRequestDescriptor = $convert
+    .base64Decode('ChJTZXR0bGVTcGVuZFJlcXVlc3QSDgoCaWQYASABKAlSAmlkEhsKBmFtb3VudBgCIAEoA0gAUg'
+        'ZhbW91bnSIAQFCCQoHX2Ftb3VudA==');
+
 @$core.Deprecated('Use captureSpendRequestDescriptor instead')
 const CaptureSpendRequest$json = {
   '1': 'CaptureSpendRequest',
@@ -1567,6 +1584,12 @@ const $core.Map<$core.String, $core.dynamic> CreditServiceBase$json = {
       '4': {}
     },
     {
+      '1': 'SettleSpend',
+      '2': '.till.payment.v1.SettleSpendRequest',
+      '3': '.till.payment.v1.Spend',
+      '4': {}
+    },
+    {
       '1': 'CaptureSpend',
       '2': '.till.payment.v1.CaptureSpendRequest',
       '3': '.till.payment.v1.Spend',
@@ -1595,6 +1618,7 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>>
   '.google.protobuf.Duration': $1.Duration$json,
   '.till.payment.v1.Spend': Spend$json,
   '.till.payment.v1.GetSpendRequest': GetSpendRequest$json,
+  '.till.payment.v1.SettleSpendRequest': SettleSpendRequest$json,
   '.till.payment.v1.CaptureSpendRequest': CaptureSpendRequest$json,
   '.till.payment.v1.ReleaseSpendRequest': ReleaseSpendRequest$json,
 };
@@ -1613,12 +1637,14 @@ final $typed_data.Uint8List creditServiceDescriptor = $convert
         'VuZENyZWRpdFJlcXVlc3QaFi50aWxsLnBheW1lbnQudjEuU3BlbmQiRJr/GgCC0+STAjoiNS92'
         'MS9jdXN0b21lcnMve2N1c3RvbWVyX2lkfS9iYWxhbmNlcy97Y3VycmVuY3l9OnNwZW5kOgEqEm'
         'EKCEdldFNwZW5kEiAudGlsbC5wYXltZW50LnYxLkdldFNwZW5kUmVxdWVzdBoWLnRpbGwucGF5'
-        'bWVudC52MS5TcGVuZCIbmv8aAILT5JMCERIPL3YxL3NwZW5kcy97aWR9EnQKDENhcHR1cmVTcG'
-        'VuZBIkLnRpbGwucGF5bWVudC52MS5DYXB0dXJlU3BlbmRSZXF1ZXN0GhYudGlsbC5wYXltZW50'
-        'LnYxLlNwZW5kIiaa/xoAgtPkkwIcIhcvdjEvc3BlbmRzL3tpZH06Y2FwdHVyZToBKhJ0CgxSZW'
-        'xlYXNlU3BlbmQSJC50aWxsLnBheW1lbnQudjEuUmVsZWFzZVNwZW5kUmVxdWVzdBoWLnRpbGwu'
-        'cGF5bWVudC52MS5TcGVuZCImmv8aAILT5JMCHCIXL3YxL3NwZW5kcy97aWR9OnJlbGVhc2U6AS'
-        'o=');
+        'bWVudC52MS5TcGVuZCIbmv8aAILT5JMCERIPL3YxL3NwZW5kcy97aWR9EnEKC1NldHRsZVNwZW'
+        '5kEiMudGlsbC5wYXltZW50LnYxLlNldHRsZVNwZW5kUmVxdWVzdBoWLnRpbGwucGF5bWVudC52'
+        'MS5TcGVuZCIlmv8aAILT5JMCGyIWL3YxL3NwZW5kcy97aWR9OnNldHRsZToBKhJ0CgxDYXB0dX'
+        'JlU3BlbmQSJC50aWxsLnBheW1lbnQudjEuQ2FwdHVyZVNwZW5kUmVxdWVzdBoWLnRpbGwucGF5'
+        'bWVudC52MS5TcGVuZCImmv8aAILT5JMCHCIXL3YxL3NwZW5kcy97aWR9OmNhcHR1cmU6ASoSdA'
+        'oMUmVsZWFzZVNwZW5kEiQudGlsbC5wYXltZW50LnYxLlJlbGVhc2VTcGVuZFJlcXVlc3QaFi50'
+        'aWxsLnBheW1lbnQudjEuU3BlbmQiJpr/GgCC0+STAhwiFy92MS9zcGVuZHMve2lkfTpyZWxlYX'
+        'NlOgEq');
 
 const $core.Map<$core.String, $core.dynamic> SubscriptionServiceBase$json = {
   '1': 'SubscriptionService',

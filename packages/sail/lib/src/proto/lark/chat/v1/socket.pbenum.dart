@@ -176,6 +176,10 @@ class Command extends $pb.ProtobufEnum {
   static const Command COMMAND_UNHIDE_CONVERSATION =
       Command._(65575, _omitEnumNames ? '' : 'COMMAND_UNHIDE_CONVERSATION');
 
+  /// ReportMessagesRequest, answered with ReportMessagesResponse.
+  static const Command COMMAND_REPORT_MESSAGES =
+      Command._(65576, _omitEnumNames ? '' : 'COMMAND_REPORT_MESSAGES');
+
   /// MessagePush: a message or event of a conversation, with its seq.
   static const Command COMMAND_MESSAGE_PUSH =
       Command._(98305, _omitEnumNames ? '' : 'COMMAND_MESSAGE_PUSH');
@@ -245,6 +249,7 @@ class Command extends $pb.ProtobufEnum {
     COMMAND_LIST_REACTIONS,
     COMMAND_MARK_UNREAD,
     COMMAND_UNHIDE_CONVERSATION,
+    COMMAND_REPORT_MESSAGES,
     COMMAND_MESSAGE_PUSH,
     COMMAND_CONVERSATION_NOTICE,
     COMMAND_READ_RECEIPT,

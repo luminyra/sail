@@ -103,7 +103,7 @@ class SendRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(1)
   $0.Recipient ensureRecipient() => $_ensure(0);
 
-  /// The name of a template in bell's configuration, or of one of the app's
+  /// The name of a template that comes with bell, or of one of the app's
   /// in the database with a live version, which comes first.
   @$pb.TagNumber(2)
   $core.String get template => $_getSZ(1);
@@ -798,7 +798,7 @@ class CreateTemplateRequest extends $pb.GeneratedMessage {
   static CreateTemplateRequest? _defaultInstance;
 
   /// 1 to 100 lower-case letters, digits, dots, hyphens and underscores, such
-  /// as order.shipped. The name of a template of bell's configuration, or a
+  /// as order.shipped. The name of a template that comes with bell, or a
   /// built-in one, takes its place once published.
   @$pb.TagNumber(1)
   $core.String get name => $_getSZ(0);
@@ -1623,7 +1623,7 @@ class GetTemplateVersionRequest extends $pb.GeneratedMessage {
 }
 
 /// NotificationService is bell's API for an app's backends. Call it with
-/// Authorization: Bearer <one of the app's keys in bell's configuration>.
+/// Authorization: Bearer <one of the app's keys, which bell's console makes>.
 /// A backend sees only its own app's notifications.
 class NotificationServiceApi {
   final $pb.RpcClient _client;
@@ -1691,9 +1691,9 @@ class InboxServiceApi {
 }
 
 /// TemplateService is bell's API for editing an app's templates in the
-/// database, beside those of bell's configuration. Call it with
-/// Authorization: Bearer <one of the app's admin keys in bell's
-/// configuration>. A caller sees only its own app's templates.
+/// database, beside those that come with bell. Call it with
+/// Authorization: Bearer <one of the app's admin keys, which bell's console
+/// makes>. A caller sees only its own app's templates.
 class TemplateServiceApi {
   final $pb.RpcClient _client;
 
@@ -1736,7 +1736,7 @@ class TemplateServiceApi {
           ctx, 'TemplateService', 'PublishTemplate', request, $0.Template());
 
   /// RollbackTemplate makes a version published before live again, or none,
-  /// which gives the name back to bell's configuration.
+  /// which gives the name back to the template that comes with bell, if any.
   $async.Future<$0.Template> rollbackTemplate(
           $pb.ClientContext? ctx, RollbackTemplateRequest request) =>
       _client.invoke<$0.Template>(

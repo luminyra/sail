@@ -260,6 +260,65 @@ const DeleteCommentResponse$json = {
 final $typed_data.Uint8List deleteCommentResponseDescriptor =
     $convert.base64Decode('ChVEZWxldGVDb21tZW50UmVzcG9uc2U=');
 
+@$core.Deprecated('Use reportPostRequestDescriptor instead')
+const ReportPostRequest$json = {
+  '1': 'ReportPostRequest',
+  '2': [
+    {'1': 'post_id', '3': 1, '4': 1, '5': 9, '10': 'postId'},
+    {'1': 'kind', '3': 2, '4': 1, '5': 9, '10': 'kind'},
+    {'1': 'note', '3': 3, '4': 1, '5': 9, '10': 'note'},
+  ],
+};
+
+/// Descriptor for `ReportPostRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List reportPostRequestDescriptor = $convert
+    .base64Decode('ChFSZXBvcnRQb3N0UmVxdWVzdBIXCgdwb3N0X2lkGAEgASgJUgZwb3N0SWQSEgoEa2luZBgCIA'
+        'EoCVIEa2luZBISCgRub3RlGAMgASgJUgRub3Rl');
+
+@$core.Deprecated('Use reportPostResponseDescriptor instead')
+const ReportPostResponse$json = {
+  '1': 'ReportPostResponse',
+  '2': [
+    {'1': 'report', '3': 1, '4': 1, '5': 11, '6': '.murmur.v1.Report', '10': 'report'},
+    {'1': 'duplicate', '3': 2, '4': 1, '5': 8, '10': 'duplicate'},
+  ],
+};
+
+/// Descriptor for `ReportPostResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List reportPostResponseDescriptor = $convert
+    .base64Decode('ChJSZXBvcnRQb3N0UmVzcG9uc2USKQoGcmVwb3J0GAEgASgLMhEubXVybXVyLnYxLlJlcG9ydF'
+        'IGcmVwb3J0EhwKCWR1cGxpY2F0ZRgCIAEoCFIJZHVwbGljYXRl');
+
+@$core.Deprecated('Use reportCommentRequestDescriptor instead')
+const ReportCommentRequest$json = {
+  '1': 'ReportCommentRequest',
+  '2': [
+    {'1': 'post_id', '3': 1, '4': 1, '5': 9, '10': 'postId'},
+    {'1': 'id', '3': 2, '4': 1, '5': 9, '10': 'id'},
+    {'1': 'kind', '3': 3, '4': 1, '5': 9, '10': 'kind'},
+    {'1': 'note', '3': 4, '4': 1, '5': 9, '10': 'note'},
+  ],
+};
+
+/// Descriptor for `ReportCommentRequest`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List reportCommentRequestDescriptor = $convert
+    .base64Decode('ChRSZXBvcnRDb21tZW50UmVxdWVzdBIXCgdwb3N0X2lkGAEgASgJUgZwb3N0SWQSDgoCaWQYAi'
+        'ABKAlSAmlkEhIKBGtpbmQYAyABKAlSBGtpbmQSEgoEbm90ZRgEIAEoCVIEbm90ZQ==');
+
+@$core.Deprecated('Use reportCommentResponseDescriptor instead')
+const ReportCommentResponse$json = {
+  '1': 'ReportCommentResponse',
+  '2': [
+    {'1': 'report', '3': 1, '4': 1, '5': 11, '6': '.murmur.v1.Report', '10': 'report'},
+    {'1': 'duplicate', '3': 2, '4': 1, '5': 8, '10': 'duplicate'},
+  ],
+};
+
+/// Descriptor for `ReportCommentResponse`. Decode as a `google.protobuf.DescriptorProto`.
+final $typed_data.Uint8List reportCommentResponseDescriptor = $convert
+    .base64Decode('ChVSZXBvcnRDb21tZW50UmVzcG9uc2USKQoGcmVwb3J0GAEgASgLMhEubXVybXVyLnYxLlJlcG'
+        '9ydFIGcmVwb3J0EhwKCWR1cGxpY2F0ZRgCIAEoCFIJZHVwbGljYXRl');
+
 @$core.Deprecated('Use subscribeRequestDescriptor instead')
 const SubscribeRequest$json = {
   '1': 'SubscribeRequest',
@@ -441,6 +500,18 @@ const $core.Map<$core.String, $core.dynamic> FeedServiceBase$json = {
       '4': {'34': 2},
     },
     {
+      '1': 'ReportPost',
+      '2': '.murmur.v1.ReportPostRequest',
+      '3': '.murmur.v1.ReportPostResponse',
+      '4': {'34': 2},
+    },
+    {
+      '1': 'ReportComment',
+      '2': '.murmur.v1.ReportCommentRequest',
+      '3': '.murmur.v1.ReportCommentResponse',
+      '4': {'34': 2},
+    },
+    {
       '1': 'Subscribe',
       '2': '.murmur.v1.SubscribeRequest',
       '3': '.murmur.v1.Subscription',
@@ -501,6 +572,11 @@ const $core.Map<$core.String, $core.Map<$core.String, $core.dynamic>> FeedServic
   '.murmur.v1.ListCommentsResponse': ListCommentsResponse$json,
   '.murmur.v1.DeleteCommentRequest': DeleteCommentRequest$json,
   '.murmur.v1.DeleteCommentResponse': DeleteCommentResponse$json,
+  '.murmur.v1.ReportPostRequest': ReportPostRequest$json,
+  '.murmur.v1.ReportPostResponse': ReportPostResponse$json,
+  '.murmur.v1.Report': $0.Report$json,
+  '.murmur.v1.ReportCommentRequest': ReportCommentRequest$json,
+  '.murmur.v1.ReportCommentResponse': ReportCommentResponse$json,
   '.murmur.v1.SubscribeRequest': SubscribeRequest$json,
   '.murmur.v1.Subscription': $0.Subscription$json,
   '.murmur.v1.UnsubscribeRequest': UnsubscribeRequest$json,
@@ -537,15 +613,20 @@ final $typed_data.Uint8List feedServiceDescriptor = $convert
         '1lbnRzUmVzcG9uc2UiMJACAZr/GgCC0+STAiMSIS92MS9mZWVkL3Bvc3RzL3twb3N0X2lkfS9j'
         'b21tZW50cxKJAQoNRGVsZXRlQ29tbWVudBIfLm11cm11ci52MS5EZWxldGVDb21tZW50UmVxdW'
         'VzdBogLm11cm11ci52MS5EZWxldGVDb21tZW50UmVzcG9uc2UiNZACApr/GgCC0+STAigqJi92'
-        'MS9mZWVkL3Bvc3RzL3twb3N0X2lkfS9jb21tZW50cy97aWR9EnUKCVN1YnNjcmliZRIbLm11cm'
-        '11ci52MS5TdWJzY3JpYmVSZXF1ZXN0GhcubXVybXVyLnYxLlN1YnNjcmlwdGlvbiIykAICmv8a'
-        'AILT5JMCJRogL3YxL2ZlZWQvc3Vic2NyaXB0aW9ucy97dXNlcl9pZH06ASoSfQoLVW5zdWJzY3'
-        'JpYmUSHS5tdXJtdXIudjEuVW5zdWJzY3JpYmVSZXF1ZXN0Gh4ubXVybXVyLnYxLlVuc3Vic2Ny'
-        'aWJlUmVzcG9uc2UiL5ACApr/GgCC0+STAiIqIC92MS9mZWVkL3N1YnNjcmlwdGlvbnMve3VzZX'
-        'JfaWR9EoUBChFMaXN0U3Vic2NyaXB0aW9ucxIjLm11cm11ci52MS5MaXN0U3Vic2NyaXB0aW9u'
-        'c1JlcXVlc3QaJC5tdXJtdXIudjEuTGlzdFN1YnNjcmlwdGlvbnNSZXNwb25zZSIlkAIBmv8aAI'
-        'LT5JMCGBIWL3YxL2ZlZWQvc3Vic2NyaXB0aW9ucxJ9Cg9MaXN0U3Vic2NyaWJlcnMSIS5tdXJt'
-        'dXIudjEuTGlzdFN1YnNjcmliZXJzUmVxdWVzdBoiLm11cm11ci52MS5MaXN0U3Vic2NyaWJlcn'
-        'NSZXNwb25zZSIjkAIBmv8aAILT5JMCFhIUL3YxL2ZlZWQvc3Vic2NyaWJlcnMSZQoJR2V0UGVy'
-        'c29uEhsubXVybXVyLnYxLkdldFBlcnNvblJlcXVlc3QaES5tdXJtdXIudjEuUGVyc29uIiiQAg'
-        'Ga/xoAgtPkkwIbEhkvdjEvZmVlZC9wZW9wbGUve3VzZXJfaWR9');
+        'MS9mZWVkL3Bvc3RzL3twb3N0X2lkfS9jb21tZW50cy97aWR9En0KClJlcG9ydFBvc3QSHC5tdX'
+        'JtdXIudjEuUmVwb3J0UG9zdFJlcXVlc3QaHS5tdXJtdXIudjEuUmVwb3J0UG9zdFJlc3BvbnNl'
+        'IjKQAgKa/xoAgtPkkwIlIiAvdjEvZmVlZC9wb3N0cy97cG9zdF9pZH0vcmVwb3J0czoBKhKUAQ'
+        'oNUmVwb3J0Q29tbWVudBIfLm11cm11ci52MS5SZXBvcnRDb21tZW50UmVxdWVzdBogLm11cm11'
+        'ci52MS5SZXBvcnRDb21tZW50UmVzcG9uc2UiQJACApr/GgCC0+STAjMiLi92MS9mZWVkL3Bvc3'
+        'RzL3twb3N0X2lkfS9jb21tZW50cy97aWR9L3JlcG9ydHM6ASoSdQoJU3Vic2NyaWJlEhsubXVy'
+        'bXVyLnYxLlN1YnNjcmliZVJlcXVlc3QaFy5tdXJtdXIudjEuU3Vic2NyaXB0aW9uIjKQAgKa/x'
+        'oAgtPkkwIlGiAvdjEvZmVlZC9zdWJzY3JpcHRpb25zL3t1c2VyX2lkfToBKhJ9CgtVbnN1YnNj'
+        'cmliZRIdLm11cm11ci52MS5VbnN1YnNjcmliZVJlcXVlc3QaHi5tdXJtdXIudjEuVW5zdWJzY3'
+        'JpYmVSZXNwb25zZSIvkAICmv8aAILT5JMCIiogL3YxL2ZlZWQvc3Vic2NyaXB0aW9ucy97dXNl'
+        'cl9pZH0ShQEKEUxpc3RTdWJzY3JpcHRpb25zEiMubXVybXVyLnYxLkxpc3RTdWJzY3JpcHRpb2'
+        '5zUmVxdWVzdBokLm11cm11ci52MS5MaXN0U3Vic2NyaXB0aW9uc1Jlc3BvbnNlIiWQAgGa/xoA'
+        'gtPkkwIYEhYvdjEvZmVlZC9zdWJzY3JpcHRpb25zEn0KD0xpc3RTdWJzY3JpYmVycxIhLm11cm'
+        '11ci52MS5MaXN0U3Vic2NyaWJlcnNSZXF1ZXN0GiIubXVybXVyLnYxLkxpc3RTdWJzY3JpYmVy'
+        'c1Jlc3BvbnNlIiOQAgGa/xoAgtPkkwIWEhQvdjEvZmVlZC9zdWJzY3JpYmVycxJlCglHZXRQZX'
+        'Jzb24SGy5tdXJtdXIudjEuR2V0UGVyc29uUmVxdWVzdBoRLm11cm11ci52MS5QZXJzb24iKJAC'
+        'AZr/GgCC0+STAhsSGS92MS9mZWVkL3Blb3BsZS97dXNlcl9pZH0=');

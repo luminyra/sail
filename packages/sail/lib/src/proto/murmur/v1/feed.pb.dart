@@ -1220,6 +1220,318 @@ class DeleteCommentResponse extends $pb.GeneratedMessage {
   static DeleteCommentResponse? _defaultInstance;
 }
 
+class ReportPostRequest extends $pb.GeneratedMessage {
+  factory ReportPostRequest({
+    $core.String? postId,
+    $core.String? kind,
+    $core.String? note,
+  }) {
+    final result = ReportPostRequest._();
+    if (postId != null) result.postId = postId;
+    if (kind != null) result.kind = kind;
+    if (note != null) result.note = note;
+    return result;
+  }
+
+  ReportPostRequest._();
+
+  factory ReportPostRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReportPostRequest()..mergeFromBuffer(data, registry);
+  factory ReportPostRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReportPostRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ReportPostRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'murmur.v1'),
+      createEmptyInstance: ReportPostRequest.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'postId')
+    ..aOS(2, _omitFieldNames ? '' : 'kind')
+    ..aOS(3, _omitFieldNames ? '' : 'note')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReportPostRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReportPostRequest copyWith(void Function(ReportPostRequest) updates) =>
+      super.copyWith((message) => updates(message as ReportPostRequest)) as ReportPostRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ReportPostRequest() / ReportPostRequest.new instead')
+  static ReportPostRequest create() => ReportPostRequest._();
+  static $pb.GeneratedMessage $_createMessage() => ReportPostRequest._();
+  @$core.override
+  ReportPostRequest createEmptyInstance() => ReportPostRequest._();
+  @$core.pragma('dart2js:noInline')
+  static ReportPostRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ReportPostRequest>(ReportPostRequest.$_createMessage);
+  static ReportPostRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get postId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set postId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPostId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPostId() => $_clearField(1);
+
+  /// One of the kinds in the app's configuration, such as spam.
+  @$pb.TagNumber(2)
+  $core.String get kind => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set kind($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasKind() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearKind() => $_clearField(2);
+
+  /// What the caller adds: at most 500 characters, or nothing.
+  @$pb.TagNumber(3)
+  $core.String get note => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set note($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasNote() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearNote() => $_clearField(3);
+}
+
+class ReportPostResponse extends $pb.GeneratedMessage {
+  factory ReportPostResponse({
+    $0.Report? report,
+    $core.bool? duplicate,
+  }) {
+    final result = ReportPostResponse._();
+    if (report != null) result.report = report;
+    if (duplicate != null) result.duplicate = duplicate;
+    return result;
+  }
+
+  ReportPostResponse._();
+
+  factory ReportPostResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReportPostResponse()..mergeFromBuffer(data, registry);
+  factory ReportPostResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReportPostResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ReportPostResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'murmur.v1'),
+      createEmptyInstance: ReportPostResponse.$_createMessage)
+    ..aOM<$0.Report>(1, _omitFieldNames ? '' : 'report', subBuilder: $0.Report.$_createMessage)
+    ..aOB(2, _omitFieldNames ? '' : 'duplicate')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReportPostResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReportPostResponse copyWith(void Function(ReportPostResponse) updates) =>
+      super.copyWith((message) => updates(message as ReportPostResponse)) as ReportPostResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ReportPostResponse() / ReportPostResponse.new instead')
+  static ReportPostResponse create() => ReportPostResponse._();
+  static $pb.GeneratedMessage $_createMessage() => ReportPostResponse._();
+  @$core.override
+  ReportPostResponse createEmptyInstance() => ReportPostResponse._();
+  @$core.pragma('dart2js:noInline')
+  static ReportPostResponse getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ReportPostResponse>(ReportPostResponse.$_createMessage);
+  static ReportPostResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $0.Report get report => $_getN(0);
+  @$pb.TagNumber(1)
+  set report($0.Report value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasReport() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearReport() => $_clearField(1);
+  @$pb.TagNumber(1)
+  $0.Report ensureReport() => $_ensure(0);
+
+  /// The caller had reported it, and that report, which is returned, is
+  /// still open.
+  @$pb.TagNumber(2)
+  $core.bool get duplicate => $_getBF(1);
+  @$pb.TagNumber(2)
+  set duplicate($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasDuplicate() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearDuplicate() => $_clearField(2);
+}
+
+class ReportCommentRequest extends $pb.GeneratedMessage {
+  factory ReportCommentRequest({
+    $core.String? postId,
+    $core.String? id,
+    $core.String? kind,
+    $core.String? note,
+  }) {
+    final result = ReportCommentRequest._();
+    if (postId != null) result.postId = postId;
+    if (id != null) result.id = id;
+    if (kind != null) result.kind = kind;
+    if (note != null) result.note = note;
+    return result;
+  }
+
+  ReportCommentRequest._();
+
+  factory ReportCommentRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReportCommentRequest()..mergeFromBuffer(data, registry);
+  factory ReportCommentRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReportCommentRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(_omitMessageNames ? '' : 'ReportCommentRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'murmur.v1'),
+      createEmptyInstance: ReportCommentRequest.$_createMessage)
+    ..aOS(1, _omitFieldNames ? '' : 'postId')
+    ..aOS(2, _omitFieldNames ? '' : 'id')
+    ..aOS(3, _omitFieldNames ? '' : 'kind')
+    ..aOS(4, _omitFieldNames ? '' : 'note')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReportCommentRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReportCommentRequest copyWith(void Function(ReportCommentRequest) updates) =>
+      super.copyWith((message) => updates(message as ReportCommentRequest)) as ReportCommentRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ReportCommentRequest() / ReportCommentRequest.new instead')
+  static ReportCommentRequest create() => ReportCommentRequest._();
+  static $pb.GeneratedMessage $_createMessage() => ReportCommentRequest._();
+  @$core.override
+  ReportCommentRequest createEmptyInstance() => ReportCommentRequest._();
+  @$core.pragma('dart2js:noInline')
+  static ReportCommentRequest getDefault() => _defaultInstance ??=
+      $pb.GeneratedMessage.$_defaultFor<ReportCommentRequest>(ReportCommentRequest.$_createMessage);
+  static ReportCommentRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $core.String get postId => $_getSZ(0);
+  @$pb.TagNumber(1)
+  set postId($core.String value) => $_setString(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasPostId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearPostId() => $_clearField(1);
+
+  @$pb.TagNumber(2)
+  $core.String get id => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set id($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasId() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearId() => $_clearField(2);
+
+  /// As those of ReportPostRequest.
+  @$pb.TagNumber(3)
+  $core.String get kind => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set kind($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasKind() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearKind() => $_clearField(3);
+
+  @$pb.TagNumber(4)
+  $core.String get note => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set note($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasNote() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearNote() => $_clearField(4);
+}
+
+class ReportCommentResponse extends $pb.GeneratedMessage {
+  factory ReportCommentResponse({
+    $0.Report? report,
+    $core.bool? duplicate,
+  }) {
+    final result = ReportCommentResponse._();
+    if (report != null) result.report = report;
+    if (duplicate != null) result.duplicate = duplicate;
+    return result;
+  }
+
+  ReportCommentResponse._();
+
+  factory ReportCommentResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReportCommentResponse()..mergeFromBuffer(data, registry);
+  factory ReportCommentResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReportCommentResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ReportCommentResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'murmur.v1'),
+      createEmptyInstance: ReportCommentResponse.$_createMessage)
+    ..aOM<$0.Report>(1, _omitFieldNames ? '' : 'report', subBuilder: $0.Report.$_createMessage)
+    ..aOB(2, _omitFieldNames ? '' : 'duplicate')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReportCommentResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReportCommentResponse copyWith(void Function(ReportCommentResponse) updates) =>
+      super.copyWith((message) => updates(message as ReportCommentResponse))
+          as ReportCommentResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ReportCommentResponse() / ReportCommentResponse.new instead')
+  static ReportCommentResponse create() => ReportCommentResponse._();
+  static $pb.GeneratedMessage $_createMessage() => ReportCommentResponse._();
+  @$core.override
+  ReportCommentResponse createEmptyInstance() => ReportCommentResponse._();
+  @$core.pragma('dart2js:noInline')
+  static ReportCommentResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ReportCommentResponse>(
+          ReportCommentResponse.$_createMessage);
+  static ReportCommentResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $0.Report get report => $_getN(0);
+  @$pb.TagNumber(1)
+  set report($0.Report value) => $_setField(1, value);
+  @$pb.TagNumber(1)
+  $core.bool hasReport() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearReport() => $_clearField(1);
+  @$pb.TagNumber(1)
+  $0.Report ensureReport() => $_ensure(0);
+
+  @$pb.TagNumber(2)
+  $core.bool get duplicate => $_getBF(1);
+  @$pb.TagNumber(2)
+  set duplicate($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasDuplicate() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearDuplicate() => $_clearField(2);
+}
+
 class SubscribeRequest extends $pb.GeneratedMessage {
   factory SubscribeRequest({
     $core.String? userId,
@@ -1763,6 +2075,20 @@ class FeedServiceApi {
           $pb.ClientContext? ctx, DeleteCommentRequest request) =>
       _client.invoke<DeleteCommentResponse>(
           ctx, 'FeedService', 'DeleteComment', request, DeleteCommentResponse());
+
+  /// ReportPost tells the operators that something is wrong with a post that
+  /// the caller may see. It needs reports in the app's configuration, and
+  /// fails with MURMUR_REPORTS_OFF otherwise. Reporting it again while the
+  /// first report is open returns that one.
+  $async.Future<ReportPostResponse> reportPost($pb.ClientContext? ctx, ReportPostRequest request) =>
+      _client.invoke<ReportPostResponse>(
+          ctx, 'FeedService', 'ReportPost', request, ReportPostResponse());
+
+  /// ReportComment reports a comment, as ReportPost does a post.
+  $async.Future<ReportCommentResponse> reportComment(
+          $pb.ClientContext? ctx, ReportCommentRequest request) =>
+      _client.invoke<ReportCommentResponse>(
+          ctx, 'FeedService', 'ReportComment', request, ReportCommentResponse());
 
   /// Subscribe adds an author to those whose posts the caller's following
   /// list holds. It needs subscriptions = "users" in the app's

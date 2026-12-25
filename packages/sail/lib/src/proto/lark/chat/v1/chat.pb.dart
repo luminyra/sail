@@ -5153,6 +5153,168 @@ class GetStreamRequest extends $pb.GeneratedMessage {
   void clearStreamId() => $_clearField(2);
 }
 
+class ReportMessagesRequest extends $pb.GeneratedMessage {
+  factory ReportMessagesRequest({
+    $fixnum.Int64? conversationId,
+    $core.Iterable<$fixnum.Int64>? seqs,
+    $core.String? kind,
+    $core.String? note,
+  }) {
+    final result = ReportMessagesRequest._();
+    if (conversationId != null) result.conversationId = conversationId;
+    if (seqs != null) result.seqs.addAll(seqs);
+    if (kind != null) result.kind = kind;
+    if (note != null) result.note = note;
+    return result;
+  }
+
+  ReportMessagesRequest._();
+
+  factory ReportMessagesRequest.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReportMessagesRequest()..mergeFromBuffer(data, registry);
+  factory ReportMessagesRequest.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReportMessagesRequest()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ReportMessagesRequest',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: ReportMessagesRequest.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..p<$fixnum.Int64>(2, _omitFieldNames ? '' : 'seqs', $pb.PbFieldType.K6)
+    ..aOS(3, _omitFieldNames ? '' : 'kind')
+    ..aOS(4, _omitFieldNames ? '' : 'note')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReportMessagesRequest clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReportMessagesRequest copyWith(void Function(ReportMessagesRequest) updates) =>
+      super.copyWith((message) => updates(message as ReportMessagesRequest))
+          as ReportMessagesRequest;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ReportMessagesRequest() / ReportMessagesRequest.new instead')
+  static ReportMessagesRequest create() => ReportMessagesRequest._();
+  static $pb.GeneratedMessage $_createMessage() => ReportMessagesRequest._();
+  @$core.override
+  ReportMessagesRequest createEmptyInstance() => ReportMessagesRequest._();
+  @$core.pragma('dart2js:noInline')
+  static ReportMessagesRequest getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ReportMessagesRequest>(
+          ReportMessagesRequest.$_createMessage);
+  static ReportMessagesRequest? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get conversationId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set conversationId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasConversationId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearConversationId() => $_clearField(1);
+
+  /// The messages, 1 to 20 of them: texts, attachments and custom messages
+  /// that others sent, that the caller can read and that nobody recalled.
+  @$pb.TagNumber(2)
+  $pb.PbList<$fixnum.Int64> get seqs => $_getList(1);
+
+  /// What is wrong with them: one of the kinds of lark's configuration, such
+  /// as spam.
+  @$pb.TagNumber(3)
+  $core.String get kind => $_getSZ(2);
+  @$pb.TagNumber(3)
+  set kind($core.String value) => $_setString(2, value);
+  @$pb.TagNumber(3)
+  $core.bool hasKind() => $_has(2);
+  @$pb.TagNumber(3)
+  void clearKind() => $_clearField(3);
+
+  /// What the caller adds in their own words, at most 500 characters.
+  @$pb.TagNumber(4)
+  $core.String get note => $_getSZ(3);
+  @$pb.TagNumber(4)
+  set note($core.String value) => $_setString(3, value);
+  @$pb.TagNumber(4)
+  $core.bool hasNote() => $_has(3);
+  @$pb.TagNumber(4)
+  void clearNote() => $_clearField(4);
+}
+
+class ReportMessagesResponse extends $pb.GeneratedMessage {
+  factory ReportMessagesResponse({
+    $fixnum.Int64? reportId,
+    $core.bool? duplicate,
+  }) {
+    final result = ReportMessagesResponse._();
+    if (reportId != null) result.reportId = reportId;
+    if (duplicate != null) result.duplicate = duplicate;
+    return result;
+  }
+
+  ReportMessagesResponse._();
+
+  factory ReportMessagesResponse.fromBuffer($core.List<$core.int> data,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReportMessagesResponse()..mergeFromBuffer(data, registry);
+  factory ReportMessagesResponse.fromJson($core.String json,
+          [$pb.ExtensionRegistry registry = $pb.ExtensionRegistry.EMPTY]) =>
+      ReportMessagesResponse()..mergeFromJson(json, registry);
+
+  static final $pb.BuilderInfo _i = $pb.BuilderInfo(
+      _omitMessageNames ? '' : 'ReportMessagesResponse',
+      package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
+      createEmptyInstance: ReportMessagesResponse.$_createMessage)
+    ..aInt64(1, _omitFieldNames ? '' : 'reportId')
+    ..aOB(2, _omitFieldNames ? '' : 'duplicate')
+    ..hasRequiredFields = false;
+
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReportMessagesResponse clone() => deepCopy();
+  @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
+  ReportMessagesResponse copyWith(void Function(ReportMessagesResponse) updates) =>
+      super.copyWith((message) => updates(message as ReportMessagesResponse))
+          as ReportMessagesResponse;
+
+  @$core.override
+  $pb.BuilderInfo get info_ => _i;
+
+  @$core.pragma('dart2js:noInline')
+  @$core.Deprecated('Use ReportMessagesResponse() / ReportMessagesResponse.new instead')
+  static ReportMessagesResponse create() => ReportMessagesResponse._();
+  static $pb.GeneratedMessage $_createMessage() => ReportMessagesResponse._();
+  @$core.override
+  ReportMessagesResponse createEmptyInstance() => ReportMessagesResponse._();
+  @$core.pragma('dart2js:noInline')
+  static ReportMessagesResponse getDefault() =>
+      _defaultInstance ??= $pb.GeneratedMessage.$_defaultFor<ReportMessagesResponse>(
+          ReportMessagesResponse.$_createMessage);
+  static ReportMessagesResponse? _defaultInstance;
+
+  @$pb.TagNumber(1)
+  $fixnum.Int64 get reportId => $_getI64(0);
+  @$pb.TagNumber(1)
+  set reportId($fixnum.Int64 value) => $_setInt64(0, value);
+  @$pb.TagNumber(1)
+  $core.bool hasReportId() => $_has(0);
+  @$pb.TagNumber(1)
+  void clearReportId() => $_clearField(1);
+
+  /// The caller has an open report of the same messages, which this is.
+  @$pb.TagNumber(2)
+  $core.bool get duplicate => $_getBF(1);
+  @$pb.TagNumber(2)
+  set duplicate($core.bool value) => $_setBool(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasDuplicate() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearDuplicate() => $_clearField(2);
+}
+
 /// ChatService is lark's API for a signed-in user. Call it with
 /// Authorization: Bearer <ward access token>; the token's audience is the
 /// app, and conversations never cross apps.
@@ -5218,6 +5380,17 @@ class ChatServiceApi {
   /// Sync returns what changed for the caller since a cursor. Also over pier.
   $async.Future<SyncResponse> sync($pb.ClientContext? ctx, SyncRequest request) =>
       _client.invoke<SyncResponse>(ctx, 'ChatService', 'Sync', request, SyncResponse());
+
+  /// ReportMessages reports up to 20 messages of others in a conversation to
+  /// the people who operate the app, where the app has reports on. The report
+  /// keeps a copy of the messages as they are now, which a recall does not
+  /// take away; the operators see it, and nobody else hears of it. Reporting
+  /// the same messages again while the report is open returns the first one.
+  /// Also over pier.
+  $async.Future<ReportMessagesResponse> reportMessages(
+          $pb.ClientContext? ctx, ReportMessagesRequest request) =>
+      _client.invoke<ReportMessagesResponse>(
+          ctx, 'ChatService', 'ReportMessages', request, ReportMessagesResponse());
 
   /// RecallMessage withdraws a message. Also over pier.
   $async.Future<RecallMessageResponse> recallMessage(
