@@ -1,6 +1,7 @@
 ## Unreleased
 
 - `MastClient`: events of a user who signed out wait until they sign in again, and all wait while no access token can be had, instead of going as nobody's, which mast rejects. `refetch` sends what waited; `MastClient.user` names the user without a token.
+- `MastClient`: events that wait for another user, and a token that keeps being refused, no longer hold up the others. `track` fails with an `ArgumentError` for what cannot be sent as JSON, such as a `DateTime`, which held up all events; `close` always closes the HTTP client.
 - **Breaking:** `MastClient.send` fails with an `ArgumentError` for events of a user who is not signed in, and when the token cannot be had.
 
 ## 0.5.0

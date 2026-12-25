@@ -250,7 +250,7 @@ TOML
 
 cat > "$state/mast.toml" <<TOML
 node_id = 1
-http = { addr = '127.0.0.1:18084' }
+http = { addr = '127.0.0.1:18084', trusted_proxies = ['127.0.0.0/8'] } # quay
 grpc = { addr = '127.0.0.1:19094' }
 internal = { addr = '127.0.0.1:19104' }
 operators = { e2e = "$operator" }

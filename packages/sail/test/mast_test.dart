@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:convert';
 
 import 'package:http/http.dart' as http;
@@ -22,7 +23,9 @@ class FakeMast {
 
   String get etag => '"${flags.toString().hashCode}"';
 
-  late final http.Client client = MockClient((r) async {
+  late final http.Client client = MockClient(handle);
+
+  Future<http.Response> handle(http.Request r) async {
     requests.add(r);
     if (answer case final a?) return a;
     if (r.url.path == '/mast/v1/edge/apps/app-1/envs/prod/snapshot') {
@@ -56,7 +59,7 @@ class FakeMast {
       }),
       202,
     );
-  });
+  }
 }
 
 void main() {
@@ -309,6 +312,31 @@ void main() {
       }
     }
 
+    test('a timer that is a little early does not put them off for long', () async {
+      failure = const SailException('UNAVAILABLE', '', 503);
+      late List<MastClient> many;
+      // As on Linux, though by more. How early one is decides whether the
+      // time is up between two looks at the clock, so there are many.
+      await runZoned(
+        () async {
+          many = [for (var i = 0; i < 300; i++) failing(user: () => 'ada')];
+          for (final c in many) {
+            await c.track('hers');
+            await expectLater(c.flush(), throwsA(anything));
+          }
+        },
+        zoneSpecification: ZoneSpecification(
+          createTimer: (_, parent, zone, d, f) => parent.createTimer(zone, d * 0.9, f),
+        ),
+      );
+      failure = null;
+      await Future<void>.delayed(const Duration(milliseconds: 400));
+      expect(many.where((c) => c.queued > 0), isEmpty);
+      for (final c in many) {
+        await c.close();
+      }
+    });
+
     test('a 401 whose new token cannot be had keeps the events', () async {
       final c = failing(
         reauthenticate: () async => throw const SailException('INVALID_ARGUMENT', '', 400),
@@ -363,4 +391,208 @@ void main() {
     expect(c.queued, 1);
     await c.close();
   });
+
+  Future<void> wait(int milliseconds) => Future<void>.delayed(Duration(milliseconds: milliseconds));
+
+  test('what waits for another user does not hold up this one\'s', () async {
+    final c = client(flush: const Duration(milliseconds: 30));
+    user = 'ada';
+    await c.track('hers');
+    user = 'bob';
+    await c.flush(); // From here on it looks for ada every five minutes.
+    await c.track('his');
+    expect(sent('his'), isNull);
+    await wait(80);
+    expect((by('his'), sent('hers'), c.queued), (ofUser('bob'), null, 1));
+    user = null;
+    await c.track('nobody\'s');
+    await wait(80);
+    expect((by('nobody\'s'), c.queued), ((null, null), 1));
+    await c.close();
+  });
+
+  test('what cannot be encoded is refused at once and holds up nothing', () async {
+    final c = client();
+    final list = <Object?>[1];
+    await c.track('before', properties: {'list': list});
+    list.add(DateTime.now()); // Too late to matter.
+    final cyclic = <String, Object?>{};
+    cyclic['self'] = cyclic;
+    for (final properties in <Map<String, Object?>>[
+      {'at': DateTime.now()},
+      {
+        'deep': [
+          {'at': double.nan},
+        ],
+      },
+      cyclic,
+    ]) {
+      await expectLater(c.track('bad', properties: properties), throwsArgumentError);
+    }
+    await expectLater(c.track('bad', value: double.infinity), throwsArgumentError);
+    expect(c.queued, 1);
+    await c.track('after');
+    await c.flush();
+    expect(sent('before')?['properties'], {
+      'list': [1],
+    });
+    expect((sent('bad'), sent('after') != null, c.queued), (null, true, 0));
+    await c.close();
+  });
+
+  test('close closes the HTTP client whatever fails', () async {
+    for (final failure in <Object>[
+      StateError('no session'),
+      const SailException('UNAVAILABLE', '', 503),
+    ]) {
+      final http = _Closing(fake.client);
+      final c = MastClient(
+        baseUrl: Uri.parse('https://api.test/mast'),
+        appId: 'app-1',
+        user: () => 'ada',
+        token: () async => throw failure,
+        httpClient: http,
+      );
+      await c.track('hers');
+      await c.close();
+      expect(http.closed, isTrue, reason: '$failure');
+    }
+  });
+
+  group('a user\'s failure is not nobody\'s:', () {
+    late int refused, down;
+    late Set<String> bad;
+    MastClient lanes({
+      Duration flush = const Duration(milliseconds: 20),
+      int size = 50,
+      bool known = true,
+    }) => MastClient(
+      baseUrl: Uri.parse('https://api.test/mast'),
+      appId: 'app-1',
+      user: known ? () => user : null,
+      token: () async => user == null ? null : AccessToken(jwt(user!), DateTime.now()),
+      reauthenticate: () async => null,
+      anonymousId: 'install-1',
+      flushInterval: flush,
+      flushSize: size,
+      httpClient: MockClient((r) async {
+        final token = r.headers['Authorization'];
+        if (token == null && down > 0) {
+          down--;
+          return http.Response('{"error":"down"}', 503);
+        }
+        if (token != null && bad.any((u) => token == 'Bearer ${jwt(u)}')) {
+          refused++;
+          return http.Response('{"error":"invalid access token"}', 401);
+        }
+        return fake.handle(r);
+      }),
+    );
+    setUp(() {
+      refused = down = 0;
+      bad = {'ada'};
+    });
+
+    for (final known in [true, false]) {
+      test('a token that never holds, ${known ? 'known' : 'unknown'}', () async {
+        final c = lanes(known: known);
+        await c.track('before');
+        user = 'ada';
+        await c.track('hers');
+        await expectLater(
+          c.flush(),
+          throwsA(isA<SailException>().having((e) => e.kind, 'kind', ErrorKind.unauthenticated)),
+        );
+        expect((by('before'), sent('hers'), c.queued), ((null, null), null, 1));
+        expect(refused, 2, reason: 'with the token and with a new one');
+        // While hers are left alone for longer and longer, nobody's go.
+        user = null;
+        for (var i = 0; i < 3; i++) {
+          await c.track('after $i');
+          await wait(50);
+          expect(by('after $i'), (null, null));
+        }
+        expect(c.queued, 1);
+        bad = {};
+        user = 'ada';
+        await c.flush();
+        expect((by('hers'), c.queued), (ofUser('ada'), 0));
+        await c.close();
+      });
+    }
+
+    test('it is not asked more often for the others that go', () async {
+      final c = lanes(size: 1);
+      user = 'ada';
+      await c.track('hers');
+      await wait(10);
+      expect(refused, 2);
+      user = null;
+      for (var i = 0; i < 5; i++) {
+        await c.track('nobody\'s $i');
+      }
+      user = 'ada';
+      await wait(15);
+      expect((refused, c.queued), (2, 1), reason: 'the next try is after 40 ms');
+      await wait(60);
+      expect(refused, 4);
+      await c.close();
+    });
+
+    test('nor the other way round', () async {
+      final c = lanes(flush: const Duration(minutes: 1));
+      bad = {};
+      down = 1;
+      await c.track('before');
+      user = 'ada';
+      await c.track('hers');
+      await expectLater(c.flush(), throwsA(isA<SailException>()));
+      expect((by('hers'), sent('before'), c.queued), (ofUser('ada'), null, 1));
+      await c.flush();
+      expect((by('before'), c.queued), ((null, null), 0));
+      await c.close();
+    });
+
+    test('the next user does not wait for it', () async {
+      final c = lanes();
+      user = 'ada';
+      await c.track('hers');
+      for (var i = 0; i < 4; i++) {
+        await expectLater(c.flush(), throwsA(isA<SailException>()));
+      }
+      await c.reset();
+      user = 'bob';
+      await c.track('his');
+      await wait(60);
+      expect((by('his'), c.queued), (ofUser('bob'), 1));
+      await c.close();
+    });
+
+    test('what comes during a flush goes with it', () async {
+      final c = lanes(flush: const Duration(minutes: 1));
+      bad = {};
+      await c.track('before');
+      final first = c.flush();
+      user = 'ada';
+      await c.track('hers');
+      await c.flush();
+      await first;
+      expect((by('before'), by('hers'), c.queued), ((null, null), ofUser('ada'), 0));
+      await c.close();
+    });
+  });
+}
+
+/// Tells whether it was closed.
+class _Closing extends http.BaseClient {
+  _Closing(this._inner);
+
+  final http.Client _inner;
+  bool closed = false;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) => _inner.send(request);
+
+  @override
+  void close() => closed = true;
 }

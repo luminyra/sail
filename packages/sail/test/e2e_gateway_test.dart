@@ -706,6 +706,42 @@ void main() {
       expect(network.unauthorized, 3);
       await s.signOut();
     });
+
+    test('when the answer is lost, and it is sent again', () async {
+      final (s, network, e) = await start('evl');
+      final user = s.userId!;
+      await s.mast.track('${e}a');
+      network.deaf = 1;
+      await expectLater(s.mast.flush(), throwsA(anything));
+      expect(await stored(e), {'a': user}, reason: 'mast has it');
+      expect(s.mast.queued, 1);
+      expect((await s.mast.flush()).deduplicated, 1);
+      await s.signOut();
+      await s.mast.track('${e}b');
+      network.deaf = 1;
+      await expectLater(s.mast.flush(), throwsA(anything));
+      expect((await s.mast.flush()).deduplicated, 1);
+      expect(await stored(e), {'a': user, 'b': ''});
+    });
+
+    test('while the user\'s token never holds', () async {
+      final (s, network, e) = await start('evn');
+      final user = s.userId!;
+      network.down = (r) => r.url.path.startsWith('/mast/');
+      await s.signOut();
+      await s.mast.track('${e}a');
+      await s.signIn('evn$run', password);
+      await s.mast.track('${e}b');
+      network
+        ..down = null
+        ..spoil = 1000;
+      await expectLater(s.mast.flush(), throwsA(anything));
+      expect(await stored(e), {'a': ''}, reason: 'nobody\'s went all the same');
+      network.spoil = 0;
+      await s.mast.flush();
+      expect(await stored(e), {'a': '', 'b': user});
+      await s.signOut();
+    });
   });
 
   group('what the gateway itself says', () {
@@ -798,6 +834,9 @@ class _Network extends http.BaseClient {
   /// How many of the next requests to mast have a token that does not hold.
   int spoil = 0;
 
+  /// How many of the next answers of mast get lost.
+  int deaf = 0;
+
   /// How many did not get through, and how many mast answered 401.
   int refused = 0, unauthorized = 0;
 
@@ -815,6 +854,11 @@ class _Network extends http.BaseClient {
     }
     final res = await _inner.send(request);
     if (toMast && res.statusCode == 401) unauthorized++;
+    if (toMast && deaf > 0) {
+      deaf--;
+      await res.stream.drain<void>();
+      throw http.ClientException('connection closed', request.url);
+    }
     return res;
   }
 
