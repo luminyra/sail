@@ -1,10 +1,12 @@
-// A headless-SDK demo: sign in with ward, list lark conversations, chat.
+// A headless-SDK demo: sign in with ward, list lark conversations, chat, read
+// bell's inbox and murmur's feed, report what others wrote, and delete the
+// account.
 //
 // flutter run -d macos \
 //   --dart-define=WARD=http://127.0.0.1:18080 --dart-define=APP=<app id> \
 //   --dart-define=GATEWAY=http://127.0.0.1:18000
 //
-// The gateway serves lark at /lark and pier at /pier. PIER and LARK name
+// The gateway serves lark at /lark, pier at /pier, and so on. PIER and LARK name
 // addresses of their own instead. tool/e2e.sh with KEEP=1 leaves such a
 // stack running.
 import 'dart:async';
@@ -12,6 +14,11 @@ import 'dart:async';
 import 'package:material_ui/material_ui.dart';
 import 'package:sail/sail.dart';
 import 'package:sail_flutter/sail_flutter.dart';
+
+import 'delete_account_page.dart';
+import 'feed_page.dart';
+import 'inbox_page.dart';
+import 'report_sheet.dart';
 
 const _ward = String.fromEnvironment('WARD', defaultValue: 'http://127.0.0.1:18080');
 const _app = String.fromEnvironment('APP');
@@ -55,9 +62,15 @@ class _ChatAppState extends State<ChatApp> {
   }
 
   Future<void> _started() async {
-    _lifecycle = SailLifecycle(sail.connection);
+    _lifecycle = SailLifecycle(sail.connection, bell: sail.bell);
     unawaited(sail.start().catchError((Object _) {}));
     setState(() => _signedIn = true);
+  }
+
+  void _deleted() {
+    _lifecycle?.dispose();
+    _lifecycle = null;
+    setState(() => _signedIn = false);
   }
 
   @override
@@ -90,7 +103,9 @@ class _ChatAppState extends State<ChatApp> {
       ),
       null => page!,
     },
-    home: _signedIn ? ConversationsPage(sail: sail) : SignInPage(sail: sail, onSignedIn: _started),
+    home: _signedIn
+        ? ConversationsPage(sail: sail, onDeleted: _deleted)
+        : SignInPage(sail: sail, onSignedIn: _started),
   );
 }
 
@@ -160,10 +175,13 @@ class _SignInPageState extends State<SignInPage> {
 /// The user's conversations, from the store, redrawn on sync events.
 class ConversationsPage extends StatefulWidget {
   /// Creates the page.
-  const ConversationsPage({super.key, required this.sail});
+  const ConversationsPage({super.key, required this.sail, required this.onDeleted});
 
   /// The client.
   final Sail sail;
+
+  /// Called once the user deleted their account.
+  final VoidCallback onDeleted;
 
   @override
   State<ConversationsPage> createState() => _ConversationsPageState();
@@ -172,6 +190,7 @@ class ConversationsPage extends StatefulWidget {
 class _ConversationsPageState extends State<ConversationsPage> {
   List<Conversation> _list = const [];
   PierState _state = const Idle();
+  late final _inbox = InboxNotifier(widget.sail.bell);
   final _subs = <StreamSubscription<Object?>>[];
 
   @override
@@ -208,11 +227,25 @@ class _ConversationsPageState extends State<ConversationsPage> {
     await widget.sail.sync.createDirectConversation(id);
   }
 
+  void _show(Widget page) =>
+      unawaited(Navigator.push(context, MaterialPageRoute<void>(builder: (_) => page)));
+
+  void _deleteAccount() => _show(
+    DeleteAccountPage(
+      sail: widget.sail,
+      onDeleted: () {
+        Navigator.popUntil(context, (route) => route.isFirst);
+        widget.onDeleted();
+      },
+    ),
+  );
+
   @override
   void dispose() {
     for (final s in _subs) {
       unawaited(s.cancel());
     }
+    _inbox.dispose();
     super.dispose();
   }
 
@@ -224,6 +257,31 @@ class _ConversationsPageState extends State<ConversationsPage> {
         preferredSize: const Size.fromHeight(20),
         child: Text('$_state', style: Theme.of(context).textTheme.bodySmall),
       ),
+      actions: [
+        IconButton(
+          tooltip: 'Feed',
+          icon: const Icon(Icons.dynamic_feed),
+          onPressed: () => _show(FeedPage(murmur: widget.sail.murmur, userId: widget.sail.userId)),
+        ),
+        ListenableBuilder(
+          listenable: _inbox,
+          builder: (context, _) => IconButton(
+            tooltip: 'Inbox',
+            icon: Badge(
+              isLabelVisible: _inbox.unreadCount > 0,
+              label: Text('${_inbox.unreadCount}'),
+              child: const Icon(Icons.notifications_outlined),
+            ),
+            onPressed: () => _show(InboxPage(inbox: _inbox)),
+          ),
+        ),
+        PopupMenuButton<VoidCallback>(
+          onSelected: (action) => action(),
+          itemBuilder: (_) => [
+            PopupMenuItem(value: _deleteAccount, child: const Text('Delete account')),
+          ],
+        ),
+      ],
     ),
     floatingActionButton: FloatingActionButton(onPressed: _newChat, child: const Icon(Icons.add)),
     body: ListView(
@@ -309,6 +367,14 @@ class _ChatPageState extends State<ChatPage> {
     await widget.sail.sync.sendText(_id, t);
   }
 
+  void _report(Message m) => unawaited(
+    showReportSheet(
+      context,
+      form: ReportForm.messages(widget.sail.lark, _id, [m.seq]),
+      what: 'message',
+    ),
+  );
+
   @override
   void dispose() {
     unawaited(_sub?.cancel());
@@ -321,11 +387,15 @@ class _ChatPageState extends State<ChatPage> {
     String text, {
     bool live = false,
     List<ReactionCount> reactions = const [],
+    VoidCallback? onReport,
   }) {
     final me = widget.sail.userId;
     return Align(
       alignment: sender == me ? Alignment.centerRight : Alignment.centerLeft,
       child: Chip(
+        onDeleted: onReport,
+        deleteIcon: const Icon(Icons.flag_outlined, size: 18),
+        deleteButtonTooltipMessage: 'Report this message',
         // Bots and agents, by lark's machine prefixes.
         avatar: widget.sail.isMachine(sender) ? const Icon(Icons.smart_toy_outlined) : null,
         label: Text(
@@ -357,6 +427,7 @@ class _ChatPageState extends State<ChatPage> {
                       m.senderId,
                       m.recalled ? '(recalled)' : '${m.seq}. ${m.text}',
                       reactions: m.reactions,
+                      onReport: m.canReport(widget.sail.userId) ? () => _report(m) : null,
                     ),
                 ValueListenableBuilder(
                   valueListenable: _streams,

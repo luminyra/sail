@@ -1,3 +1,9 @@
+## Unreleased
+
+- `InboxNotifier`: the inbox as a `ValueListenable`, which also notifies when the time of an item is over.
+- `ReportForm`: the state of a form that reports a message, a post or a comment.
+- The example shows the inbox and the feed, reports what others wrote, and deletes the account.
+
 ## 0.5.0
 
 - Requires sail 0.5.0.

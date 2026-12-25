@@ -17,6 +17,7 @@ sail is the client SDK of the Luminyra chat platform, for Flutter and every othe
 - **Payments without a payment SDK.** [till](https://github.com/luminyra/till)'s top-ups, prepaid credit and subscriptions for the signed-in user, typed from till's `.proto`. The app pays with Stripe's own SDK or a Checkout page; sail shows the balance, payments and subscriptions live from till's pushes over the same pier connection.
 - **Files of any size.** crate's uploads go straight to the storage, a few parts at a time, read as the network takes them. A part that fails goes again alone, addresses that expire are renewed, and an upload can be canceled.
 - **A feed.** Posts, reactions, comments and whom one follows, posted once even when the answer is lost.
+- **Reports.** Users report messages, posts and comments of others to the people who operate the app.
 - **Almost no dependencies.** The core uses only the Dart team's `protobuf`, `http`, `fixnum` and `web` packages. SQLite is a separate package.
 
 <p align="center"><img src="https://images.luminyra.dev/luminyra/github/sail/cover.webp" alt="A paper boat with a coral sail rides a blue wave, trailing a dotted line." width="640"></p>
@@ -24,7 +25,7 @@ sail is the client SDK of the Luminyra chat platform, for Flutter and every othe
 ## Contents
 
 - [Status](#status) · [Packages](#packages) · [Quick start](#quick-start) · [Behind a gateway](#behind-a-gateway) · [Client versions](#client-versions) · [Connecting](#connecting) · [Signing in](#signing-in) · [The account](#the-account) · [Sync](#sync) · [Sending](#sending)
-- [The user's list](#the-users-list) · [Reactions and search](#reactions-and-search) · [Attributes](#attributes) · [Streaming messages](#streaming-messages) · [Machines](#machines) · [lark's API](#larks-api) · [Payments and subscriptions](#payments-and-subscriptions) · [The inbox](#the-inbox) · [Flags and events](#flags-and-events) · [Files](#files) · [The feed](#the-feed) · [Storage](#storage) · [Flutter](#flutter) · [Errors](#errors) · [Testing](#testing) · [Limitations](#limitations) · [Development](#development)
+- [The user's list](#the-users-list) · [Reactions and search](#reactions-and-search) · [Attributes](#attributes) · [Streaming messages](#streaming-messages) · [Machines](#machines) · [lark's API](#larks-api) · [Reports](#reports) · [Payments and subscriptions](#payments-and-subscriptions) · [The inbox](#the-inbox) · [Flags and events](#flags-and-events) · [Files](#files) · [The feed](#the-feed) · [Storage](#storage) · [Flutter](#flutter) · [Errors](#errors) · [Testing](#testing) · [Limitations](#limitations) · [Development](#development)
 
 ## Status
 
@@ -32,6 +33,7 @@ v0.5.0. The API may change before 1.0. Conversation attributes and streaming mes
 
 - `markUnread`, `unhideConversation` and `createGroup`'s `clientGroupId` need lark v0.17.0 or later. An older one fails the first two with `SAIL_UNSUPPORTED` and makes a group each time.
 - `sail.crate` and `sail.murmur` need crate and murmur, v0.1.0 or later.
+- [Reports](#reports), and an inbox item's `expireTime`, `closeTime` and `outcome`, need a lark, murmur and bell newer than v0.17.0, v0.1.0 and v0.11.0. An older lark fails `reportMessages` with `SAIL_UNSUPPORTED`; items of an older bell never ask for anything.
 - till's [App Store](#the-app-store) purchases need till v0.13.0 or later.
 - [Client versions](#client-versions) need quay v0.18.0 or later. An older one never asks for an upgrade.
 
@@ -215,6 +217,26 @@ In a browser, ward keeps the refresh token in an HttpOnly cookie that Dart code 
 | Devices | `listSessions`, `revokeSession`, `revokeAllSessions`, `listEvents` and `events()`, `setPushToken` |
 | Organizations and machines | `listOrganizations`; `listMachines` and `machines()`, `disableMachine`, `deleteMachine`, `deleteMachineKey` |
 
+**Delete the account with `sail.deleteAccount`**, not with `account.deleteAccount` alone. ward and till end everything themselves but subscriptions in the App Store: Apple lets nobody but the user cancel those, and goes on charging. Afterwards nobody can tell the user, since their address is gone with the account. So `sail.deleteAccount` asks till first, and while there are such subscriptions that the user has not been told of, it deletes nothing and throws `SubscriptionsContinue`:
+
+```dart
+try {
+  await sail.deleteAccount(password: password); // and signs out
+} on SubscriptionsContinue catch (e) {
+  // Say that Apple goes on charging, and offer to cancel: open each manageUrl,
+  // or StoreKit's AppStore.showManageSubscriptions(in:). Then call it again.
+  final goOn = await askToCancel(e.subscriptions);
+  if (goOn) {
+    await sail.deleteAccount(
+      password: password,
+      acknowledged: [for (final s in e.subscriptions) s.id], // canceled or not
+    );
+  }
+}
+```
+
+Without `acknowledged` it goes on once Apple has told till that the renewal is off, mostly within seconds. It fails, with nothing deleted, when till cannot be asked. `sail.till.subscriptionsToCancel()` lists the subscriptions by itself.
+
 What changes how the user signs in asks for their password again. An account without one leaves it empty and must have signed in within 10 minutes, or the call fails with `REAUTHENTICATION_REQUIRED`. `session.switchOrganization(id)` switches the session to an organization, whose ID and roles the next tokens carry. Connecting a provider such as Google takes ward's login page, so sail only lists and removes them.
 
 ## Sync
@@ -352,7 +374,7 @@ if (sail.isMachine(message.senderId)) showBotBadge();
 
 `LarkClient`, `sail.lark`, has every method of lark's `ChatService`, with the generated protobuf types, which `package:sail/sail.dart` exports:
 
-Every method goes over the socket while it is connected and over HTTP otherwise: `sendMessage`, `markRead`, `markUnread`, `clearHistory`, `addReaction`, `removeReaction`, `listReactions` and `reactions()`, `searchMessages` and `search()`, `typing`, `sync`, `pullMessages`, `recallMessage`, `editMessage`, `createDirectConversation`, `createGroup`, `getConversation`, `listConversations` and `conversations()`, `updateGroup`, `disbandGroup`, `hideConversation`, `unhideConversation`, `setMuted`, `setPinned`, `listMembers` and `members()`, `addMembers`, `removeMember`, `leaveConversation`, `setMemberRole`, `transferOwnership`, `setMemberSilence`, `setGroupSilence`, `createUpload`, `getDownloadUrl`, and the streams' `startStream`, `appendStream`, `finishStream`, `abortStream`, `listStreams` and `getStream`. lark 0.10 serves them all over pier; an older lark answers the conversation and member methods with `LARK_UNKNOWN_COMMAND`, and sail asks it over HTTP instead. A method that it does not have there either fails with `SAIL_UNSUPPORTED`, `unsupportedCode`.
+Every method goes over the socket while it is connected and over HTTP otherwise: `sendMessage`, `markRead`, `markUnread`, `clearHistory`, `addReaction`, `removeReaction`, `listReactions` and `reactions()`, `searchMessages` and `search()`, `typing`, `sync`, `pullMessages`, `recallMessage`, `editMessage`, `reportMessages`, `createDirectConversation`, `createGroup`, `getConversation`, `listConversations` and `conversations()`, `updateGroup`, `disbandGroup`, `hideConversation`, `unhideConversation`, `setMuted`, `setPinned`, `listMembers` and `members()`, `addMembers`, `removeMember`, `leaveConversation`, `setMemberRole`, `transferOwnership`, `setMemberSilence`, `setGroupSilence`, `createUpload`, `getDownloadUrl`, and the streams' `startStream`, `appendStream`, `finishStream`, `abortStream`, `listStreams` and `getStream`. lark 0.10 serves them all over pier; an older lark answers the conversation and member methods with `LARK_UNKNOWN_COMMAND`, and sail asks it over HTTP instead. A method that it does not have there either fails with `SAIL_UNSUPPORTED`, `unsupportedCode`.
 
 `pushes` decodes lark's push frames into `MessagePushed`, `ConversationNoticed`, `ReadReceipted`, `TypingNoticed`, `ChangeNoticed`, `StreamDeltaPushed` and `StreamNoticed`. To send a file, `sendAttachment` does the three steps: it asks lark for a presigned PUT, sends the bytes straight to the store with the signed headers, reporting progress, and sends the message with the key, under a `clientMsgId` that makes a retry post once. `upload` does the first two for a stream of known size and returns the `Attachment`, for messages the app builds itself:
 
@@ -363,6 +385,23 @@ final link = await sail.lark.getDownloadUrl(conversationId, key); // a short-liv
 ```
 
 The store must answer CORS for browsers: allow `PUT` and the signed headers from the app's origins.
+
+## Reports
+
+Users report what others wrote to the people who operate the app, who settle the reports in lark's and murmur's console API:
+
+```dart
+await sail.lark.reportMessages(conversationId, [message.seq], kind: 'spam', note: 'Ads.');
+await sail.murmur.reportPost(post.id, kind: 'spam');
+await sail.murmur.reportComment(post.id, comment.id, kind: 'other');
+```
+
+- **Off by default.** The app's `reports` turns them on, in lark's configuration and in murmur's; until then the calls fail with `LARK_REPORTS_UNAVAILABLE` and `MURMUR_REPORTS_OFF`.
+- **Kinds** are those of each service's configuration, which may differ. No call lists them: keep them in the app, with their words.
+- **What can be reported.** `message.canReport(userId)` is true of messages that others sent and nobody recalled; up to 20 of a conversation go in one report. Any post or comment that the user sees can be reported.
+- **Once.** Reporting the same again while the report is open returns the first one, with `duplicate`. Nobody but the operators hears of a report, and the reporter does not hear what became of it.
+
+In Flutter, `ReportForm` is the state of such a form: `ReportForm.messages(sail.lark, conversationId, seqs)`, `ReportForm.post` or `ReportForm.comment`, with the `kind`, the `note` of at most 500 characters, `canSubmit`, and `submit`, which sends it once and keeps a failure in `error`. The [example](packages/sail_flutter/example) draws it.
 
 ## Payments and subscriptions
 
@@ -427,7 +466,7 @@ await finishTransaction(); // StoreKit's finish(), only now
 - **Finish a transaction only after till accepted it.** StoreKit offers an unfinished one again at the next start, so nothing is lost when the network fails or the app is closed; a finished one is gone. If `submitAppStoreTransaction` fails, leave it unfinished: hand it in again later after `TILL_PROVIDER_UNAVAILABLE` or without a network; on `TILL_FORBIDDEN` it belongs to another user of the device, who will hand it in.
 - **Hand in all of them**, those of `Transaction.updates` and `Transaction.unfinished` too. Again is harmless.
 - **Every purchase carries `appAccountToken`**, by which till knows whose it is. Do not sell when the app's `AppTransaction.environment` is not `account.environment`.
-- What it bought is in the answer: a `payment` with `PaymentFlow.appStore`, or a `subscription`. The user changes and cancels such a subscription at its `manageUrl`; `cancelSubscription` and the like fail with `TILL_APP_STORE_MANAGED`.
+- What it bought is in the answer: a `payment` with `PaymentFlow.appStore`, or a `subscription`. The user changes and cancels such a subscription at its `manageUrl`; `cancelSubscription` and the like fail with `TILL_APP_STORE_MANAGED`. Deleting the account does not end it: see [the account](#the-account).
 
 ### Live state
 
@@ -449,6 +488,20 @@ await sail.bell.updatePreferences(p..quietHours = QuietHours(start: '22:00', end
 ```
 
 `inbox()` walks every page, `unreadOnly` leaves out what was read. **bell does not push to connected devices.** `watchUnreadCount` and `watchInbox` therefore ask: when pier connects, every `pollInterval`, a minute, at once after a read mark of this client, and on `refetch`, which `SailLifecycle` calls when the app returns; call it too when a push notification arrives. `updatePreferences` replaces all of them, so change what `getPreferences` returned.
+
+**Items that ask for something**, such as an approval, have an `expireTime`. Once that is settled, by the user or somebody else, they get a `closeTime` and an `outcome`, such as `approved`, `denied`, `expired`, `superseded` or `withdrawn`, and bell rewords them. `todoState()` says which it is, `open`, `closed` or `expired`, and `isDone()` whether nothing is left to do: show such an item as done and do not let the user act on it. An item becomes `expired` by the clock, with no news from bell; `InboxNotifier` of `sail_flutter` notifies then too.
+
+```dart
+ListTile(
+  title: Text(item.title),
+  subtitle: Text(switch (item.todoState()) {
+    TodoState.closed => item.outcome,
+    TodoState.expired => 'Time ran out',
+    TodoState.open => item.hasExpireTime() ? 'Until ${item.expireTime.toDateTime().toLocal()}' : '',
+  }),
+  onTap: item.isDone() ? null : () => open(item),
+);
+```
 
 `package:sail/bell.dart` has every bell type; `package:sail/sail.dart` those above, since names such as `Notification` are Flutter's too.
 
@@ -560,7 +613,9 @@ await registerPushToken(sail, PushProvider.fcm, await FirebaseMessaging.instance
 - `SecureTokenStore` keeps the session in any `SecureKeyValue`; adapt the plugin you use, such as flutter_secure_storage, in six lines (see its doc comment). sail_flutter depends on no plugin.
 - `registerPushToken` hands an APNs, FCM or WNS token to ward for the session, which lark reads to reach the device when it is not connected.
 - `LiveStreamsNotifier(sail.sync, conversationId)` is a conversation's [streaming messages](#streaming-messages) as a `ValueListenable`: it opens the conversation for sail, and `dispose` closes it.
-- [`example`](packages/sail_flutter/example) is a chat app on the headless SDK: sign up or in, the conversation list with unread counts, a chat with the outbox state, reactions, pins, streams as they grow, machines marked, and the gateway's word on old versions.
+- `InboxNotifier(sail.bell)` is the newest items of [the inbox](#the-inbox) as a `ValueListenable`, with the `unreadCount`. It also notifies when an item's time is over.
+- `ReportForm` is the state of a form that [reports](#reports) a message, a post or a comment.
+- [`example`](packages/sail_flutter/example) is a chat app on the headless SDK: sign up or in, the conversation list with unread counts, a chat with the outbox state, reactions, pins, streams as they grow, machines marked, the inbox, the feed, reporting what others wrote, deleting the account, and the gateway's word on old versions.
 
 Flutter's `ConnectionState` is a different type from sail's `PierState`.
 
@@ -604,7 +659,7 @@ The `code` is the server's: pier's (`PIER_TIMEOUT`, `PIER_RATE_LIMITED`, …), l
 - Passkeys need the platform's credential API; sail passes ward's options and the answers through but does not call it. Connecting a provider's account needs ward's login page in a browser.
 - bell, mast and murmur push nothing to connected devices: the watches of the first two ask.
 - Uploads to crate do not go on in the background or after a restart.
-- StoreKit itself, buying and finishing, is the app's.
+- StoreKit itself, buying, finishing and its page to cancel a subscription, is the app's.
 - mast's events wait in memory, and go with the app if it is closed before they are sent.
 - Reactions of messages that `history` loaded are as of then; later changes come with sync.
 - Uploads use presigned PUTs; lark's presigned POST forms are left to the app. In a browser, the bytes are buffered before they leave, so progress reports what was handed over.
@@ -623,6 +678,7 @@ dart format --set-exit-if-changed .
 (cd packages/sail && dart test && dart test -p chrome test/web_test.dart)
 (cd packages/sail_sqlite && dart test)
 (cd packages/sail_flutter && flutter test)
+(cd packages/sail_flutter/example && flutter test)
 tool/e2e.sh                  # the real services behind quay; needs the Luminyra workspace, Go and Docker
 E2E_LOCAL=1 tool/e2e.sh      # without Docker: needs PostgreSQL and nats-server
 tool/generate.sh             # regenerate the Dart bindings from ../<service>/api

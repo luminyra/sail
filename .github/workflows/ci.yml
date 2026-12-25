@@ -40,6 +40,9 @@ jobs:
       - name: sail_flutter
         working-directory: packages/sail_flutter
         run: flutter test
+      - name: Example
+        working-directory: packages/sail_flutter/example
+        run: flutter test
       - name: Example for the web
         working-directory: packages/sail_flutter/example
         run: flutter build web

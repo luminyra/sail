@@ -34,8 +34,9 @@ test-web: ## Core browser tests in Chrome
 test-sqlite: ## SQLite store tests
 	cd packages/sail_sqlite && $(DART) test
 
-test-flutter: ## Flutter glue tests
+test-flutter: ## Flutter glue and example tests
 	cd packages/sail_flutter && $(FLUTTER) test
+	cd packages/sail_flutter/example && $(FLUTTER) test
 
 check: get fmt-check analyze test test-web test-sqlite test-flutter ## Everything CI runs
 

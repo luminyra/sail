@@ -10,6 +10,12 @@ Each package also has its own CHANGELOG for pub.dev.
 ### Added
 
 - `sail`: `MastClient.user`, the signed-in user as the device knows them, who names events while no token can be had. `Sail` sets it.
+- `sail`: reports. `LarkClient.reportMessages`, `MurmurClient.reportPost` and `reportComment` tell the app's operators of messages, posts and comments of others, and `Message.canReport` says which messages can be. They need a lark and a murmur with reports, newer than v0.17.0 and v0.1.0.
+- `sail`: `InboxItem` has bell's `expireTime`, `closeTime` and `outcome`, and `todoState` and `isDone`, by which an app shows what was settled, or is over, as done.
+- `sail`: `Sail.deleteAccount` deletes the account and signs out. While the user has subscriptions in the App Store that go on being charged, and has not been told of them, it deletes nothing and throws `SubscriptionsContinue`, which has them with their `manageUrl`. `TillClient.subscriptionsToCancel` lists them; `Subscription.renews` and `onlyUserCancels`.
+- `sail_flutter`: `InboxNotifier`, the inbox as a `ValueListenable` that also notifies when an item's time is over, and `ReportForm`, the state of a form that reports.
+- The example has the inbox, the feed, reports and deleting the account.
+- `tool/e2e.sh` puts the apps of till and bell into their databases, where they now are, and covers reports and deleting an account with a subscription.
 
 ### Fixed
 
