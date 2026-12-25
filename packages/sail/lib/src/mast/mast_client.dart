@@ -256,9 +256,19 @@ class MastClient {
   /// The events of a signed-in user whom nothing named yet.
   final _unnamed = Set<MastEvent>.identity();
   final _exposed = <String>{};
+
+  /// Those of users go with a token and all others without, so that what
+  /// fails for one says nothing of the other.
+  final _users = _Lane(), _nobodys = _Lane();
+
+  /// Does not jump when the device's clock is set.
+  final _clock = Stopwatch()..start();
   Timer? _timer;
-  int _failures = 0;
+  Duration _wakesAt = Duration.zero;
   Future<IngestResult>? _flushing;
+
+  /// Whether the flush under way is to try again what failed a moment ago.
+  bool _all = false;
 
   /// The last failure to have a token, which says nothing of the events.
   Object? _noToken;
@@ -320,12 +330,28 @@ class MastClient {
   /// Notes that something happened, and sends it with the next batch:
   /// after [flushInterval], or once [flushSize] events wait. It is for the
   /// user who is signed in now, and waits for them when another is by then.
+  ///
+  /// [value] and [properties] are read at once, and must be JSON: a number
+  /// that is finite, and strings, numbers, booleans, lists and maps, or
+  /// objects with a `toJson`. With anything else, such as a [DateTime], it
+  /// fails with an [ArgumentError] and nothing waits.
   Future<void> track(
     String name, {
     double? value,
     Map<String, Object?> properties = const {},
   }) async {
     final occurred = DateTime.now();
+    if (value != null && !value.isFinite) {
+      throw ArgumentError.value(value, 'value', 'must be finite');
+    }
+    final Map<String, Object?> read;
+    try {
+      // Read now: one that cannot be encoded would hold up all others, and
+      // the app may change them until they are sent.
+      read = jsonDecode(jsonEncode(properties)) as Map<String, Object?>;
+    } on JsonUnsupportedObjectError catch (e) {
+      throw ArgumentError.value(properties, 'properties', 'cannot be sent as JSON: $e');
+    }
     final user = await _user();
     if (user != null && user.isEmpty && anonymousId.isEmpty) {
       throw StateError('mast needs a signed-in user or an anonymousId');
@@ -336,7 +362,7 @@ class MastClient {
       subjectId: user ?? '',
       anonymousId: anonymousId,
       value: value,
-      properties: properties,
+      properties: read,
       occurred: occurred,
     );
     if (user == null) _unnamed.add(event);
@@ -344,11 +370,13 @@ class MastClient {
     while (_queue.length > maxQueue) {
       _unnamed.remove(_queue.removeFirst());
     }
-    final ready = _queue.where((e) => _goes(e, user ?? '')).length;
-    if (ready >= flushSize && _failures == 0) {
-      unawaited(flush().then<void>((_) {}, onError: (Object _) {}));
+    final lane = _laneOf(event);
+    final ready = _queue.where((e) => _laneOf(e) == lane && e.subjectId == event.subjectId).length;
+    if (ready >= flushSize && lane.failures == 0) {
+      unawaited(_flushOnce().then<void>((_) {}, onError: (Object _) {}));
     } else {
-      _timer ??= Timer(flushInterval, _tick);
+      final left = _left(lane);
+      _wake(left > flushInterval ? left : flushInterval);
     }
   }
 
@@ -377,14 +405,39 @@ class MastClient {
 
   static String _subject(AccessToken? t) => t == null ? '' : subjectOf(t.value) ?? '';
 
-  /// Whether [e] can be sent while [user] is signed in: it is theirs, or
-  /// from before anybody was.
-  bool _goes(MastEvent e, String user) =>
-      !_unnamed.contains(e) && (e.subjectId.isEmpty || e.subjectId == user);
+  /// [_users] for an event of a user, whether or not they are named yet.
+  _Lane _laneOf(MastEvent e) => e.subjectId.isEmpty && !_unnamed.contains(e) ? _nobodys : _users;
+
+  /// Whether any event of [lane] may go now, as far as is known without a
+  /// token.
+  bool _waiting(_Lane lane) {
+    final known = user;
+    final id = known?.call();
+    return _queue.any(
+      (e) => _laneOf(e) == lane && (e.subjectId.isEmpty || known == null || e.subjectId == id),
+    );
+  }
+
+  /// How long [lane] is left alone after a failure.
+  Duration _left(_Lane lane) {
+    final left = lane.until - _clock.elapsed;
+    return left.isNegative ? Duration.zero : left;
+  }
+
+  /// Sends what waits after [wait], or before if that was the plan.
+  void _wake(Duration wait) {
+    final at = _clock.elapsed + wait;
+    if (_timer != null && _wakesAt <= at) return;
+    _timer?.cancel();
+    _wakesAt = at;
+    // Whole milliseconds are all that timers know: rounded down, it would
+    // tick too early, over and over.
+    _timer = Timer(Duration(milliseconds: (wait.inMicroseconds / 1000).ceil()), _tick);
+  }
 
   void _tick() {
     _timer = null;
-    unawaited(flush().then<void>((_) {}, onError: (Object _) {}));
+    unawaited(_flushOnce().then<void>((_) {}, onError: (Object _) {}));
   }
 
   /// Sends the events that wait, such as when the app goes to the
@@ -392,23 +445,53 @@ class MastClient {
   /// signed in. Those of another user stay until that user signs in again. A
   /// failure that may pass keeps them all, to be sent again later, and so does
   /// a token that cannot be had; each counts once in mast all the same.
-  Future<IngestResult> flush() => _flushing ??= _flush().whenComplete(() => _flushing = null);
+  ///
+  /// The user's events and nobody's go apart, and one that fails does not
+  /// hold up the other: it fails with the first error once both were tried.
+  Future<IngestResult> flush() {
+    _all = true;
+    return _flushOnce();
+  }
+
+  /// [flush], but what failed is left alone for as long as it should be.
+  Future<IngestResult> _flushOnce() => _flushing ??= _flush().whenComplete(() {
+    _flushing = null;
+    _all = false;
+  });
 
   Future<IngestResult> _flush() async {
     _timer?.cancel();
     _timer = null;
     var total = const IngestResult();
-    while (_queue.isNotEmpty) {
+    (Object, StackTrace)? failure;
+    final failed = <_Lane>{}, idle = <_Lane>{};
+    while (true) {
+      // The user's first: on signing out there is little time, and nobody's
+      // can go later as well.
+      final lane = [_users, _nobodys]
+          .where((l) => !failed.contains(l) && !idle.contains(l))
+          .where((l) => (_all || _left(l) == Duration.zero) && _waiting(l))
+          .firstOrNull;
+      if (lane == null) break;
       var batch = const <MastEvent>[];
       try {
-        // Asked for each time: the user may have changed meanwhile.
-        final user = _subject(await token?.call());
-        if (user.isNotEmpty) _name(user);
-        batch = _nextBatch(user);
-        if (batch.isEmpty) break;
+        var user = '';
+        if (lane == _users) {
+          // Asked for each time: the user may have changed meanwhile.
+          user = _subject(await token?.call());
+          if (user.isNotEmpty) _name(user);
+        }
+        batch = _nextBatch(lane, user);
+        if (batch.isEmpty) {
+          idle.add(lane); // The rest is of others.
+          continue;
+        }
         total = _sum(total, await _send(batch));
-        _failures = 0;
-      } on Object catch (e) {
+        _drop(batch);
+        lane.reset();
+      } on Object catch (e, s) {
+        failure ??= (e, s);
+        failed.add(lane);
         final refused =
             e is SailException &&
             !e.isTransient &&
@@ -416,19 +499,22 @@ class MastClient {
             !identical(e, _noToken);
         if (batch.isNotEmpty && refused) {
           _drop(batch); // mast will never take them.
-          if (_queue.isNotEmpty) _timer ??= Timer(flushInterval, _tick);
-          rethrow;
+          lane.until = _clock.elapsed + flushInterval;
+        } else {
+          lane.failures = min(lane.failures + 1, 6);
+          final asked = e is SailException ? e.retryAfter : null;
+          lane.until = _clock.elapsed + (asked ?? flushInterval * (1 << lane.failures));
         }
-        _failures = min(_failures + 1, 6);
-        final asked = e is SailException ? e.retryAfter : null;
-        _timer?.cancel();
-        _timer = Timer(asked ?? flushInterval * (1 << _failures), _tick);
-        rethrow;
       }
-      _drop(batch);
+      idle.clear(); // More may have come while that was sent.
     }
-    // The rest is of others. Whether they are back costs no request to see.
-    if (_queue.isNotEmpty) _timer ??= Timer(pollInterval, _tick);
+    for (final lane in [_users, _nobodys]) {
+      // It failed, or was left alone, though its time may be up by now.
+      if (!idle.contains(lane) && _waiting(lane)) _wake(_left(lane));
+    }
+    // Whether the users of the others are back costs no request to see.
+    if (_queue.isNotEmpty) _wake(pollInterval);
+    if (failure case (final e, final s)?) Error.throwWithStackTrace(e, s);
     return total;
   }
 
@@ -443,14 +529,13 @@ class MastClient {
     _unnamed.clear();
   }
 
-  /// The oldest events that [_goes] lets through and that fit in one call,
-  /// one at least when there is any. All are of the user or all of nobody, as
-  /// a call is with the token or without.
-  List<MastEvent> _nextBatch(String user) {
+  /// The oldest events of [lane] that are of [user] and fit in one call, one
+  /// at least when there is any.
+  List<MastEvent> _nextBatch(_Lane lane, String user) {
     final batch = <MastEvent>[];
     var bytes = 0;
     for (final e in _queue) {
-      if (!_goes(e, user) || batch.isNotEmpty && e.subjectId != batch.first.subjectId) continue;
+      if (_laneOf(e) != lane || _unnamed.contains(e) || e.subjectId != user) continue;
       bytes += utf8.encode(jsonEncode(e._toJson(env))).length + 1;
       if (batch.length == maxBatch || batch.isNotEmpty && bytes > _maxBytes) break;
       batch.add(e);
@@ -532,18 +617,34 @@ class MastClient {
     await _watches.close();
     flags = const FlagSnapshot();
     _exposed.clear();
+    _users.reset(); // Of the token that is gone.
   }
 
   /// Sends what can be sent of what waits, ends the watches and closes the
-  /// HTTP client. The rest is lost.
+  /// HTTP client, whatever fails before. The rest is lost.
   Future<void> close() async {
-    await _watches.close();
     try {
+      await _watches.close();
       await flush();
-    } on Exception {
+    } on Object {
       // Lost with the client.
+    } finally {
+      _timer?.cancel();
+      _http.close();
     }
-    _timer?.cancel();
-    _http.close();
+  }
+}
+
+/// Events that go or fail together.
+class _Lane {
+  /// How often they failed in a row.
+  int failures = 0;
+
+  /// When to try again.
+  Duration until = Duration.zero;
+
+  void reset() {
+    failures = 0;
+    until = Duration.zero;
   }
 }
