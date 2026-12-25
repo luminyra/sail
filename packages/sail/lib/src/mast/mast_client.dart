@@ -521,7 +521,7 @@ class MastClient {
         }
         total = _sum(total, await _send(batch));
         _drop(batch);
-        if (lane.turn == turn) lane.reset();
+        lane.reset(); // Also right for a new user: nothing of theirs failed yet.
       } on Object catch (e, s) {
         final refused =
             e is SailException &&
