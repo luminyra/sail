@@ -270,6 +270,11 @@ class MastClient {
   /// Whether the flush under way is to try again what failed a moment ago.
   bool _all = false;
 
+  /// What failed in the flush under way, and is not tried again in it unless
+  /// [flush] is called meanwhile.
+  final _failed = <_Lane, (Object, StackTrace)>{};
+  bool _closed = false;
+
   /// The last failure to have a token, which says nothing of the events.
   Object? _noToken;
 
@@ -334,7 +339,8 @@ class MastClient {
   /// [value] and [properties] are read at once, and must be JSON: a number
   /// that is finite, and strings, numbers, booleans, lists and maps, or
   /// objects with a `toJson`. With anything else, such as a [DateTime], it
-  /// fails with an [ArgumentError] and nothing waits.
+  /// fails with an [ArgumentError] and nothing waits. After [close] it does
+  /// nothing.
   Future<void> track(
     String name, {
     double? value,
@@ -353,6 +359,7 @@ class MastClient {
       throw ArgumentError.value(properties, 'properties', 'cannot be sent as JSON: $e');
     }
     final user = await _user();
+    if (_closed) return;
     if (user != null && user.isEmpty && anonymousId.isEmpty) {
       throw StateError('mast needs a signed-in user or an anonymousId');
     }
@@ -365,7 +372,11 @@ class MastClient {
       properties: read,
       occurred: occurred,
     );
-    if (user == null) _unnamed.add(event);
+    if (user == null) {
+      _unnamed.add(event);
+    } else {
+      _users.serve(user);
+    }
     _queue.add(event);
     while (_queue.length > maxQueue) {
       _unnamed.remove(_queue.removeFirst());
@@ -426,6 +437,7 @@ class MastClient {
 
   /// Sends what waits after [wait], or before if that was the plan.
   void _wake(Duration wait) {
+    if (_closed) return;
     final at = _clock.elapsed + wait;
     if (_timer != null && _wakesAt <= at) return;
     _timer?.cancel();
@@ -448,38 +460,59 @@ class MastClient {
   ///
   /// The user's events and nobody's go apart, and one that fails does not
   /// hold up the other: it fails with the first error once both were tried.
+  /// When a flush is under way it joins that one, which then tries again what
+  /// failed in it before. After [close] it does nothing.
   Future<IngestResult> flush() {
     _all = true;
+    _failed.clear();
     return _flushOnce();
   }
 
   /// [flush], but what failed is left alone for as long as it should be.
-  Future<IngestResult> _flushOnce() => _flushing ??= _flush().whenComplete(() {
-    _flushing = null;
-    _all = false;
-  });
+  Future<IngestResult> _flushOnce() {
+    if (_flushing case final joined?) return joined;
+    final done = Completer<IngestResult>();
+    _flushing = done.future;
+    done.complete(_flush());
+    return done.future;
+  }
 
   Future<IngestResult> _flush() async {
+    try {
+      return await _sendAll();
+    } finally {
+      // Not later: whoever joined a flush that has looked at everything
+      // would wait for nothing.
+      _flushing = null;
+      _all = false;
+      _failed.clear();
+    }
+  }
+
+  Future<IngestResult> _sendAll() async {
     _timer?.cancel();
     _timer = null;
     var total = const IngestResult();
-    (Object, StackTrace)? failure;
-    final failed = <_Lane>{}, idle = <_Lane>{};
-    while (true) {
+    final idle = <_Lane>{};
+    while (!_closed) {
+      if (user?.call() case final known?) _users.serve(known);
       // The user's first: on signing out there is little time, and nobody's
       // can go later as well.
       final lane = [_users, _nobodys]
-          .where((l) => !failed.contains(l) && !idle.contains(l))
+          .where((l) => !_failed.containsKey(l) && !idle.contains(l))
           .where((l) => (_all || _left(l) == Duration.zero) && _waiting(l))
           .firstOrNull;
       if (lane == null) break;
       var batch = const <MastEvent>[];
+      var turn = lane.turn;
       try {
         var user = '';
         if (lane == _users) {
           // Asked for each time: the user may have changed meanwhile.
           user = _subject(await token?.call());
           if (user.isNotEmpty) _name(user);
+          _users.serve(user);
+          turn = lane.turn;
         }
         batch = _nextBatch(lane, user);
         if (batch.isEmpty) {
@@ -488,17 +521,18 @@ class MastClient {
         }
         total = _sum(total, await _send(batch));
         _drop(batch);
-        lane.reset();
+        if (lane.turn == turn) lane.reset();
       } on Object catch (e, s) {
-        failure ??= (e, s);
-        failed.add(lane);
         final refused =
             e is SailException &&
             !e.isTransient &&
             e.kind != ErrorKind.unauthenticated &&
             !identical(e, _noToken);
-        if (batch.isNotEmpty && refused) {
-          _drop(batch); // mast will never take them.
+        if (batch.isNotEmpty && refused) _drop(batch); // mast will never take them.
+        _failed[lane] = (e, s);
+        if (lane.turn != turn) {
+          // It says nothing of the user who is here by now.
+        } else if (batch.isNotEmpty && refused) {
           lane.until = _clock.elapsed + flushInterval;
         } else {
           lane.failures = min(lane.failures + 1, 6);
@@ -514,7 +548,7 @@ class MastClient {
     }
     // Whether the users of the others are back costs no request to see.
     if (_queue.isNotEmpty) _wake(pollInterval);
-    if (failure case (final e, final s)?) Error.throwWithStackTrace(e, s);
+    if (_failed.values.firstOrNull case (final e, final s)?) Error.throwWithStackTrace(e, s);
     return total;
   }
 
@@ -617,7 +651,7 @@ class MastClient {
     await _watches.close();
     flags = const FlagSnapshot();
     _exposed.clear();
-    _users.reset(); // Of the token that is gone.
+    _users.leave(); // Of the token that is gone.
   }
 
   /// Sends what can be sent of what waits, ends the watches and closes the
@@ -629,6 +663,7 @@ class MastClient {
     } on Object {
       // Lost with the client.
     } finally {
+      _closed = true;
       _timer?.cancel();
       _http.close();
     }
@@ -642,6 +677,26 @@ class _Lane {
 
   /// When to try again.
   Duration until = Duration.zero;
+
+  /// Counts the users that it was of, so that what fails for one is not held
+  /// against the next.
+  int turn = 0;
+  String _user = '';
+
+  /// Makes it that of [user], unless nobody is signed in: who comes back has
+  /// failed as often as before.
+  void serve(String user) {
+    if (user.isEmpty || user == _user) return;
+    leave();
+    _user = user;
+  }
+
+  /// Forgets whose it was.
+  void leave() {
+    turn++;
+    _user = '';
+    reset();
+  }
 
   void reset() {
     failures = 0;

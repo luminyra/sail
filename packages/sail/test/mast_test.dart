@@ -459,9 +459,38 @@ void main() {
     }
   });
 
+  test('nothing is sent or waits after close', () async {
+    final http = _Closing(fake.client);
+    final c = MastClient(
+      baseUrl: Uri.parse('https://api.test/mast'),
+      appId: 'app-1',
+      anonymousId: 'install-1',
+      flushInterval: const Duration(milliseconds: 10),
+      flushSize: 2,
+      httpClient: http,
+    );
+    await c.track('before');
+    final during = c.track('during');
+    await c.close();
+    await during;
+    final sent = fake.sent;
+    expect(sent, greaterThanOrEqualTo(1));
+    for (var i = 0; i < 3; i++) {
+      await c.track('after $i');
+    }
+    c.refetch();
+    expect((await c.flush()).accepted, 0);
+    await wait(50);
+    expect((fake.sent, http.late), (sent, 0));
+    await c.close();
+  });
+
   group('a user\'s failure is not nobody\'s:', () {
     late int refused, down;
     late Set<String> bad;
+    // Answers to users, or to nobody, wait for it.
+    Completer<void>? hold;
+    var holdNobody = false;
     MastClient lanes({
       Duration flush = const Duration(milliseconds: 20),
       int size = 50,
@@ -477,6 +506,7 @@ void main() {
       flushSize: size,
       httpClient: MockClient((r) async {
         final token = r.headers['Authorization'];
+        if ((token == null) == holdNobody) await hold?.future;
         if (token == null && down > 0) {
           down--;
           return http.Response('{"error":"down"}', 503);
@@ -491,6 +521,8 @@ void main() {
     setUp(() {
       refused = down = 0;
       bad = {'ada'};
+      hold = null;
+      holdNobody = false;
     });
 
     for (final known in [true, false]) {
@@ -568,6 +600,57 @@ void main() {
       await c.close();
     });
 
+    for (final known in [true, false]) {
+      test('nor when nobody signs out, ${known ? 'known' : 'unknown'}', () async {
+        final c = lanes(known: known);
+        user = 'ada';
+        await c.track('hers');
+        for (var i = 0; i < 4; i++) {
+          await expectLater(c.flush(), throwsA(isA<SailException>()));
+        }
+        user = 'bob';
+        await c.track('his');
+        await wait(60);
+        expect((by('his'), c.queued), (ofUser('bob'), 1));
+        await c.close();
+      });
+    }
+
+    test('a failure is not the next user\'s when it ends after they signed in', () async {
+      final c = lanes(flush: const Duration(milliseconds: 200));
+      hold = Completer();
+      user = 'ada';
+      await c.track('hers');
+      final failing = expectLater(c.flush(), throwsA(isA<SailException>()));
+      await wait(10);
+      user = 'bob';
+      await c.track('his');
+      hold!.complete();
+      await failing;
+      await wait(100);
+      expect((by('his'), c.queued), (ofUser('bob'), 1));
+      await c.close();
+    });
+
+    test('a flush that joins another tries again what failed in it', () async {
+      final c = lanes(flush: const Duration(minutes: 1));
+      await c.track('before');
+      user = 'ada';
+      await c.track('hers');
+      hold = Completer();
+      holdNobody = true;
+      final first = c.flush();
+      await wait(10);
+      expect(refused, 2, reason: 'hers failed, and nobody\'s is on its way');
+      bad = {};
+      final joined = c.flush();
+      hold!.complete();
+      expect((await joined).accepted, 2);
+      await first;
+      expect((by('before'), by('hers'), c.queued), ((null, null), ofUser('ada'), 0));
+      await c.close();
+    });
+
     test('what comes during a flush goes with it', () async {
       final c = lanes(flush: const Duration(minutes: 1));
       bad = {};
@@ -590,8 +673,14 @@ class _Closing extends http.BaseClient {
   final http.Client _inner;
   bool closed = false;
 
+  /// How many requests came after that.
+  int late = 0;
+
   @override
-  Future<http.StreamedResponse> send(http.BaseRequest request) => _inner.send(request);
+  Future<http.StreamedResponse> send(http.BaseRequest request) {
+    if (closed) late++;
+    return _inner.send(request);
+  }
 
   @override
   void close() => closed = true;

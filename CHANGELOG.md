@@ -16,6 +16,9 @@ Each package also has its own CHANGELOG for pub.dev.
 - `sail`: `MastClient` no longer sends events as nobody's when they are a user's. Those of a user who signed out wait until that user signs in again, and all wait while the access token cannot be had; mast rejects a user's events without their token, so they were lost. Events never go with the token of another who signs in meanwhile. `refetch` also sends what waited.
 - `sail`: events that wait for another user no longer hold up those of the user who is signed in, for up to five minutes, and a user whose token keeps being refused no longer holds up events without one. `flush` tries both and then fails with the first error.
 - `sail`: `MastClient.track` fails with an `ArgumentError` for properties or a value that JSON has no form for, such as a `DateTime`. Such an event waited, nothing after it was sent, and `close` failed and left the HTTP client open, which it now closes whatever happens. Properties are those at the time of the call, also when the app changes them later.
+- `sail`: when another user signs in without `MastClient.reset`, their events no longer wait for as long as those of the user before were put off after failures.
+- `sail`: `MastClient.flush`, called while a flush is under way, tries again what failed in that one, so that signing out and `close` leave no event behind that could go. It joined the other and failed with it.
+- `sail`: `MastClient.track` and `flush` do nothing after `close`. They set a timer, and sent with the closed HTTP client.
 - **Breaking:** `MastClient.send` fails with an `ArgumentError` for events of a user who is not signed in, and when the token cannot be had.
 
 ## [0.5.0] - 2026-12-24
