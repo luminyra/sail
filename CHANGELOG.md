@@ -7,6 +7,15 @@ Each package also has its own CHANGELOG for pub.dev.
 
 ## [Unreleased]
 
+### Added
+
+- `sail`: `MastClient.user`, the signed-in user as the device knows them, who names events while no token can be had. `Sail` sets it.
+
+### Fixed
+
+- `sail`: `MastClient` no longer sends events as nobody's when they are a user's. Those of a user who signed out wait until that user signs in again, and all wait while the access token cannot be had; mast rejects a user's events without their token, so they were lost. Events never go with the token of another who signs in meanwhile. `refetch` also sends what waited.
+- **Breaking:** `MastClient.send` fails with an `ArgumentError` for events of a user who is not signed in, and when the token cannot be had.
+
 ## [0.5.0] - 2026-12-24
 
 Released as `v0.5.0`: `sail`, `sail_sqlite` and `sail_flutter` 0.5.0.

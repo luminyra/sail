@@ -317,6 +317,7 @@ class Sail {
       appId: config.appId,
       env: config.mastEnv,
       token: () async => session.isSignedIn ? await session.accessToken() : null,
+      user: () => userId,
       reauthenticate: session.refresh,
       connection: _pier,
       anonymousId: config.anonymousId ?? config.device.deviceId,
@@ -329,7 +330,7 @@ class Sail {
       try {
         await c.flush().timeout(const Duration(seconds: 3));
       } on Exception {
-        // They go later, for the user they are of.
+        // They wait for the user to sign in again.
       }
       await c.reset();
     },

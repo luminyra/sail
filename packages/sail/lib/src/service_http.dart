@@ -81,17 +81,22 @@ class ServiceHttp {
 
   /// Calls [path] and returns the response, whatever its status. With a
   /// [token] a 401 gets a new one and tries once more. [anonymous] leaves
-  /// the token out.
+  /// the token out. A token that [allow] does not take is not sent: the call
+  /// fails as [ErrorKind.unauthenticated].
   Future<http.Response> send(
     String method,
     String path, {
     bool anonymous = false,
+    bool Function(AccessToken?)? allow,
     Map<String, Object> query = const {},
     Map<String, String> headers = const {},
     Object? body,
   }) async {
     for (var attempt = 0; ; attempt++) {
       final access = anonymous ? null : await token?.call();
+      if (!anonymous && allow != null && !allow(access)) {
+        throw const SailException('SAIL_OTHER_USER', 'Another user is signed in, or nobody.', 401);
+      }
       final req = http.Request(method, endpoint(baseUrl, path, query))
         ..headers.addAll({
           ...?info?.headers,
