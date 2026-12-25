@@ -1,3 +1,8 @@
+## Unreleased
+
+- `MastClient`: events of a user who signed out wait until they sign in again, and all wait while no access token can be had, instead of going as nobody's, which mast rejects. `refetch` sends what waited; `MastClient.user` names the user without a token.
+- **Breaking:** `MastClient.send` fails with an `ArgumentError` for events of a user who is not signed in, and when the token cannot be had.
+
 ## 0.5.0
 
 - `SailConfig.gateway`: every service behind one gateway, by prefix. All clients keep the path of their address.

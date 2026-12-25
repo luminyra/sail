@@ -216,18 +216,127 @@ void main() {
     await c.close();
   });
 
-  test('events stay with their user when another signs in', () async {
-    final c = client();
+  Map<String, Object?>? sent(String name) =>
+      fake.events.values.where((e) => e['name'] == name).firstOrNull;
+  (Object?, Object?) by(String name) => (sent(name)?['token'], sent(name)?['subject_id']);
+  (Object?, Object?) ofUser(String user) => ('Bearer ${jwt(user)}', user);
+
+  test('events wait for their user when another signs in', () async {
+    final c = client(size: 3);
     await c.track('before');
     user = 'ada';
     await c.track('hers');
     user = 'bob';
     await c.track('his');
+    expect((await c.flush()).accepted, 2);
+    expect(by('before'), (null, null));
+    expect(by('his'), ofUser('bob'));
+    expect((sent('hers'), c.queued), (null, 1), reason: 'neither his nor nobody\'s');
+    // With hers waiting, his go in batches as before.
+    await c.track('his 2');
+    await c.track('his 3');
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect((sent('his 2'), c.queued), (null, 3));
+    // Nobody signed in sends nobody's alone.
+    user = null;
+    await c.reset();
+    await c.track('after');
+    expect((await c.flush()).accepted, 1);
+    expect((by('after'), sent('his 2'), c.queued), ((null, null), null, 3));
+    user = 'ada';
+    c.refetch();
+    await Future<void>.delayed(const Duration(milliseconds: 10));
+    expect((by('hers'), sent('his 2'), c.queued), (ofUser('ada'), null, 2));
+    user = 'bob';
+    await c.close();
+    expect((by('his 2'), by('his 3'), c.queued), (ofUser('bob'), ofUser('bob'), 0));
+    await expectLater(
+      client().send([const MastEvent('hers', subjectId: 'ada')]),
+      throwsArgumentError,
+    );
+  });
+
+  test('events that wait are looked at again without a request', () async {
+    final c = client(poll: const Duration(milliseconds: 20));
+    user = 'ada';
+    await c.track('hers');
+    user = 'bob';
     await c.flush();
-    Object? of(String name, String k) => fake.events.values.firstWhere((e) => e['name'] == name)[k];
-    expect((of('before', 'token'), of('before', 'subject_id')), (null, null));
-    expect((of('hers', 'token'), of('hers', 'subject_id')), (null, 'ada'));
-    expect((of('his', 'token'), of('his', 'subject_id')), ('Bearer ${jwt('bob')}', 'bob'));
+    await Future<void>.delayed(const Duration(milliseconds: 70));
+    expect((fake.requests.length, c.queued), (0, 1));
+    user = 'ada';
+    await Future<void>.delayed(const Duration(milliseconds: 40));
+    expect((fake.requests.length, by('hers')), (1, ofUser('ada')));
+    await c.close();
+  });
+
+  group('without a token for now', () {
+    Object? failure;
+    MastClient failing({String? Function()? user, Reauthenticate? reauthenticate}) => MastClient(
+      baseUrl: Uri.parse('https://api.test/mast'),
+      appId: 'app-1',
+      token: () async {
+        if (failure case final e?) throw e;
+        return AccessToken(jwt('ada'), DateTime.now());
+      },
+      user: user,
+      reauthenticate: reauthenticate,
+      anonymousId: 'install-1',
+      httpClient: fake.client,
+      flushInterval: const Duration(milliseconds: 10),
+    );
+    setUp(() => failure = null);
+
+    for (final (name, e) in <(String, Object)>[
+      ('a network', const SailException('UNAVAILABLE', '', 503)),
+      ('a session', const SailException('UNAUTHENTICATED', 'Not signed in.')),
+      ('a request that ward takes', const SailException('INVALID_ARGUMENT', '', 400)),
+      ('sail\'s own errors', http.ClientException('connection closed')),
+    ]) {
+      for (final known in [true, false]) {
+        test('without $name everything waits, ${known ? 'named' : 'unnamed'}', () async {
+          final c = failing(user: known ? () => 'ada' : null);
+          failure = e;
+          await c.track('hers');
+          await expectLater(c.flush(), throwsA(same(e)));
+          expect((fake.requests.length, c.queued), (0, 1));
+          failure = null;
+          await Future<void>.delayed(const Duration(milliseconds: 60));
+          expect((by('hers'), c.queued), (ofUser('ada'), 0), reason: 'it tries again by itself');
+          expect(sent('hers')!['anonymous_id'], 'install-1');
+          await c.close();
+        });
+      }
+    }
+
+    test('a 401 whose new token cannot be had keeps the events', () async {
+      final c = failing(
+        reauthenticate: () async => throw const SailException('INVALID_ARGUMENT', '', 400),
+      );
+      fake.answer = http.Response('{"error":"invalid access token"}', 401);
+      await c.track('hers');
+      await expectLater(c.flush(), throwsA(isA<SailException>()));
+      expect((fake.requests.length, c.queued), (1, 1));
+      fake.answer = null;
+      await c.flush();
+      expect((by('hers'), c.queued), (ofUser('ada'), 0));
+      await c.close();
+    });
+  });
+
+  test('events do not go with the token of another who signs in meanwhile', () async {
+    var asked = 0;
+    final c = MastClient(
+      baseUrl: Uri.parse('https://api.test/mast'),
+      appId: 'app-1',
+      user: () => 'ada',
+      token: () async => AccessToken(jwt(++asked == 1 ? 'ada' : 'bob'), DateTime.now()),
+      httpClient: fake.client,
+      flushInterval: const Duration(minutes: 1),
+    );
+    await c.track('hers');
+    await expectLater(c.flush(), throwsA(isA<SailException>()));
+    expect((fake.requests.length, c.queued), (0, 1));
     await c.close();
   });
 

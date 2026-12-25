@@ -30,6 +30,7 @@ void main() {
     Uri? bell,
     String version = '',
     Set<SailService> hears = ClientInfo.defaultServices,
+    http.Client? httpClient,
   }) => Sail(
     SailConfig.gateway(
       gateway(),
@@ -41,6 +42,7 @@ void main() {
       client: version.isEmpty ? null : ClientInfo(platform: 'e2e', version: version),
       clientHeaders: hears,
     ),
+    httpClient: httpClient,
     backoff: const Backoff(initial: Duration(milliseconds: 100), max: Duration(milliseconds: 500)),
   );
 
@@ -582,6 +584,130 @@ void main() {
     await s.signOut();
   });
 
+  group('mast: no event is lost, or another user\'s,', () {
+    // Whose the events called [prefix] and a letter are at mast, by letter.
+    Future<Map<String, String>> stored(String prefix) async {
+      final r = await http.get(
+        Uri.parse(
+          '${need('SAIL_E2E_BACKEND_MAST')}/v1/apps/${need('SAIL_E2E_APP')}/events?env=prod&pageSize=200',
+        ),
+        headers: {'Authorization': 'Bearer ${need('SAIL_E2E_MAST_KEY')}'},
+      );
+      expect(r.statusCode, 200, reason: r.body);
+      final events = ((jsonDecode(r.body) as Map<String, Object?>)['events']! as List)
+          .cast<Map<String, Object?>>()
+          .where((e) => '${e['name']}'.startsWith(prefix));
+      final by = {
+        for (final e in events)
+          '${e['name']}'.substring(prefix.length): e['subjectId'] as String? ?? '',
+      };
+      expect(events.length, by.length, reason: 'each counts once');
+      return by;
+    }
+
+    Future<(Sail, _Network, String)> start(String name) async {
+      final network = _Network();
+      final s = client('phone-$name', httpClient: network);
+      await s.ward.register(username: '$name$run', password: password);
+      await s.signIn('$name$run', password);
+      return (s, network, '$name$run.');
+    }
+
+    // As when it was got a while ago: the next call needs ward for a new one.
+    Future<void> expire(Sail s) {
+      final t = s.session.tokens!;
+      return s.session.start(
+        Tokens(
+          accessToken: t.accessToken,
+          accessTokenExpires: DateTime.now(),
+          refreshToken: t.refreshToken,
+          refreshTokenExpires: t.refreshTokenExpires,
+        ),
+      );
+    }
+
+    test('on signing out, with a network and without', () async {
+      final (s, network, e) = await start('evo');
+      final ada = s.userId!;
+      await s.mast.track('${e}a');
+      await s.signOut();
+      expect(await stored(e), {'a': ada}, reason: 'sent before the session ended');
+
+      await s.signIn('evo$run', password);
+      await s.mast.track('${e}b');
+      network.down = (r) => r.url.path.startsWith('/mast/');
+      await s.signOut();
+      network.down = null;
+      await s.mast.track('${e}c');
+      await s.mast.flush();
+      expect(await stored(e), {'a': ada, 'c': ''}, reason: 'b waits for its user');
+      await s.signIn('evo$run', password);
+      await s.mast.flush();
+      expect(await stored(e), {'a': ada, 'b': ada, 'c': ''});
+      await s.signOut();
+    });
+
+    test('when another user signs in', () async {
+      final (s, network, e) = await start('eva');
+      final eva = s.userId!;
+      await s.ward.register(username: 'evb$run', password: password);
+      await s.mast.track('${e}a');
+      network.down = (r) => r.url.path.startsWith('/mast/');
+      await s.signOut();
+      network.down = null;
+      await s.signIn('evb$run', password);
+      final evb = s.userId!;
+      await s.mast.track('${e}b');
+      expect((await s.mast.flush()).rejected, 0);
+      expect(await stored(e), {'b': evb});
+      await s.signOut();
+      await s.signIn('eva$run', password);
+      s.mast.refetch();
+      await eventually(() async => (await stored(e)).length == 2, 'eva\'s event');
+      expect(await stored(e), {'a': eva, 'b': evb});
+      await s.signOut();
+    });
+
+    test('while no token can be had', () async {
+      final (s, network, e) = await start('evt');
+      final user = s.userId!;
+      await expire(s);
+      network.down = (r) => r.url.path == '/v1/sessions:refresh';
+      await s.mast.track('${e}a');
+      await expectLater(s.mast.flush(), throwsA(anything));
+      expect(network.refused, greaterThan(0), reason: 'ward was asked');
+      expect(s.mast.queued, 1);
+      expect(await stored(e), isEmpty);
+      network.down = null;
+      expect((await s.mast.flush()).accepted, 1);
+      expect(await stored(e), {'a': user});
+      await s.signOut();
+    });
+
+    test('on a 401, with a new token at once and only later', () async {
+      final (s, network, e) = await start('evu');
+      final user = s.userId!;
+      await s.mast.track('${e}a');
+      network.spoil = 1;
+      expect((await s.mast.flush()).accepted, 1);
+      expect(network.unauthorized, 1, reason: 'mast said 401 once');
+      await s.mast.track('${e}b');
+      network
+        ..spoil = 1
+        ..down = (r) => r.url.path == '/v1/sessions:refresh';
+      await expectLater(s.mast.flush(), throwsA(anything));
+      expect((network.unauthorized, s.mast.queued), (2, 1));
+      network.down = null;
+      expect((await s.mast.flush()).accepted, 1);
+      expect(await stored(e), {'a': user, 'b': user});
+      // Flags neither: a token that does not hold is not nobody's.
+      network.spoil = 1;
+      await s.mast.getFlags();
+      expect(network.unauthorized, 3);
+      await s.signOut();
+    });
+  });
+
   group('what the gateway itself says', () {
     test('401 for a token that is not ward\'s', () async {
       final c = BellClient(
@@ -660,4 +786,39 @@ void main() {
       await s.signOut();
     });
   });
+}
+
+/// The device's network, which fails in part.
+class _Network extends http.BaseClient {
+  final _inner = http.Client();
+
+  /// Which requests do not get through.
+  bool Function(http.BaseRequest)? down;
+
+  /// How many of the next requests to mast have a token that does not hold.
+  int spoil = 0;
+
+  /// How many did not get through, and how many mast answered 401.
+  int refused = 0, unauthorized = 0;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    if (down?.call(request) ?? false) {
+      refused++;
+      throw http.ClientException('no network', request.url);
+    }
+    final toMast = request.url.path.startsWith('/mast/');
+    if (toMast && spoil > 0 && request.headers['Authorization'] != null) {
+      spoil--;
+      final parts = request.headers['Authorization']!.split('.');
+      request.headers['Authorization'] = '${parts[0]}.${parts[1]}.${'A' * parts[2].length}';
+    }
+    final res = await _inner.send(request);
+    if (toMast && res.statusCode == 401) unauthorized++;
+    return res;
+  }
+
+  /// The clients of a Sail share it, and the test ends with the process.
+  @override
+  void close() {}
 }

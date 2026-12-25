@@ -465,7 +465,8 @@ await sail.mast.track('checkout.finished', value: 9.5, properties: {'items': 3})
 ```
 
 - **Flags** are evaluated by mast for the user, their platform and the version of `SailConfig.client`. `getFlags` sends the last `ETag` and gets no body when nothing changed; `watchFlags` asks when pier connects and every five minutes. A flag that mast does not name, such as one that was killed, has your fallback. For a start without a network, keep `flags.toJson()` and set `mast.flags` to `FlagSnapshot.fromJson` of it.
-- **Events** wait up to 10 seconds or until 50 are there, and go in one request; `flush` sends them now, as `SailLifecycle` does when the app goes to the background. Each has an ID, so that one sent again after a lost answer counts once. At most 1000 wait, in memory. Events of a user who has signed out meanwhile are sent without a token, never as the next user's.
+- **Events** wait up to 10 seconds or until 50 are there, and go in one request; `flush` sends them now, as `SailLifecycle` does when the app goes to the background. Each has an ID, so that one sent again after a lost answer counts once. At most 1000 wait, in memory, and are lost when the app ends.
+- **Events stay with their user.** `signOut` sends them while the session is there, for three seconds at most. What could not go then waits until the same user signs in again, and is sent neither as the next user's nor as nobody's: mast takes a user's events with that user's token alone. While a token cannot be had, or after a 401, everything waits and is sent again. Call `mast.refetch` after signing in, as for the flags, to send at once what waited; otherwise it goes with the next event, or within five minutes. Events from before anybody signed in are nobody's, and are sent without a token.
 - **Before signing in**, `SailConfig.anonymousId`, by default the device's ID, stands for the installation. Only a backend can tell mast that it belongs to a user.
 
 ## Files

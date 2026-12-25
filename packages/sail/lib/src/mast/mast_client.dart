@@ -96,8 +96,8 @@ class MastEvent {
   /// Names the event, so that mast counts it once however often it arrives.
   final String eventId;
 
-  /// The signed-in user. mast takes the user of the access token instead
-  /// when the event is sent with one.
+  /// The signed-in user, whose access token the event is sent with, or empty
+  /// for one from before anybody signed in.
   final String subjectId;
 
   /// The installation, for a user who is not signed in.
@@ -112,6 +112,16 @@ class MastEvent {
 
   /// When it happened.
   final DateTime? occurred;
+
+  MastEvent _of(String user) => MastEvent(
+    name,
+    eventId: eventId,
+    subjectId: user,
+    anonymousId: anonymousId,
+    value: value,
+    properties: properties,
+    occurred: occurred,
+  );
 
   Map<String, Object?> _toJson(String env) => {
     'name': name,
@@ -156,7 +166,8 @@ class MastClient {
   /// `https://api.example.com/mast`, for the app [appId] in [env].
   ///
   /// [token] returns the signed-in user's access token, or null when nobody
-  /// is signed in. [anonymousId] stands for the installation until then: a
+  /// is signed in. [user] names that user without a network, for events while
+  /// no token can be had. [anonymousId] stands for the installation until then: a
   /// random ID that the app makes once and keeps. [client] is the platform
   /// and version that flags may target; whether the gateway hears of them in
   /// its own headers is for [tellGateway].
@@ -165,6 +176,7 @@ class MastClient {
     required this.appId,
     this.env = 'prod',
     this.token,
+    this.user,
     Reauthenticate? reauthenticate,
     this.connection,
     this.anonymousId = '',
@@ -177,15 +189,17 @@ class MastClient {
     http.Client? httpClient,
     Upgrades? upgrades,
     Random? random,
-  }) : _http = ServiceHttp(
-         baseUrl: baseUrl,
-         client: httpClient ?? http.Client(),
-         token: token,
-         reauthenticate: reauthenticate,
-         info: tellGateway ? client : null,
-         upgrades: upgrades,
-       ),
-       _random = random ?? Random.secure();
+  }) : _random = random ?? Random.secure() {
+    final (get, renew) = (token, reauthenticate);
+    _http = ServiceHttp(
+      baseUrl: baseUrl,
+      client: httpClient ?? http.Client(),
+      token: get == null ? null : () => _watched(get),
+      reauthenticate: renew == null ? null : () => _watched(renew),
+      info: tellGateway ? client : null,
+      upgrades: upgrades,
+    );
+  }
 
   /// mast's HTTP address.
   final Uri baseUrl;
@@ -198,6 +212,10 @@ class MastClient {
 
   /// The signed-in user's access token, or null.
   final Future<AccessToken?> Function()? token;
+
+  /// The signed-in user's ID as the device knows it, or null. Without it, an
+  /// event that comes while [token] fails is of whoever the next token is of.
+  final String? Function()? user;
 
   /// pier, whose connects make [watchFlags] ask again.
   final PierConnection? connection;
@@ -217,7 +235,8 @@ class MastClient {
   /// How many events are sent at once without waiting.
   final int flushSize;
 
-  /// How many events wait at most; beyond it the oldest go.
+  /// How many events wait at most, those of users who signed out among them;
+  /// beyond it the oldest go.
   final int maxQueue;
 
   /// The most events that mast takes in one call.
@@ -229,14 +248,29 @@ class MastClient {
   /// The name of the events that [exposure] sends.
   static const exposureEvent = r'$mast.exposure';
 
-  final ServiceHttp _http;
+  late final ServiceHttp _http;
   final Random _random;
   final _watches = Watches();
   final _queue = Queue<MastEvent>();
+
+  /// The events of a signed-in user whom nothing named yet.
+  final _unnamed = Set<MastEvent>.identity();
   final _exposed = <String>{};
   Timer? _timer;
   int _failures = 0;
   Future<IngestResult>? _flushing;
+
+  /// The last failure to have a token, which says nothing of the events.
+  Object? _noToken;
+
+  Future<T> _watched<T>(Future<T> Function() get) async {
+    try {
+      return await get();
+    } on Object catch (e) {
+      _noToken = e;
+      rethrow;
+    }
+  }
 
   /// The flags as last read, for code that cannot wait; without any before
   /// the first [getFlags], so every flag has its fallback. Set it to a
@@ -276,12 +310,16 @@ class MastClient {
     equals: (a, b) => a.etag == b.etag && a.releaseVersion == b.releaseVersion,
   ).stream;
 
-  /// Makes every watch ask mast now, as after signing in.
-  void refetch() => _watches.refetch();
+  /// Makes every watch ask mast now, as after signing in, and sends the
+  /// events that waited for the user.
+  void refetch() {
+    _watches.refetch();
+    if (_queue.isNotEmpty) unawaited(flush().then<void>((_) {}, onError: (Object _) {}));
+  }
 
   /// Notes that something happened, and sends it with the next batch:
   /// after [flushInterval], or once [flushSize] events wait. It is for the
-  /// user who is signed in now, whoever is when it is sent.
+  /// user who is signed in now, and waits for them when another is by then.
   Future<void> track(
     String name, {
     double? value,
@@ -289,24 +327,25 @@ class MastClient {
   }) async {
     final occurred = DateTime.now();
     final user = await _user();
-    if (user.isEmpty && anonymousId.isEmpty) {
+    if (user != null && user.isEmpty && anonymousId.isEmpty) {
       throw StateError('mast needs a signed-in user or an anonymousId');
     }
-    _queue.add(
-      MastEvent(
-        name,
-        eventId: randomId(_random),
-        subjectId: user,
-        anonymousId: anonymousId,
-        value: value,
-        properties: properties,
-        occurred: occurred,
-      ),
+    final event = MastEvent(
+      name,
+      eventId: randomId(_random),
+      subjectId: user ?? '',
+      anonymousId: anonymousId,
+      value: value,
+      properties: properties,
+      occurred: occurred,
     );
+    if (user == null) _unnamed.add(event);
+    _queue.add(event);
     while (_queue.length > maxQueue) {
-      _queue.removeFirst();
+      _unnamed.remove(_queue.removeFirst());
     }
-    if (_queue.length >= flushSize && _failures == 0) {
+    final ready = _queue.where((e) => _goes(e, user ?? '')).length;
+    if (ready >= flushSize && _failures == 0) {
       unawaited(flush().then<void>((_) {}, onError: (Object _) {}));
     } else {
       _timer ??= Timer(flushInterval, _tick);
@@ -320,20 +359,28 @@ class MastClient {
   Future<void> exposure(String key) async {
     final variant = flags.variant(key);
     if (variant.isEmpty) return;
-    final once = '${await _user()}/$key/$variant';
+    final once = '${await _user() ?? '?'}/$key/$variant';
     if (!_exposed.add(once)) return;
     await track(exposureEvent, properties: {'flag': key, 'variant': variant});
   }
 
-  /// The signed-in user, without waiting for a network.
-  Future<String> _user() async {
+  /// The signed-in user, empty when nobody is, or null when somebody is but
+  /// their token cannot be had and [user] is not set. That is not nobody.
+  Future<String?> _user() async {
+    if (user case final known?) return known() ?? '';
     try {
-      final t = await token?.call();
-      return t == null ? '' : subjectOf(t.value) ?? '';
-    } on SailException {
-      return '';
+      return _subject(await token?.call());
+    } on Exception {
+      return null;
     }
   }
+
+  static String _subject(AccessToken? t) => t == null ? '' : subjectOf(t.value) ?? '';
+
+  /// Whether [e] can be sent while [user] is signed in: it is theirs, or
+  /// from before anybody was.
+  bool _goes(MastEvent e, String user) =>
+      !_unnamed.contains(e) && (e.subjectId.isEmpty || e.subjectId == user);
 
   void _tick() {
     _timer = null;
@@ -341,8 +388,10 @@ class MastClient {
   }
 
   /// Sends the events that wait, such as when the app goes to the
-  /// background. A failure that may pass keeps them, to be sent again later;
-  /// each counts once in mast all the same.
+  /// background: those of the signed-in user, and those from before anybody
+  /// signed in. Those of another user stay until that user signs in again. A
+  /// failure that may pass keeps them all, to be sent again later, and so does
+  /// a token that cannot be had; each counts once in mast all the same.
   Future<IngestResult> flush() => _flushing ??= _flush().whenComplete(() => _flushing = null);
 
   Future<IngestResult> _flush() async {
@@ -350,19 +399,24 @@ class MastClient {
     _timer = null;
     var total = const IngestResult();
     while (_queue.isNotEmpty) {
-      final batch = _nextBatch();
+      var batch = const <MastEvent>[];
       try {
-        final r = await send(batch);
-        total = IngestResult(
-          accepted: total.accepted + r.accepted,
-          deduplicated: total.deduplicated + r.deduplicated,
-          rejected: total.rejected + r.rejected,
-          errors: [...total.errors, ...r.errors],
-        );
+        // Asked for each time: the user may have changed meanwhile.
+        final user = _subject(await token?.call());
+        if (user.isNotEmpty) _name(user);
+        batch = _nextBatch(user);
+        if (batch.isEmpty) break;
+        total = _sum(total, await _send(batch));
         _failures = 0;
-      } on Exception catch (e) {
-        if (e is SailException && !e.isTransient && e.kind != ErrorKind.unauthenticated) {
+      } on Object catch (e) {
+        final refused =
+            e is SailException &&
+            !e.isTransient &&
+            e.kind != ErrorKind.unauthenticated &&
+            !identical(e, _noToken);
+        if (batch.isNotEmpty && refused) {
           _drop(batch); // mast will never take them.
+          if (_queue.isNotEmpty) _timer ??= Timer(flushInterval, _tick);
           rethrow;
         }
         _failures = min(_failures + 1, 6);
@@ -373,14 +427,30 @@ class MastClient {
       }
       _drop(batch);
     }
+    // The rest is of others. Whether they are back costs no request to see.
+    if (_queue.isNotEmpty) _timer ??= Timer(pollInterval, _tick);
     return total;
   }
 
-  /// The oldest events that fit in one call, one at least.
-  List<MastEvent> _nextBatch() {
+  /// Makes the events that nobody was named for those of [user].
+  void _name(String user) {
+    if (_unnamed.isEmpty) return;
+    final all = _queue.toList();
+    _queue.clear();
+    for (final e in all) {
+      _queue.add(_unnamed.contains(e) ? e._of(user) : e);
+    }
+    _unnamed.clear();
+  }
+
+  /// The oldest events that [_goes] lets through and that fit in one call,
+  /// one at least when there is any. All are of the user or all of nobody, as
+  /// a call is with the token or without.
+  List<MastEvent> _nextBatch(String user) {
     final batch = <MastEvent>[];
     var bytes = 0;
     for (final e in _queue) {
+      if (!_goes(e, user) || batch.isNotEmpty && e.subjectId != batch.first.subjectId) continue;
       bytes += utf8.encode(jsonEncode(e._toJson(env))).length + 1;
       if (batch.length == maxBatch || batch.isNotEmpty && bytes > _maxBytes) break;
       batch.add(e);
@@ -395,57 +465,77 @@ class MastClient {
   }
 
   /// Sends [events] now, at most [maxBatch] and 1 MiB, and returns what mast
-  /// did with them. Events of the signed-in user go with the access token;
-  /// others, such as those of a user who has signed out, without, since
-  /// mast would take the token's user for theirs.
+  /// did with them. Events of the signed-in user go with the access token, and
+  /// those without a [MastEvent.subjectId] without. Events of anybody else
+  /// cannot be sent: mast takes a user's events with that user's token alone.
+  /// Then, and when no token can be had, nothing is sent and it fails.
   Future<IngestResult> send(List<MastEvent> events) async {
-    final user = await _user();
-    final mine = [
-      for (final e in events)
-        if (e.subjectId == user) e,
-    ];
-    final others = [
-      for (final e in events)
-        if (e.subjectId != user) e,
-    ];
+    final user = _subject(await token?.call());
+    if (events.any((e) => e.subjectId.isNotEmpty && e.subjectId != user)) {
+      throw ArgumentError.value(events, 'events', 'some are of a user who is not signed in');
+    }
     var total = const IngestResult();
-    for (final (batch, anonymous) in [(mine, user.isEmpty), (others, true)]) {
-      if (batch.isEmpty) continue;
-      final j = _http.decode(
-        await _http.send(
-          'POST',
-          '/v1/edge/apps/${segment(appId)}/events',
-          anonymous: anonymous,
-          body: {
-            'sent_at': DateTime.now().toUtc().toIso8601String(),
-            'events': [for (final e in batch) e._toJson(env)],
-          },
-        ),
-      );
-      int count(String k) => (j[k] as num?)?.toInt() ?? 0;
-      total = IngestResult(
-        accepted: total.accepted + count('accepted'),
-        deduplicated: total.deduplicated + count('deduplicated'),
-        rejected: total.rejected + count('rejected'),
-        errors: [
-          ...total.errors,
-          if (j['errors'] case final List<Object?> list)
-            for (final e in list) '$e',
-        ],
-      );
+    for (final batch in [
+      [
+        for (final e in events)
+          if (e.subjectId.isNotEmpty) e,
+      ],
+      [
+        for (final e in events)
+          if (e.subjectId.isEmpty) e,
+      ],
+    ]) {
+      if (batch.isNotEmpty) total = _sum(total, await _send(batch));
     }
     return total;
   }
 
+  /// Sends [batch], all of one user or all of nobody.
+  Future<IngestResult> _send(List<MastEvent> batch) async {
+    final user = batch.first.subjectId;
+    final j = _http.decode(
+      await _http.send(
+        'POST',
+        '/v1/edge/apps/${segment(appId)}/events',
+        anonymous: user.isEmpty,
+        // Another may have signed in since, whose events mast would refuse
+        // these as.
+        allow: (t) => _subject(t) == user,
+        body: {
+          'sent_at': DateTime.now().toUtc().toIso8601String(),
+          'events': [for (final e in batch) e._toJson(env)],
+        },
+      ),
+    );
+    int count(String k) => (j[k] as num?)?.toInt() ?? 0;
+    return IngestResult(
+      accepted: count('accepted'),
+      deduplicated: count('deduplicated'),
+      rejected: count('rejected'),
+      errors: [
+        if (j['errors'] case final List<Object?> list)
+          for (final e in list) '$e',
+      ],
+    );
+  }
+
+  static IngestResult _sum(IngestResult a, IngestResult b) => IngestResult(
+    accepted: a.accepted + b.accepted,
+    deduplicated: a.deduplicated + b.deduplicated,
+    rejected: a.rejected + b.rejected,
+    errors: [...a.errors, ...b.errors],
+  );
+
   /// Forgets the user's flags and ends the watches, as on signing out.
-  /// Events that wait are sent for the user they are of.
+  /// Events that wait stay, for when the user they are of signs in again.
   Future<void> reset() async {
     await _watches.close();
     flags = const FlagSnapshot();
     _exposed.clear();
   }
 
-  /// Sends what waits, ends the watches and closes the HTTP client.
+  /// Sends what can be sent of what waits, ends the watches and closes the
+  /// HTTP client. The rest is lost.
   Future<void> close() async {
     await _watches.close();
     try {
