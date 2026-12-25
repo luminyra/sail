@@ -373,7 +373,21 @@ void main() {
         s.till.cancelSubscription(sub.id),
         fails(ErrorKind.refused, code: 'TILL_APP_STORE_MANAGED'),
       );
-      await s.signOut();
+
+      // Apple goes on charging after the account is gone: the user hears of
+      // it first, until they turned the renewal off.
+      final continues = throwsA(
+        isA<SubscriptionsContinue>().having((e) => e.subscriptions.single.id, 'id', sub.id),
+      );
+      await expectLater(s.deleteAccount(password: password), continues);
+      expect((await s.account.getProfile()).userId, s.userId);
+      expect(await other.till.subscriptionsToCancel(), isEmpty);
+      await s.deleteAccount(password: password, acknowledged: [sub.id]);
+      expect(s.session.isSignedIn, isFalse);
+      await expectLater(
+        client('gone').signIn('sto$run', password),
+        fails(ErrorKind.unauthenticated),
+      );
       await other.signOut();
     });
   }
@@ -512,6 +526,16 @@ void main() {
       await ada.murmur.deleteComment(post.id, c.id);
       expect((await ada.murmur.getPost(post.id)).commentCount, Int64.ONE);
 
+      final report = await bob.murmur.reportPost(post.id, kind: 'spam', note: 'A leak.');
+      expect((report.report.kind, report.duplicate), ('spam', false));
+      final reported = await bob.murmur.reportPost(post.id, kind: 'other');
+      expect((reported.report, reported.duplicate), (report.report, true));
+      expect((await bob.murmur.reportComment(post.id, r.id, kind: 'other')).duplicate, isFalse);
+      await expectLater(
+        bob.murmur.reportPost(post.id, kind: 'boredom'),
+        fails(ErrorKind.refused, code: 'MURMUR_INVALID_ARGUMENT'),
+      );
+
       await bob.murmur.subscribe(ada.userId!);
       expect((await bob.murmur.posts(following: true).toList()).single.id, post.id);
       expect((await ada.murmur.subscribers().toList()).single.userId, bob.userId);
@@ -529,6 +553,34 @@ void main() {
       await bob.signOut();
     });
   }
+
+  test('lark: messages are reported, over pier and HTTP', () async {
+    final ada = await signUp('rpa');
+    final bob = await signUp('rpb');
+    await ada.start();
+    final c = (await ada.sync.createDirectConversation(bob.userId!)).conversationId;
+    final sent = await bob.lark.sendMessage(
+      SendMessageRequest(
+        conversationId: c,
+        clientMsgId: 'm-$run',
+        kind: MessageKind.MESSAGE_KIND_TEXT,
+        text: 'Buy this.',
+      ),
+    );
+    final seq = sent.message.seq;
+    expect(sent.message.canReport(ada.userId), isTrue);
+    final first = await ada.lark.reportMessages(c, [seq], kind: 'spam', note: 'Ads.');
+    expect(first.duplicate, isFalse);
+    await ada.connection.close();
+    final again = await ada.lark.reportMessages(c, [seq], kind: 'other');
+    expect((again.reportId, again.duplicate), (first.reportId, true));
+    await expectLater(
+      bob.lark.reportMessages(c, [seq], kind: 'spam'),
+      fails(ErrorKind.refused, code: 'LARK_NOT_REPORTABLE'),
+    );
+    await ada.signOut();
+    await bob.signOut();
+  });
 
   test('bell: the inbox, read marks and preferences', () async {
     final s = await signUp('bel');

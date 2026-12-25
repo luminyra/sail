@@ -7,6 +7,7 @@ import 'package:protobuf/protobuf.dart';
 
 import '../client_info.dart';
 import '../connection.dart';
+import '../errors.dart';
 import '../frame.dart';
 import '../proto/till/payment/v1/payment.pb.dart';
 import '../service_http.dart';
@@ -415,6 +416,21 @@ class TillClient {
     Subscription(),
   );
 
+  /// The user's subscriptions that go on being charged until the user ends
+  /// them where they were made: those of the App Store that will renew. Not
+  /// even deleting the account ends them, so `Sail.deleteAccount` asks for
+  /// these. Empty at a till that has no subscriptions.
+  ///
+  /// till learns from Apple that one was canceled, mostly within seconds.
+  Future<List<Subscription>> subscriptionsToCancel() async {
+    try {
+      return await subscriptions().where((s) => s.onlyUserCancels && s.renews).toList();
+    } on SailException catch (e) {
+      if (e.code == 'TILL_UNSUPPORTED') return const [];
+      rethrow;
+    }
+  }
+
   /// Undoes a cancellation at the end of the period, before it ends.
   Future<Subscription> resumeSubscription(String id) => _call(
     'POST',
@@ -625,6 +641,20 @@ class TillClient {
     await stopWatching();
     _http.close();
   }
+}
+
+/// What an app shows of a subscription.
+extension SubscriptionState on Subscription {
+  /// Whether it is charged again: it has not ended, and does not end with
+  /// its period.
+  bool get renews =>
+      !cancelAtPeriodEnd &&
+      status != SubscriptionStatus.SUBSCRIPTION_STATUS_CANCELED &&
+      status != SubscriptionStatus.SUBSCRIPTION_STATUS_INCOMPLETE_EXPIRED;
+
+  /// Whether only the user can cancel it, at its `manageUrl`, and neither
+  /// the app nor till: Apple bills it.
+  bool get onlyUserCancels => provider == Provider.PROVIDER_APP_STORE;
 }
 
 /// A decoded push of till.

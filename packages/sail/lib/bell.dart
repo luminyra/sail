@@ -4,6 +4,7 @@
 library;
 
 export 'src/bell/bell_client.dart';
+export 'src/bell/inbox_todo.dart';
 export 'src/proto/bell/v1/bell.pb.dart'
     hide InboxServiceApi, NotificationServiceApi, TemplateServiceApi;
 export 'src/proto/bell/v1/resources.pb.dart';

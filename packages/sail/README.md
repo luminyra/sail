@@ -23,7 +23,7 @@ await sail.sync.sendText(conversationId, 'hi');
 - `LarkClient`: every lark method with its protobuf types, over the socket when connected and HTTP otherwise.
 - `SyncEngine`: cursor sync, gap filling, recalls, edits, reactions, pins, marks and unread counts on all of the user's devices, and an offline outbox.
 - `BellClient`: the inbox, unread count, read marks and preferences. `MastClient`: feature flags with `ETag`, and events in batches.
-- `CrateClient`: files of any size straight to the storage, in parts, with progress and canceling. `MurmurClient`: posts, reactions, comments and following.
+- `CrateClient`: files of any size straight to the storage, in parts, with progress and canceling. `MurmurClient`: posts, reactions, comments, following and reports.
 - `TillClient`: till's top-ups, credit packs, prepaid credit and subscriptions for the signed-in user, with `watchBalance`, `watchPayment` and `watchSubscriptions` live from till's pushes. The app pays with Stripe's SDK or Checkout; sail depends on neither.
 - `Store` and `MemoryStore`; see [sail_sqlite](https://pub.dev/packages/sail_sqlite) for SQLite and [sail_flutter](https://pub.dev/packages/sail_flutter) for Flutter.
 

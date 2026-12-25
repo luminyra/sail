@@ -115,6 +115,49 @@ void main() {
     await c.close();
   });
 
+  test('what asks for something: until when, and what came of it', () async {
+    fake
+      ..deliver('plain')
+      ..deliver('asks')
+      ..deliver('settled');
+    fake.items[1]['expireTime'] = '2026-12-24T10:00:00Z';
+    fake.items[0].addAll({
+      'expireTime': '2026-12-24T10:00:00Z',
+      'closeTime': '2026-12-24T09:30:00Z',
+      'outcome': 'approved',
+    });
+    final c = client();
+    final [settled, asks, plain] = (await c.listInbox()).items;
+    final before = DateTime.utc(2026, 12, 24, 9), due = DateTime.utc(2026, 12, 24, 10);
+    expect(
+      [
+        for (final i in [plain, asks, settled]) i.todoState(before),
+      ],
+      [TodoState.open, TodoState.open, TodoState.closed],
+    );
+    expect((asks.todoState(due), plain.todoState(due)), (TodoState.expired, TodoState.open));
+    expect((asks.isDone(before), asks.isDone(due), asks.isDone()), (false, true, true));
+    expect(asks.expireTime.toDateTime(), due);
+    expect((settled.outcome, settled.closeTime.toDateTime().minute), ('approved', 30));
+    // Settled is what it stays, also after its time.
+    expect(settled.todoState(due), TodoState.closed);
+    await c.close();
+  });
+
+  test('a watch tells of an item that was settled', () async {
+    fake.deliver('asks');
+    final c = client();
+    final seen = <TodoState>[];
+    final sub = c.watchInbox().listen((r) => seen.add(r.items.single.todoState()));
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    fake.items.single.addAll({'closeTime': '2026-12-24T09:30:00Z', 'outcome': 'denied'});
+    c.refetch();
+    await Future<void>.delayed(const Duration(milliseconds: 20));
+    expect(seen, [TodoState.open, TodoState.closed]);
+    await sub.cancel();
+    await c.close();
+  });
+
   test('preferences round-trip', () async {
     final c = client();
     final p = await c.getPreferences();

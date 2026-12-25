@@ -403,6 +403,34 @@ void main() {
     }
   });
 
+  test('messages of others are reported, over pier and HTTP', () async {
+    final c = lark.createDirect('ada', 'bob');
+    lark.post(c, 'bob', 'buy this');
+    lark.post(c, 'ada', 'no');
+    lark.post(c, 'bob', 'BUY');
+    await phone.start();
+    final messages = await phone.engine.history(c);
+    expect([for (final m in messages) m.canReport('ada')], [true, false, true]);
+    expect((messages.first.deepCopy()..recalled = true).canReport('ada'), isFalse);
+
+    final r = await phone.lark.reportMessages(c, [Int64(1), Int64(3)], kind: 'spam', note: 'ads');
+    expect((r.reportId, r.duplicate), (Int64.ONE, false));
+    expect(lark.pierCommands.last, 0x00010028);
+    await phone.conn.close();
+    final again = await phone.lark.reportMessages(c, [Int64(3), Int64(1)], kind: 'other');
+    expect((again.reportId, again.duplicate), (Int64.ONE, true));
+    final (who, report) = lark.reports.single;
+    expect((who, report.kind, report.note), ('ada', 'spam', 'ads'));
+
+    Matcher fails(String code) => throwsA(isA<SailException>().having((e) => e.code, 'code', code));
+    Future<void> own() => phone.lark.reportMessages(c, [Int64(2)], kind: 'spam');
+    await expectLater(own(), fails('LARK_NOT_REPORTABLE'));
+    lark.takesReports = false;
+    await expectLater(own(), fails('LARK_REPORTS_UNAVAILABLE'));
+    lark.old = true;
+    await expectLater(own(), fails(unsupportedCode));
+  });
+
   test('conversations left while the store stood still go on a new start', () async {
     final kept = lark.createDirect('ada', 'bob');
     final left = lark.createGroup('bob', 'crew', ['ada']);

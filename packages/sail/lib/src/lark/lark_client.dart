@@ -272,6 +272,30 @@ class LarkClient {
     '/v1/conversations/{conversation_id}/messages/{seq}:recall',
   );
 
+  /// Reports messages of others in a conversation, 1 to 20 by their [seqs],
+  /// to the people who operate the app. [kind] is one of the app's, in
+  /// lark's `reports.kinds`, such as `spam`, which the app words itself, and
+  /// [note] what the user adds, at most 500 characters.
+  ///
+  /// The report keeps a copy of the messages, and no member hears of it.
+  /// Reporting the same ones again while the report is open returns it, with
+  /// `duplicate`. `MessageDisplay.canReport` tells which messages can be
+  /// reported. Fails with `LARK_REPORTS_UNAVAILABLE` when the app has
+  /// reports off, and with `LARK_NOT_REPORTABLE` for a message that was
+  /// recalled meanwhile.
+  Future<ReportMessagesResponse> reportMessages(
+    Int64 conversationId,
+    Iterable<Int64> seqs, {
+    required String kind,
+    String note = '',
+  }) => _call(
+    Command.COMMAND_REPORT_MESSAGES,
+    ReportMessagesRequest(conversationId: conversationId, seqs: seqs, kind: kind, note: note),
+    ReportMessagesResponse(),
+    'POST',
+    '/v1/conversations/{conversation_id}:report',
+  );
+
   /// Edits a text message.
   Future<EditMessageResponse> editMessage(EditMessageRequest req) => _call(
     Command.COMMAND_EDIT_MESSAGE,

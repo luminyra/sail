@@ -153,11 +153,14 @@ adm() { curl -fsS -H "Authorization: Bearer $admin_token" -H 'Content-Type: appl
 app=$(adm -d '{"name":"sail e2e"}' "$ward/v1/apps" | jq -r .appId)
 adm -d '{"identifiers":["username","email"]}' "$ward/v1/apps/$app:setSignUp" >/dev/null
 sk=$(adm -d '{}' "$ward/v1/apps/$app/secretKeys" | jq -r .secret)
+# lark takes reports only where somebody can sign in to read them.
+console=$(adm -d '{"name":"sail e2e console"}' "$ward/v1/apps" | jq -r .appId)
 bell_key=bk_$(random)
 operator=mo_$(random)
 
 cat > "$state/lark.toml" <<TOML
-apps = [{ id = "$app", secret_key = "$sk" }]
+apps = [{ id = "$app", secret_key = "$sk", reports = true }]
+console = { app = "$console" }
 auth = { issuer = "$issuer", jwks_url = "$jwks", jwks = { allow_http = true }, gateway_secrets = ["$identity"] }
 ward = { address = "127.0.0.1:19090", insecure = true }
 $(db lark)
@@ -200,16 +203,24 @@ user_selectable = true
 appstore_products = ["pro.month"]'
 fi
 
+# till and bell keep their apps in their databases, where an operator sets them
+# up in the console. Here till import and bell import put them there, from the
+# files that held them before.
 cat > "$state/till.toml" <<TOML
+secrets = { key = "$(openssl rand -base64 32)" }
+# Of the fakes, which are on this machine.
+channels = { allow_networks = ["127.0.0.0/8"] }
 http = { addr = '127.0.0.1:18082' }
 grpc = { addr = '127.0.0.1:19092' }
 internal = { addr = '127.0.0.1:19102' }
 auth = { issuer = "$issuer", jwks_url = "$jwks", jwks = { allow_http = true }, gateway_secrets = ["$identity"] }
-stripe = { base_url = "http://127.0.0.1:17111", secret_key = "sk_test_fake", webhook_secrets = ["whsec_local"] }
 payments = { currencies = ["usd"] }
 push = { enabled = true, nats = { url = 'nats://127.0.0.1:14222' } }
 $(db till)
 $logs
+TOML
+cat > "$state/till-apps.toml" <<TOML
+stripe = { base_url = "http://127.0.0.1:17111", secret_key = "sk_test_fake", webhook_secrets = ["whsec_local"] }
 $store
 [[apps]]
 id = "$app"
@@ -232,7 +243,7 @@ mkdir -p "$state/templates"
 echo '[order.shipped]
 inbox = { title = "Order {order} shipped", body = "It is on its way." }' > "$state/templates/en.toml"
 cat > "$state/bell.toml" <<TOML
-apps = [{ id = "$app", keys = ["$bell_key"], secret_key = "$sk" }]
+secrets = { key = "$(openssl rand -base64 32)" }
 http = { addr = '127.0.0.1:18083' }
 grpc = { addr = '127.0.0.1:19093' }
 internal = { addr = '127.0.0.1:19103' }
@@ -241,6 +252,9 @@ ward = { address = "127.0.0.1:19090", insecure = true }
 $(db bell)
 nats = { url = 'nats://127.0.0.1:14222' }
 $logs
+TOML
+cat > "$state/bell-apps.toml" <<TOML
+apps = [{ id = "$app", keys = ["$bell_key"], secret_key = "$sk" }]
 [templates]
 dir = "$state/templates"
 default_locale = "en"
@@ -300,6 +314,7 @@ keys = ["murmur_sk_$(random)"]
 subscriptions = "users"
 attachment_prefix = "{author}/"
 reactions = [{ name = "like" }, { name = "save", private = true }]
+reports = { enabled = true, kinds = ["spam", "other"] }
 TOML
 
 # route name address auth plugins [path]: what is under the path alone, all of
@@ -408,6 +423,11 @@ start quay "$state/quay" -config "$state/quay.toml"
 wait_up http://127.0.0.1:19902/readyz quay
 start stripe "$state/stripe-fake" -addr 127.0.0.1:17111 -public-url http://127.0.0.1:17111 \
   -webhook-url http://127.0.0.1:18082/stripe/webhook -webhook-secret whsec_local
+wait_up http://127.0.0.1:17111/healthz stripe
+for s in till bell; do
+  "$state/$s" import "$state/$s-apps.toml" -config "$state/$s.toml" -yes >"$state/$s-import.log" 2>&1 ||
+    { cat "$state/$s-import.log"; exit 1; }
+done
 services="lark:19101 till:19102 bell:19103 mast:19104 pier:19901${crate:+ crate:19105}${murmur:+ murmur:19106}"
 for s in $services; do
   start "${s%:*}" "$state/${s%:*}" -config "$state/${s%:*}.toml"

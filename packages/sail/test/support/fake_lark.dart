@@ -791,6 +791,7 @@ class FakeLark {
           session: session,
         ),
         0x00010025 => listReactions(user, ListReactionsRequest.fromBuffer(payload)),
+        0x00010028 when !old => report(user, ReportMessagesRequest.fromBuffer(payload)),
         0x00010026 when !old => markUnread(
           user,
           MarkUnreadRequest.fromBuffer(payload),
@@ -815,6 +816,38 @@ class FakeLark {
       throw LarkError('LARK_BAD_PAYLOAD');
     }
     return res.writeToBuffer();
+  }
+
+  /// The reports that are open, by who made them.
+  final reports = <(String, ReportMessagesRequest)>[];
+
+  /// The app's reports.
+  bool takesReports = true;
+
+  /// Reports messages of others to the operators, once while a report of the
+  /// same is open.
+  ReportMessagesResponse report(String user, ReportMessagesRequest r) {
+    final c = _member(user, r.conversationId);
+    if (!takesReports) throw LarkError('LARK_REPORTS_UNAVAILABLE');
+    if (r.seqs.isEmpty || r.seqs.length > 20 || r.kind.isEmpty || r.note.runes.length > 500) {
+      throw LarkError('LARK_INVALID_ARGUMENT');
+    }
+    for (final seq in r.seqs) {
+      final m = c.messages.where((m) => m.seq == seq).firstOrNull;
+      if (m == null) throw LarkError('LARK_MESSAGE_NOT_FOUND', 404);
+      if (!m.canReport(user)) throw LarkError('LARK_NOT_REPORTABLE');
+    }
+    final seqs = r.seqs.toSet();
+    final first = reports.indexWhere(
+      (o) =>
+          o.$1 == user &&
+          o.$2.conversationId == r.conversationId &&
+          o.$2.seqs.toSet().containsAll(seqs) &&
+          o.$2.seqs.length == seqs.length,
+    );
+    if (first >= 0) return ReportMessagesResponse(reportId: Int64(first + 1), duplicate: true);
+    reports.add((user, r));
+    return ReportMessagesResponse(reportId: Int64(reports.length));
   }
 
   /// Presigns an upload to https://store.test.
@@ -938,6 +971,10 @@ class FakeLark {
       'markUnread' when !old => (u, b) => markUnread(
         u,
         MarkUnreadRequest()..mergeFromProto3Json(fill(b)),
+      ),
+      'report' when !old => (u, b) => report(
+        u,
+        ReportMessagesRequest()..mergeFromProto3Json(fill(b)),
       ),
       'hide' => (u, b) => hide(u, HideConversationRequest()..mergeFromProto3Json(fill(b))),
       'unhide' when !old => (u, b) => unhide(

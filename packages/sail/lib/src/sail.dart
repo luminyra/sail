@@ -7,10 +7,12 @@ import 'bell/bell_client.dart';
 import 'client_info.dart';
 import 'connection.dart';
 import 'crate/crate_client.dart';
+import 'errors.dart';
 import 'lark/lark_client.dart';
 import 'machines.dart';
 import 'mast/mast_client.dart';
 import 'murmur/murmur_client.dart';
+import 'proto/till/payment/v1/payment.pb.dart' show Subscription;
 import 'service_http.dart';
 import 'session.dart';
 import 'sync/memory_store.dart';
@@ -408,6 +410,49 @@ class Sail {
     await _pier?.open();
   }
 
+  /// Deletes the user's account for good, and then signs out.
+  ///
+  /// Deleting the account does not end a subscription in the App Store: only
+  /// the user can, and afterwards nobody can tell them that Apple goes on
+  /// charging, since the account's address is gone too. So this first asks
+  /// till, when [SailConfig.till] is set, and throws
+  /// [SubscriptionsContinue], with nothing deleted, while there are some that
+  /// the user has not been told of. Show them, each with its `manageUrl`, and
+  /// call this again with their IDs as [acknowledged] once the user canceled
+  /// them or wants to go on regardless. When till cannot be asked, this fails
+  /// with its error, with nothing deleted.
+  ///
+  /// [password] is as in `AccountClient.deleteAccount`, whose errors these
+  /// are: `INVALID_PASSWORD`, and `REAUTHENTICATION_REQUIRED` for an account
+  /// without one.
+  Future<void> deleteAccount({
+    String password = '',
+    Iterable<String> acknowledged = const [],
+  }) async {
+    if (config.till != null) {
+      final told = acknowledged.toSet();
+      final open = [
+        for (final s in await _subscriptionsToCancel())
+          if (!told.contains(s.id)) s,
+      ];
+      if (open.isNotEmpty) throw SubscriptionsContinue(open);
+    }
+    await account.deleteAccount(password: password);
+    await signOut();
+  }
+
+  Future<List<Subscription>> _subscriptionsToCancel() async {
+    try {
+      return await till.subscriptionsToCancel();
+    } on SailException catch (e) {
+      // SailConfig.gateway names an address for every service, also for a
+      // till that the platform does not have. The gateway's answer then has
+      // no reason, which till's always have.
+      if (e.status == 404 && e.code == 'NOT_FOUND') return const [];
+      rethrow;
+    }
+  }
+
   /// Signs out: closes the connection, ends the session with ward and
   /// forgets what the store has.
   Future<void> signOut() async {
@@ -420,4 +465,18 @@ class Sail {
     await session.logout();
     await store.clear();
   }
+}
+
+/// Why [Sail.deleteAccount] deleted nothing yet: the user has subscriptions
+/// that go on being charged after it, and that only they can cancel.
+class SubscriptionsContinue implements Exception {
+  /// Creates the exception.
+  const SubscriptionsContinue(this.subscriptions);
+
+  /// The subscriptions, each to be canceled at its `manageUrl`. On iOS,
+  /// StoreKit's `AppStore.showManageSubscriptions(in:)` shows them in the app.
+  final List<Subscription> subscriptions;
+
+  @override
+  String toString() => 'SubscriptionsContinue(${[for (final s in subscriptions) s.id].join(', ')})';
 }

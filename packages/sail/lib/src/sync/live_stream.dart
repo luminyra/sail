@@ -101,6 +101,11 @@ extension MessageDisplay on Message {
       kind.value >= MessageKind.MESSAGE_KIND_TEXT.value &&
       kind.value <= MessageKind.MESSAGE_KIND_CUSTOM.value;
 
+  /// Whether the user [userId] can report this message to the app's
+  /// operators with `LarkClient.reportMessages`: one that somebody else sent
+  /// and nobody recalled.
+  bool canReport(String? userId) => countsAsUnread && !recalled && senderId != userId;
+
   /// Whether a chat shows this message as an entry of its own: not the
   /// recall, edit and reaction events, which sail applies to their targets,
   /// nor attribute changes, which are the app's metadata. One of an unknown

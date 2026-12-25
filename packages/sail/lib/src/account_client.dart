@@ -373,8 +373,11 @@ class AccountClient {
     await _post('/v1/me:confirmPhoneChange', {'challengeId': challengeId, 'code': code}),
   );
 
-  /// Deletes the account with its sessions, for good. Call `Sail.signOut`
-  /// after it, which forgets what the device has.
+  /// Deletes the account with its sessions, for good.
+  ///
+  /// Use `Sail.deleteAccount` instead: it first asks about subscriptions that
+  /// go on being charged, and then forgets what the device has. After this
+  /// call alone, do both yourself.
   Future<void> deleteAccount({String password = ''}) =>
       _post('/v1/me:delete', {'password': password});
 

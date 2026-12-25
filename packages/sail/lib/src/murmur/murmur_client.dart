@@ -32,6 +32,9 @@ typedef FeedPerson = pb.Person;
 /// murmur's `Subscription`: one end of following someone.
 typedef FeedSubscription = pb.Subscription;
 
+/// murmur's `Report`: what the user reported, as they see it.
+typedef FeedReport = pb.Report;
+
 /// murmur's feed for a signed-in user: posts, reactions, comments, whom they
 /// follow, and who follows them. What the user may not see is
 /// `MURMUR_NOT_FOUND` in every call, as if it were not there.
@@ -84,7 +87,7 @@ class MurmurClient {
     T Function() res,
   ) => _http.call(method, path, req, res());
 
-  /// Sends what a request ID makes safe to send again. A rate limit is the
+  /// Sends what is safe to send again, such as by a request ID. A rate limit is the
   /// caller's to wait for.
   Future<T> _once<T extends GeneratedMessage>(
     String path,
@@ -289,6 +292,35 @@ class MurmurClient {
     '/v1/feed/posts/{post_id}/comments/{id}',
     DeleteCommentRequest(postId: postId, id: id),
     DeleteCommentResponse.new,
+  );
+
+  // Reports.
+
+  /// Tells the app's operators that something is wrong with a post that the
+  /// user may see. [kind] is one of the app's, in murmur's configuration,
+  /// such as `spam`, which the app words itself, and [note] what the user
+  /// adds, at most 500 characters.
+  ///
+  /// Reporting it again while the first report is open returns that one,
+  /// with `duplicate`, so sail tries again as with [createPost]. Fails with
+  /// `MURMUR_REPORTS_OFF` in an app that takes no reports.
+  Future<ReportPostResponse> reportPost(String postId, {required String kind, String note = ''}) =>
+      _once(
+        '/v1/feed/posts/{post_id}/reports',
+        ReportPostRequest(postId: postId, kind: kind, note: note),
+        ReportPostResponse.new,
+      );
+
+  /// Reports a comment on a post, as [reportPost] does a post.
+  Future<ReportCommentResponse> reportComment(
+    String postId,
+    String id, {
+    required String kind,
+    String note = '',
+  }) => _once(
+    '/v1/feed/posts/{post_id}/comments/{id}/reports',
+    ReportCommentRequest(postId: postId, id: id, kind: kind, note: note),
+    ReportCommentResponse.new,
   );
 
   // People.

@@ -8,6 +8,7 @@ export 'package:fixnum/fixnum.dart' show Int64;
 
 export 'src/account_client.dart';
 export 'src/bell/bell_client.dart';
+export 'src/bell/inbox_todo.dart';
 export 'src/client_info.dart';
 export 'src/connection.dart';
 export 'src/crate/crate_client.dart';
@@ -44,7 +45,9 @@ export 'src/proto/murmur/v1/feed.pb.dart'
         CreatePostResponse,
         ListCommentsResponse,
         ListPostsResponse,
-        ListSubscribersResponse;
+        ListSubscribersResponse,
+        ReportCommentResponse,
+        ReportPostResponse;
 export 'src/proto/murmur/v1/resources.pb.dart' show Comment, Post, PostContent, ReactionSummary;
 export 'src/proto/till/payment/v1/payment.pb.dart'
     hide

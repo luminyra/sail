@@ -14,6 +14,7 @@ class FakeMurmur {
   final byRequest = <String, Map<String, Object?>>{};
   final reactions = <String, Set<String>>{};
   final following = <String>[];
+  final reports = <String, Map<String, Object?>>{};
 
   /// Failures that come after the call took effect, in turn; 0 loses the
   /// answer on the way.
@@ -127,6 +128,18 @@ class FakeMurmur {
       case ('DELETE', ['feed', 'posts', _, 'comments', final id]):
         comments.removeWhere((c) => c['id'] == id);
         return const <String, Object?>{};
+      case ('POST', ['feed', 'posts', ...final of, 'reports']):
+        final open = reports[of.join('/')];
+        if (open != null) return {'report': open, 'duplicate': true};
+        final kind = body['kind'];
+        if (kind == null) return _problem(400, 'MURMUR_INVALID_ARGUMENT');
+        return {
+          'report': reports[of.join('/')] = {
+            'id': 'rpt_${++_n}',
+            'kind': kind,
+            'createTime': '2026-12-24T08:00:00Z',
+          },
+        };
       case ('PUT', ['feed', 'subscriptions', final id]):
         following.insert(0, id);
         return {'userId': id, 'createTime': '2026-12-24T08:00:00Z', 'subscribed': true};
@@ -298,6 +311,27 @@ void main() {
     expect(await texts(replyTo: c.id), ['answer']);
     await client.deleteComment(id, c.id);
     expect(await texts(), ['answer', 'second']);
+  });
+
+  test('reports of posts and comments, once also when the answer is lost', () async {
+    final r = await client.reportPost('pst_1', kind: 'spam', note: 'ads');
+    expect((r.report.kind, r.duplicate), ('spam', false));
+    expect(r.report.createTime.toDateTime(), DateTime.utc(2026, 12, 24, 8));
+    expect(fake.calls.single, 'POST /murmur/v1/feed/posts/pst_1/reports');
+    expect(jsonDecode(fake.requests.single.body), {'kind': 'spam', 'note': 'ads'});
+    final again = await client.reportPost('pst_1', kind: 'other');
+    expect((again.report, again.duplicate), (r.report, true));
+
+    fake.requests.clear();
+    fake.failAfter.add((0, ''));
+    final c = await client.reportComment('pst_1', 'cmt_2', kind: 'abuse');
+    expect((c.report.kind, fake.reports.length), ('abuse', 2));
+    expect(fake.calls.toSet(), {'POST /murmur/v1/feed/posts/pst_1/comments/cmt_2/reports'});
+    fake.failAfter.add((400, 'MURMUR_REPORTS_OFF'));
+    await expectLater(
+      client.reportPost('pst_3', kind: 'spam'),
+      throwsA(isA<SailException>().having((e) => e.code, 'code', 'MURMUR_REPORTS_OFF')),
+    );
   });
 
   test('people', () async {
