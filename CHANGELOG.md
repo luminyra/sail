@@ -19,6 +19,7 @@ Each package also has its own CHANGELOG for pub.dev.
 
 ### Fixed
 
+- `sail`: the history of a conversation has no gaps when lark ends a page sooner than asked for, as it does with long messages so that they fit through pier. `LarkClient.listStreams` follows lark's pages.
 - `sail`: `MastClient` no longer sends events as nobody's when they are a user's. Those of a user who signed out wait until that user signs in again, and all wait while the access token cannot be had; mast rejects a user's events without their token, so they were lost. Events never go with the token of another who signs in meanwhile. `refetch` also sends what waited.
 - `sail`: events that wait for another user no longer hold up those of the user who is signed in, for up to five minutes, and a user whose token keeps being refused no longer holds up events without one. `flush` tries both and then fails with the first error.
 - `sail`: `MastClient.track` fails with an `ArgumentError` for properties or a value that JSON has no form for, such as a `DateTime`. Such an event waited, nothing after it was sent, and `close` failed and left the HTTP client open, which it now closes whatever happens. Properties are those at the time of the call, also when the app changes them later.

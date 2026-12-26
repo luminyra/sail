@@ -272,6 +272,10 @@ void main() {
     await w.append('over ');
     await w.append('http');
     expect((await client.listStreams(c)).single.text, 'over http');
+    lark.mostPerPage = 1; // as when their texts do not fit together
+    await StreamWriter.start(client, c, clientMsgId: 'i');
+    await StreamWriter.start(client, c, clientMsgId: 'j');
+    expect(await client.listStreams(c), hasLength(3));
     expect((await client.getStream(c, w.streamId)).nextIndex, 2);
     final m = await w.finish();
     expect(m.text, 'over http');

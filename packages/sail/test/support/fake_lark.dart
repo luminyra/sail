@@ -83,6 +83,10 @@ class FakeLark {
   /// Deltas to leave undelivered, as frames are at most once.
   int dropDeltas = 0;
 
+  /// The most messages of a page, whatever was asked for, as lark ends one that
+  /// would not fit through a WebSocket.
+  int mostPerPage = 200;
+
   /// Groups with more members get no deltas, as lark's
   /// delivery.full_push_limit.
   int fullPushLimit = 100;
@@ -640,12 +644,18 @@ class FakeLark {
   ListStreamsResponse listStreams(String user, ListStreamsRequest req) {
     _member(user, req.conversationId);
     listedStreams.add(req.conversationId);
+    final after = req.pageToken.isEmpty ? Int64.ZERO : Int64.parseInt(req.pageToken);
+    final all = [
+      for (final s in streams.values)
+        if (s.conversationId == req.conversationId &&
+            s.state == StreamState.STREAM_STATE_ACTIVE &&
+            s.streamId > after)
+          s.deepCopy(),
+    ];
+    final page = all.take(mostPerPage).toList();
     return ListStreamsResponse(
-      streams: [
-        for (final s in streams.values)
-          if (s.conversationId == req.conversationId && s.state == StreamState.STREAM_STATE_ACTIVE)
-            s.deepCopy(),
-      ],
+      streams: page,
+      nextPageToken: page.length < all.length ? '${page.last.streamId}' : null,
     );
   }
 
@@ -697,7 +707,8 @@ class FakeLark {
   PullMessagesResponse pull(String user, PullMessagesRequest req) {
     pulls++;
     final c = _member(user, req.conversationId);
-    final limit = req.limit == 0 ? 50 : req.limit;
+    final asked = req.limit == 0 ? 50 : req.limit;
+    final limit = asked > mostPerPage ? mostPerPage : asked;
     final backward = req.direction == Direction.DIRECTION_BACKWARD;
     var list = c.messages
         .where((m) => backward ? m.seq <= req.fromSeq : m.seq >= req.fromSeq)
@@ -931,7 +942,7 @@ class FakeLark {
           }),
         );
       } else if (seg.length >= 5 && seg[4] == 'streams') {
-        out = _streamHttp(user, r.method, seg, body);
+        out = _streamHttp(user, r.method, seg, {...body, ...r.url.queryParameters});
       } else if (r.method == 'POST' && path == '/v1/sync') {
         out = sync(user, SyncRequest()..mergeFromProto3Json(body));
       } else if (r.method == 'POST' && path.endsWith(':markRead')) {
@@ -1008,7 +1019,10 @@ class FakeLark {
     final conv = Int64.parseInt(seg[3]);
     if (seg.length == 5) {
       return method == 'GET'
-          ? listStreams(user, ListStreamsRequest(conversationId: conv))
+          ? listStreams(
+              user,
+              ListStreamsRequest(conversationId: conv, pageToken: body['pageToken'] as String?),
+            )
           : startStream(
               user,
               StartStreamRequest()

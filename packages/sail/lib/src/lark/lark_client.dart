@@ -682,14 +682,18 @@ class LarkClient {
   );
 
   /// Returns the conversation's active streams with their text so far,
-  /// the oldest first.
-  Future<List<LarkStream>> listStreams(Int64 conversationId) async => (await _call(
-    Command.COMMAND_LIST_STREAMS,
-    ListStreamsRequest(conversationId: conversationId),
-    ListStreamsResponse(),
-    'GET',
-    '/v1/conversations/{conversation_id}/streams',
-  )).streams;
+  /// the oldest first. Those whose texts do not fit into one answer come with
+  /// further calls.
+  Future<List<LarkStream>> listStreams(Int64 conversationId) => pages(
+    (token) => _call(
+      Command.COMMAND_LIST_STREAMS,
+      ListStreamsRequest(conversationId: conversationId, pageToken: token),
+      ListStreamsResponse(),
+      'GET',
+      '/v1/conversations/{conversation_id}/streams',
+    ),
+    (r) => (r.streams, r.nextPageToken),
+  ).toList();
 
   /// Returns a stream of the conversation, active, or ended within lark's
   /// `streams.retention`.

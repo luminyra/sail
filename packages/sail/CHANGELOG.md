@@ -1,5 +1,6 @@
 ## Unreleased
 
+- `SyncEngine.history` and the first messages of a conversation read on when lark ends a page sooner than asked for, as it does with long messages, so that nothing is missing in between. `LarkClient.listStreams` follows lark's pages.
 - `LarkClient.reportMessages`, `MurmurClient.reportPost` and `reportComment` report what others wrote to the app's operators; `Message.canReport`.
 - `InboxItem` has `expireTime`, `closeTime` and `outcome`, with `todoState` and `isDone`.
 - `Sail.deleteAccount` deletes the account and signs out, but first throws `SubscriptionsContinue` for App Store subscriptions that go on being charged. `TillClient.subscriptionsToCancel`, `Subscription.renews` and `onlyUserCancels`.

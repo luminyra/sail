@@ -472,14 +472,21 @@ class SyncEngine {
     Int64? first;
     final known = (await store.conversation(id))?.maxSeq ?? Int64.ZERO;
     if (initialMessages > 0) {
-      final page = await lark.pullMessages(
-        id,
-        fromSeq: maxSeq,
-        limit: initialMessages,
-        direction: Direction.DIRECTION_BACKWARD,
-      );
-      if (page.messages.isNotEmpty) first = page.messages.last.seq;
-      await _store(id, page.messages.reversed.toList());
+      final newest = <Message>[];
+      var from = maxSeq;
+      while (newest.length < initialMessages) {
+        final page = await lark.pullMessages(
+          id,
+          fromSeq: from,
+          limit: initialMessages - newest.length,
+          direction: Direction.DIRECTION_BACKWARD,
+        );
+        newest.addAll(page.messages);
+        if (page.messages.isEmpty || !page.hasMore) break;
+        from = newest.last.seq - 1;
+      }
+      if (newest.isNotEmpty) first = newest.last.seq;
+      await _store(id, newest.reversed.toList());
     }
     await store.setSyncedSeq(id, maxSeq);
     // The messages skipped changed the conversation too: lark knows how.
@@ -832,13 +839,22 @@ class SyncEngine {
         (local.last.seq == top && local.last.seq - local.first.seq == local.length - 1);
     if ((complete && contiguous) || top < floor) return local;
     try {
-      final page = await lark.pullMessages(
-        conversationId,
-        fromSeq: top,
-        limit: limit,
-        direction: Direction.DIRECTION_BACKWARD,
-      );
-      await store.putMessages(page.messages);
+      // A page ends sooner than asked for when the messages are long. The next
+      // goes on below it, so that what the store returns has no gap.
+      var from = top;
+      var missing = limit;
+      while (missing > 0) {
+        final page = await lark.pullMessages(
+          conversationId,
+          fromSeq: from,
+          limit: missing,
+          direction: Direction.DIRECTION_BACKWARD,
+        );
+        await store.putMessages(page.messages);
+        if (page.messages.isEmpty || !page.hasMore) break;
+        missing -= page.messages.length;
+        from = page.messages.last.seq - 1;
+      }
       local = await store.messages(conversationId, beforeSeq: beforeSeq, limit: limit);
     } on Exception {
       // Offline: what the store has.

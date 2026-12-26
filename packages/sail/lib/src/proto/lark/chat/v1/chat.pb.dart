@@ -175,8 +175,8 @@ class SendMessageRequest extends $pb.GeneratedMessage {
   $pb.PbList<$core.String> get mentions => $_getList(7);
 
   /// Address every member of a group. The owner and admins only, unless
-  /// groups.members_can_mention_all is set; not in direct conversations.
-  /// With messages.strict_mentions, every ID must be a member's.
+  /// the app lets every member; not in direct conversations.
+  /// With strict_mentions in the app, every ID must be a member's.
   @$pb.TagNumber(9)
   $core.bool get mentionAll => $_getBF(8);
   @$pb.TagNumber(9)
@@ -4987,9 +4987,11 @@ class AbortStreamRequest extends $pb.GeneratedMessage {
 class ListStreamsRequest extends $pb.GeneratedMessage {
   factory ListStreamsRequest({
     $fixnum.Int64? conversationId,
+    $core.String? pageToken,
   }) {
     final result = ListStreamsRequest._();
     if (conversationId != null) result.conversationId = conversationId;
+    if (pageToken != null) result.pageToken = pageToken;
     return result;
   }
 
@@ -5006,6 +5008,7 @@ class ListStreamsRequest extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
       createEmptyInstance: ListStreamsRequest.$_createMessage)
     ..aInt64(1, _omitFieldNames ? '' : 'conversationId')
+    ..aOS(2, _omitFieldNames ? '' : 'pageToken')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -5036,14 +5039,26 @@ class ListStreamsRequest extends $pb.GeneratedMessage {
   $core.bool hasConversationId() => $_has(0);
   @$pb.TagNumber(1)
   void clearConversationId() => $_clearField(1);
+
+  /// The next_page_token of the page before.
+  @$pb.TagNumber(2)
+  $core.String get pageToken => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set pageToken($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasPageToken() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearPageToken() => $_clearField(2);
 }
 
 class ListStreamsResponse extends $pb.GeneratedMessage {
   factory ListStreamsResponse({
     $core.Iterable<$0.Stream>? streams,
+    $core.String? nextPageToken,
   }) {
     final result = ListStreamsResponse._();
     if (streams != null) result.streams.addAll(streams);
+    if (nextPageToken != null) result.nextPageToken = nextPageToken;
     return result;
   }
 
@@ -5060,6 +5075,7 @@ class ListStreamsResponse extends $pb.GeneratedMessage {
       package: const $pb.PackageName(_omitMessageNames ? '' : 'lark.chat.v1'),
       createEmptyInstance: ListStreamsResponse.$_createMessage)
     ..pPM<$0.Stream>(1, _omitFieldNames ? '' : 'streams', subBuilder: $0.Stream.$_createMessage)
+    ..aOS(2, _omitFieldNames ? '' : 'nextPageToken')
     ..hasRequiredFields = false;
 
   @$core.Deprecated('See https://github.com/google/protobuf.dart/issues/998.')
@@ -5085,6 +5101,16 @@ class ListStreamsResponse extends $pb.GeneratedMessage {
   /// The ACTIVE streams, the oldest first.
   @$pb.TagNumber(1)
   $pb.PbList<$0.Stream> get streams => $_getList(0);
+
+  /// Set when more follow, whose texts did not fit into this answer.
+  @$pb.TagNumber(2)
+  $core.String get nextPageToken => $_getSZ(1);
+  @$pb.TagNumber(2)
+  set nextPageToken($core.String value) => $_setString(1, value);
+  @$pb.TagNumber(2)
+  $core.bool hasNextPageToken() => $_has(1);
+  @$pb.TagNumber(2)
+  void clearNextPageToken() => $_clearField(2);
 }
 
 class GetStreamRequest extends $pb.GeneratedMessage {
@@ -5223,7 +5249,7 @@ class ReportMessagesRequest extends $pb.GeneratedMessage {
   @$pb.TagNumber(2)
   $pb.PbList<$fixnum.Int64> get seqs => $_getList(1);
 
-  /// What is wrong with them: one of the kinds of lark's configuration, such
+  /// What is wrong with them: one of the app's kinds of report, such
   /// as spam.
   @$pb.TagNumber(3)
   $core.String get kind => $_getSZ(2);
@@ -5408,7 +5434,7 @@ class ChatServiceApi {
   /// AddReaction adds an emoji of the caller's to a message that a member
   /// sent. Adding it again changes nothing. The members learn of it from a
   /// REACTION event. It fails with LARK_REACTIONS_UNAVAILABLE unless
-  /// reactions.enabled is set. Also over pier.
+  /// the app has reactions on. Also over pier.
   $async.Future<AddReactionResponse> addReaction(
           $pb.ClientContext? ctx, AddReactionRequest request) =>
       _client.invoke<AddReactionResponse>(
@@ -5495,7 +5521,7 @@ class ChatServiceApi {
           ctx, 'ChatService', 'ListMembers', request, ListMembersResponse());
 
   /// AddMembers adds users to a group. Owners and admins, or any member
-  /// when groups.members_can_add is set.
+  /// when the app lets members add.
   $async.Future<AddMembersResponse> addMembers($pb.ClientContext? ctx, AddMembersRequest request) =>
       _client.invoke<AddMembersResponse>(
           ctx, 'ChatService', 'AddMembers', request, AddMembersResponse());

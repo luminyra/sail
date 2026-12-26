@@ -109,7 +109,7 @@ class MessageKind extends $pb.ProtobufEnum {
 
   /// A member, sender_id, added an emoji to the message at target_seq, or
   /// took it back, as reaction says. Clients show it on that message, not as
-  /// an entry of its own. lark posts them only with reactions.enabled.
+  /// an entry of its own. lark posts them only in apps with reactions.
   static const MessageKind MESSAGE_KIND_REACTION =
       MessageKind._(10, _omitEnumNames ? '' : 'MESSAGE_KIND_REACTION');
 

@@ -1208,26 +1208,28 @@ const ListStreamsRequest$json = {
   '1': 'ListStreamsRequest',
   '2': [
     {'1': 'conversation_id', '3': 1, '4': 1, '5': 3, '10': 'conversationId'},
+    {'1': 'page_token', '3': 2, '4': 1, '5': 9, '10': 'pageToken'},
   ],
 };
 
 /// Descriptor for `ListStreamsRequest`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List listStreamsRequestDescriptor = $convert
     .base64Decode('ChJMaXN0U3RyZWFtc1JlcXVlc3QSJwoPY29udmVyc2F0aW9uX2lkGAEgASgDUg5jb252ZXJzYX'
-        'Rpb25JZA==');
+        'Rpb25JZBIdCgpwYWdlX3Rva2VuGAIgASgJUglwYWdlVG9rZW4=');
 
 @$core.Deprecated('Use listStreamsResponseDescriptor instead')
 const ListStreamsResponse$json = {
   '1': 'ListStreamsResponse',
   '2': [
     {'1': 'streams', '3': 1, '4': 3, '5': 11, '6': '.lark.chat.v1.Stream', '10': 'streams'},
+    {'1': 'next_page_token', '3': 2, '4': 1, '5': 9, '10': 'nextPageToken'},
   ],
 };
 
 /// Descriptor for `ListStreamsResponse`. Decode as a `google.protobuf.DescriptorProto`.
 final $typed_data.Uint8List listStreamsResponseDescriptor = $convert
     .base64Decode('ChNMaXN0U3RyZWFtc1Jlc3BvbnNlEi4KB3N0cmVhbXMYASADKAsyFC5sYXJrLmNoYXQudjEuU3'
-        'RyZWFtUgdzdHJlYW1z');
+        'RyZWFtUgdzdHJlYW1zEiYKD25leHRfcGFnZV90b2tlbhgCIAEoCVINbmV4dFBhZ2VUb2tlbg==');
 
 @$core.Deprecated('Use getStreamRequestDescriptor instead')
 const GetStreamRequest$json = {

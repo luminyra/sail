@@ -39,6 +39,33 @@ void main() {
     await ada.stop();
   });
 
+  test('pages that end sooner than asked for leave no gap', () async {
+    lark.mostPerPage = 2;
+    final c = lark.createDirect('ada', 'bob');
+    for (var i = 1; i <= 30; i++) {
+      lark.post(c, 'bob', 'm$i');
+    }
+    final ada = Device(pier, 'ada');
+    await ada.start();
+    // The newest, and then what is between them and what the device has.
+    final first = await ada.engine.history(c, limit: 10);
+    expect(first.map((m) => m.seq.toInt()), [for (var i = 21; i <= 30; i++) i]);
+    final older = await ada.engine.history(c, beforeSeq: Int64(21), limit: 12);
+    expect(older.map((m) => m.seq.toInt()), [for (var i = 9; i <= 20; i++) i]);
+    final rest = await ada.engine.history(c, beforeSeq: Int64(9), limit: 50);
+    expect(rest.map((m) => m.seq.toInt()), [for (var i = 1; i <= 8; i++) i]);
+    // Many messages missed are caught up with, page by page.
+    await ada.stop();
+    for (var i = 31; i <= 45; i++) {
+      lark.post(c, 'bob', 'm$i');
+    }
+    await ada.start();
+    expect(await ada.store.syncedSeq(c), Int64(45));
+    final now = await ada.engine.history(c, limit: 45);
+    expect(now.map((m) => m.seq.toInt()), [for (var i = 1; i <= 45; i++) i]);
+    await ada.stop();
+  });
+
   test('pushed messages are stored in order and count as unread', () async {
     final c = lark.createDirect('ada', 'bob');
     final ada = Device(pier, 'ada');
